@@ -200,6 +200,8 @@ public class ImportBeautyAndHealthProductCommandHandler(IProductDataService prod
 
     Task ICommandHandler.Handle(object command, CancellationToken cancellationToken)
     {
+        if (command is null)
+            throw new ArgumentNullException(nameof(command));
         if (command is ImportBeautyAndHealthProductCommand importBeautyAndHealthCommand)
             return Handle(importBeautyAndHealthCommand, cancellationToken);
 
