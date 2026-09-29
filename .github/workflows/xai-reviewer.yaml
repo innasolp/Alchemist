@@ -24,6 +24,7 @@ on:
           - 'OPENROUTER' 
           - 'OLLAMA'  
           - 'PGSGROVE'
+          - 'GPTUNNEL'
       model_name:
         description: 'Select model'
         required: true
