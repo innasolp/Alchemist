@@ -23,6 +23,7 @@ on:
           - 'LLAMA'
           - 'OPENROUTER' 
           - 'OLLAMA'  
+          - 'PGSGROVE'
       model_name:
         description: 'Select model'
         required: true
@@ -33,6 +34,7 @@ on:
           - 'qwen2.5-coder:14b'
           - 'qwen2.5-coder:3b'
           - 'qwen/qwen3.8-27b:free'
+          - 'deepseek-v4-pro'
       review-command:
         type: choice
         default: 'run'
@@ -50,7 +52,7 @@ on:
 jobs:  
           
   ai-review-openai:   
-     uses : innasolp/GithubActions/.github/workflows/nikita-filonov-ai-review.yaml@main
+     uses : innasolp/GithubActions/.github/workflows/nikita-filonov-ai-review.yaml@29-add-phenix-grove-api-to-nikita-filonov-ai-reviewer
      with:
        agent-mode: ${{ inputs.agent_mode }}
        rg_enabled: ${{ inputs.rg_enabled }}
