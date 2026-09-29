@@ -53,7 +53,7 @@ on:
 jobs:  
           
   ai-review-openai:   
-     uses : innasolp/GithubActions/.github/workflows/nikita-filonov-ai-review.yaml@develop
+     uses : innasolp/GithubActions/.github/workflows/nikita-filonov-ai-review.yaml@36-add-aitunnel-api
      with:
        agent-mode: ${{ inputs.agent_mode }}
        rg_enabled: ${{ inputs.rg_enabled }}
