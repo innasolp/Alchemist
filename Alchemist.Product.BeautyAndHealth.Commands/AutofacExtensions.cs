@@ -20,7 +20,6 @@ public static class AutofacExtensions
 
             builder.RegisterAssemblyTypes(assembly)
                 .AsClosedTypesOf(typeof(ICommandHandler<,>))
-                .AsImplementedInterfaces()
                 .InstancePerLifetimeScope();
 
             builder.RegisterAssemblyTypes(assembly)
