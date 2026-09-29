@@ -25,6 +25,7 @@ on:
           - 'OLLAMA'  
           - 'PGSGROVE'
           - 'GPTUNNEL'
+          - 'AITUNNEL'
       model_name:
         description: 'Select model'
         required: true
