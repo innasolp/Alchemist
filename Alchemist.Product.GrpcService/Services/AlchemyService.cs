@@ -25,7 +25,8 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
 
         var productType = new ProductType { Name = request.Name };
         var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ProductType>>>();
-        await commandHandler.Handle(new CreateCommand<ProductType>(productType), context.CancellationToken);
+var created = await commandHandler.Handle(new CreateCommand<ProductType>(productType), context.CancellationToken);
+        var reply = new ProductTypeReply() { Id = created.Id, Name = created.Name };
         var reply = new ProductTypeReply() { Id = productType.Id, Name = productType.Name };
         return await Task.FromResult(reply);
     }
