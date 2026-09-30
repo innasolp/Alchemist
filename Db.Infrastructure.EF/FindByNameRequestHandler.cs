@@ -9,7 +9,7 @@ public class FindByNameRequestHandler<T>(DbContext dbContext) : IRequestHandler<
 {
     public async Task<T?> Handle(FindByNameRequest<T> request, CancellationToken cancellationToken)
     {
-        var formattedName = request.Name.Trim().ToUpper();
+var formattedName = request.Name?.Trim().ToUpper() ?? throw new ArgumentNullException(nameof(request.Name));
 
         //todo stringcomparision
         var entities = await dbContext.Set<T>().Where(e => e.Name.Trim().ToUpper() == formattedName).ToListAsync(cancellationToken: cancellationToken);
