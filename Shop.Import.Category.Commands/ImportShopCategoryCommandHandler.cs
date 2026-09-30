@@ -56,7 +56,7 @@ public class ImportShopCategoryCommandHandler(IShopDataService shopDataService, 
         return await _shopDataService.AddShopCategory(shopCategory, cancellationToken);
     }
 
-    Task ICommandHandler.Handle(object command, CancellationToken cancellationToken)
+    Task ICommandHandler.Handle(ICommand command, CancellationToken cancellationToken)
     {
         if (command is ImportShopCategoryCommand importShopCategoryCommand)
             return Handle(importShopCategoryCommand, cancellationToken);

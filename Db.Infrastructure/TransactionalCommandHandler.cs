@@ -10,17 +10,17 @@ public abstract class TransactionalCommandHandler<TCommand>(IUnitOfWork unitOfWo
     {
         try
         {
-            await UnitOfWork.BeginTransactionAsync(cancellationToken);
+            await UnitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
 
-            await HandleCommand(command, cancellationToken);
+            await HandleCommand(command, cancellationToken).ConfigureAwait(false);
 
-            await UnitOfWork.SaveChangesAsync(cancellationToken);
+            await UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            await UnitOfWork.CommitTransactionAsync(cancellationToken);
+            await UnitOfWork.CommitTransactionAsync(cancellationToken).ConfigureAwait(false);
         }
         catch
         {
-            await UnitOfWork.RollbackTransactionAsync(cancellationToken);
+            await UnitOfWork.RollbackTransactionAsync(cancellationToken).ConfigureAwait(false);
 
             throw;
         }
@@ -39,19 +39,19 @@ public abstract class TransactionalCommandHandler<TCommand, TResult>(IUnitOfWork
     {
         try
         {
-            await UnitOfWork.BeginTransactionAsync(cancellationToken);
+            await UnitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
 
-            var result = await HandleCommand(command, cancellationToken);
+            var result = await HandleCommand(command, cancellationToken).ConfigureAwait(false);
 
-            await UnitOfWork.SaveChangesAsync(cancellationToken);
+            await UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            await UnitOfWork.CommitTransactionAsync(cancellationToken);
+            await UnitOfWork.CommitTransactionAsync(cancellationToken).ConfigureAwait(false);
 
             return result;
         }
         catch
         {
-            await UnitOfWork.RollbackTransactionAsync(cancellationToken);
+            await UnitOfWork.RollbackTransactionAsync(cancellationToken).ConfigureAwait(false);
 
             throw;
         }

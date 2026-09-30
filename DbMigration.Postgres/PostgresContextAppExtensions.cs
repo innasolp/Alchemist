@@ -48,13 +48,16 @@ public static  class PostgresContextAppExtensions
 
         var myLock = new RedisLock(db, resourceId, expiry);
 
-        while (true)
+        var migrationsCompleted = false;
+
+        while (!migrationsCompleted)
         {
             if (await myLock.AcquireWithRetryAsync(waitTimeout: wait, retryDelay: retry))
             {
                 try
                 {
                     await MigratePostgresIfNeedAsync(context);
+                    migrationsCompleted = true; 
                     return;
                 }
                 finally
@@ -65,10 +68,9 @@ public static  class PostgresContextAppExtensions
             else
             {
                 var pending = await context.Database.GetPendingMigrationsAsync();
+                migrationsCompleted = true;
                 if (!pending.Any()) return;
             }
-
-            await Task.Delay(retry);
         }
     }
 

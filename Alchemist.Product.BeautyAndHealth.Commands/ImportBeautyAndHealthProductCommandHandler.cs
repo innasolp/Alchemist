@@ -198,7 +198,7 @@ throw new Exception($"Product {request.Entity.ShopProduct?.ItemUrl ?? "unknown"}
         return brand;
     }
 
-    Task ICommandHandler.Handle(object command, CancellationToken cancellationToken)
+    Task ICommandHandler.Handle(ICommand command, CancellationToken cancellationToken)
     {
         if (command is null)
             throw new ArgumentNullException(nameof(command));
