@@ -35,7 +35,7 @@ public class ImportItemHandlerService(ILogger<ImportItemHandlerService> logger,
 
                 else
                 {
-                    _logger.LogWarning($"Handler for command type {command.GetType().Name} not found.");
+_logger.LogWarning("Handler for command type {CommandType} not found.", command.GetType().Name);
                     return;
                 }
 
