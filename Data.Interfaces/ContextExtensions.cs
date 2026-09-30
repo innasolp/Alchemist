@@ -14,7 +14,7 @@ public static class ContextExtensions
     public static void SetChangedTsColumns<T>(this EntityTypeBuilder<T> entity)
         where T : class, IAddedTsEntity, IUpdatedTsEntity
     {
-        entity.Property(e => e.AddedTs).HasColumnName("added_ts");
+        entity.SetAddedTsColumn();
         entity.Property(e => e.UpdatedTs).HasColumnName("updated_ts");
     }
 }
