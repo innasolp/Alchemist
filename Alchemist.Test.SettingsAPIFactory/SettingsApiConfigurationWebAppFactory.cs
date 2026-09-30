@@ -11,26 +11,26 @@ using Xunit;
 
 namespace Alchemist.Test.SettingsAPIFactory;
 
-public class SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbChecker> : TestWebAppKestrelFactory<SettingsAPIProgram>, IAsyncLifetime
+public class SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbHelper> : TestWebAppKestrelFactory<SettingsAPIProgram>, IAsyncLifetime
     where TTestDbContainer : class, ITestDbContainer, new()
     where TDbRespawner : class, IDatabaseRespawner, new()
-    where TDbChecker : class, IDbHelper, new()
+    where TDbHelper : class, IDbHelper, new()
 {
     private readonly TestServer _signalRServer;
 
-    private readonly DbConfigurationContainerWebAppInterceptor<AlchemyContext, TTestDbContainer, TDbRespawner, TDbChecker> _dbInterceptor;
+    private readonly DbConfigurationContainerWebAppInterceptor<AlchemyContext, TTestDbContainer, TDbRespawner, TDbHelper> _dbInterceptor;
 
     public SettingsApiConfigurationWebAppFactory(string connectionStringSection, string database, int dbPort, string user, string password, int httpPort, int httpsPort, 
         TestServer signalRServer, 
         TTestDbContainer? testDbContainer = null,
         TDbRespawner? dbRespawner = null,
-        TDbChecker? dbChecker = null,
+        TDbHelper? dbChecker = null,
         Action<AlchemyContext>? fillTestData = null) 
         : base(httpPort, httpsPort)
     {
         _signalRServer = signalRServer;
 
-        _dbInterceptor = new DbConfigurationContainerWebAppInterceptor<AlchemyContext, TTestDbContainer, TDbRespawner, TDbChecker>(this, this,
+        _dbInterceptor = new DbConfigurationContainerWebAppInterceptor<AlchemyContext, TTestDbContainer, TDbRespawner, TDbHelper>(this, this,
             connectionStringSection, 
             database, 
             user, 
