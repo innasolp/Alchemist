@@ -43,7 +43,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                     try
                     {
                         await ProcessMessageAsync(scope, context, connection, @event, stoppingToken);
-                        await context.UpdateEventStateAsync(@event.Id, State.Processing.ToString(), stoppingToken);
+                        await context.UpdateEventStateAsync(@event.Id, OutboxMessageState.Processing.ToString(), stoppingToken);
                         await handleTransaction.CommitAsync(stoppingToken);
                     }
                     catch (Exception ex)
@@ -98,7 +98,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
             {
                 var messageHandler = messageHandlers.FirstOrDefault(mh => mh.HandlerType == handler.GetType().FullName);
 
-                if (messageHandler == null || (messageHandler.State == State.Failed.ToString() && messageHandler.RetryCount < MaxHandleRetryCount))
+                if (messageHandler == null || (messageHandler.State == OutboxMessageState.Failed.ToString() && messageHandler.RetryCount < MaxHandleRetryCount))
                 {
                     var messageHandlerId = messageHandler?.Id ?? Guid.NewGuid();
 
@@ -112,7 +112,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                 }
             }
         else
-            await dbContext.UpdateEventStateAsync(messageEntry.Id, State.Confirmed.ToString(), cancellationToken);
+            await dbContext.UpdateEventStateAsync(messageEntry.Id, OutboxMessageState.Confirmed.ToString(), cancellationToken);
     }
 
     private async Task HandleMessage(MessageEntry messageEntry, object? entity, Type eventType, Type handlerType, object? handler, Guid messageHandlerId, CancellationToken cancellationToken)
@@ -133,12 +133,12 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
         {
             await (Task)handle!;
 
-            var state = handler is ICallback<string> ? State.Processing.ToString() : State.Confirmed.ToString();
+            var state = handler is ICallback<string> ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
             await UpdateMessageHandlerEntryAsync(messageHandlerId, state, cancellationToken : cancellationToken);
         }
         catch (Exception ex)
         {
-            await UpdateMessageHandlerEntryAsync(messageHandlerId, State.Failed.ToString(), ex.Message, cancellationToken);
+            await UpdateMessageHandlerEntryAsync(messageHandlerId, OutboxMessageState.Failed.ToString(), ex.Message, cancellationToken);
         }
     }
 
@@ -154,7 +154,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
     {
         try
         {
-            var state = e.Exception == null ? State.Confirmed.ToString() : State.Failed.ToString();
+            var state = e.Exception == null ? OutboxMessageState.Confirmed.ToString() : OutboxMessageState.Failed.ToString();
             await UpdateMessageHandlerEntryAsync(Guid.Parse(e.Value),
                 state,
                 e.Exception?.Message, e.CancellationToken);

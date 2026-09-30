@@ -1,6 +1,6 @@
 ﻿namespace Db.Infrastructure.EF.Outbox;
 
-internal enum State
+internal enum OutboxMessageState
 {
     Created,
     Processing,

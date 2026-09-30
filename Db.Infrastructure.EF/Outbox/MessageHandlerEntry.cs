@@ -15,7 +15,7 @@ internal class MessageHandlerEntry
 
     public DateTime? ProcessedAt { get; set; }
 
-    public string State { get; set; } = Outbox.State.Created.ToString();
+    public string State { get; set; } = Outbox.OutboxMessageState.Created.ToString();
 
     public string? Error { get; set; }
 

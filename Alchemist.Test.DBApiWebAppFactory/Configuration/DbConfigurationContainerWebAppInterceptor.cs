@@ -26,9 +26,6 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
     {
         return _localTestDbContainer ?? _testDbContainer ?? throw new InvalidOperationException("No test container available");
     }
-    {
-        return _localTestDbContainer ?? _testDbContainer;
-    }
 
     private string? _connectionString;
     private readonly IServiceProviderAccessor _services;
