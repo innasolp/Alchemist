@@ -73,7 +73,7 @@ var setCategoryResult = await SetShopProductCategoryIfNeedAsync(shop.Id, shopPro
 
             var shopProductPrice = await SetShopProductPriceForItemAsync(request.Entity, newShopProduct.Id, cancellationToken);
 
-            if (!await SetShopProductCategoryIfNeedAsync(shop.Id, newShopProduct.Id, request.Entity.ShopCategory.ItemId, cancellationToken))            
+if (!await SetShopProductCategoryIfNeedAsync(shop.Id, newShopProduct.Id, request.Entity.ShopCategory?.ItemId, cancellationToken))
                 return await Task.FromResult(ItemProcessStatus.Error);            
 
             //todo    throw new WarningException($"Price for shop product {shopProduct.Id} was not set. Url {productItem.ApiUrl}");
