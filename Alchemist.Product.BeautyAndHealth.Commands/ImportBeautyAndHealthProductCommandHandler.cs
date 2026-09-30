@@ -29,7 +29,9 @@ public class ImportBeautyAndHealthProductCommandHandler(IProductDataService prod
                 new ShopProduct
                 {
                     ShopId = shop.Id,
-                    ItemId = request.Entity.ShopProduct.ItemId,
+ItemId = request.Entity.ShopProduct?.ItemId ?? string.Empty,
+ApiUrl = request.Entity.ShopProduct?.ApiUrl ?? string.Empty,
+ItemUrl = request.Entity.ShopProduct?.ItemUrl ?? string.Empty
                     ApiUrl = request.Entity.ShopProduct.ApiUrl,
                     ItemUrl = request.Entity.ShopProduct.ItemUrl
                 };
