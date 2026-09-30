@@ -102,7 +102,7 @@ public static class AutofacExtensions
             config.UseFilter(new DeletedStateFilter());
         }
 
-        services.AddHangfireAggreateJobs<IHagfireServiceJobManager>(context,
+        services.AddHangfireAggregateJobs<IHagfireServiceJobManager>(context,
             aggregateServerSettings,
             getHangfireConnectionString,
             childStorageOptionsAction,
