@@ -9,5 +9,6 @@ public enum JobStatus
     Processing = 1,
     Completed = 2,
     Deleted = 3,
-    Failed = 4
+    Failed = 4,    
+    Unknown = -1
 }

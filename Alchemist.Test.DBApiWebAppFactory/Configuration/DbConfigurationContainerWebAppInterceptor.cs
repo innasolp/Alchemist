@@ -1,26 +1,34 @@
 ﻿using Alchemist.Test.Server.Fixtures;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Test.DbContainer.Abstractions;
 
 namespace Alchemist.Test.DBApiWebAppFactory.Configuration;
 
-public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContainer, TDbRespawner, TDbChecker>
+public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContainer, TDbRespawner, TDbHelper>
     : DbConfigurationWebAppInterceptor<TDbContext>, IAsyncLifetime
     where TDbContext : DbContext
     where TTestDbContainer : class, ITestDbContainer, new()
     where TDbRespawner : class, IDatabaseRespawner, new()
-    where TDbChecker : class, IDbChecker, new()
+    where TDbHelper : class, IDbHelper, new()
 {
-    private readonly TTestDbContainer _testDbContainer;
+    private readonly TTestDbContainer? _localTestDbContainer = null;
+
+    private readonly TTestDbContainer? _testDbContainer = null;
 
     private readonly TDbRespawner _dbRespawner;
 
-    private readonly TDbChecker _dbChecker;
+    private readonly TDbHelper _dbHelper;
 
     protected override string ConnectionStringSection { get; }
 
-    private string? _connectionString;
+    private TTestDbContainer GetTestDbContainer()
+    {
+        return _localTestDbContainer ?? _testDbContainer ?? throw new InvalidOperationException("No test container available");
+    }
 
+    private string? _connectionString;
+    private readonly IServiceProviderAccessor _services;
     private readonly string _database;
 
     private readonly string _user;
@@ -33,7 +41,8 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
 
     private readonly Action<TDbContext>? _fillTestData;
 
-    public DbConfigurationContainerWebAppInterceptor(IWebHostConfigure webHostConfigure, 
+    public DbConfigurationContainerWebAppInterceptor(IServiceProviderAccessor services, 
+        IWebHostConfigure webHostConfigure, 
         string connectionStringSection,
         string database,
         string user, 
@@ -41,22 +50,27 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
         int port, 
         TTestDbContainer? testDbContainer = null,
         TDbRespawner? dbRespawner = null,
-        TDbChecker? dbChecker = null,
+        TDbHelper? dbHelper = null,
         Action<TDbContext>? fillTestData = null) : base(webHostConfigure)
     {
-        _testDbContainer = testDbContainer ?? new TTestDbContainer();
         _dbRespawner = dbRespawner ?? new TDbRespawner();
-        _dbChecker = dbChecker ?? new TDbChecker();
-
+        _dbHelper = dbHelper ?? new TDbHelper();
+        _services = services;
         ConnectionStringSection = connectionStringSection;
         _database = database;
         _user = user;
         _password = password;
         _port = port;
-
+        
         _fillTestData = fillTestData;
 
-        _testDbContainer.Build(_host, port, password);
+        if (testDbContainer == null)
+        {
+            _localTestDbContainer = new TTestDbContainer();
+            _localTestDbContainer.Build(_host, port, user, password);
+        }
+        else 
+            _testDbContainer = testDbContainer;
     }
 
     protected override string ConnectionString => _connectionString ?? "";
@@ -70,33 +84,35 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
     {
         Dispose();
 
-        await _testDbContainer.DisposeAsync();
+        if(_localTestDbContainer != null)
+            await _localTestDbContainer.DisposeAsync();
 
         await _dbRespawner.DisposeAsync();
     }
 
     public async Task InitializeAsync()
     {
-        await _testDbContainer.InitializeAsync();
+        if (_localTestDbContainer != null)
+            await _localTestDbContainer.InitializeAsync();
 
-        _connectionString = _testDbContainer.BuildConnectionString(_database, _port, _user, _password);
+        var initializeConnectionString = GetTestDbContainer()!.BuildConnectionString("postgres", _port);
+        _connectionString = GetTestDbContainer()!.BuildConnectionString(_database, _port);
 
-        await InitializeRespawnerIfAvailableAsync(_connectionString);
-    }
+        if (!await _dbHelper.DatabaseExistsAsync(_database, initializeConnectionString))
+        {
+            await _dbHelper.CreateDatabaseAsync(_database, initializeConnectionString);
 
-    private async Task InitializeRespawnerIfAvailableAsync(string connectionString)
-    {
-        var initializeConnectionString = _testDbContainer.BuildConnectionString("postgres", _port, _user, _password);
+            using var scope = _services.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<TDbContext>();
 
-        if (await _dbChecker.CheckDatabaseAsync(_database, initializeConnectionString))
-            await _dbRespawner.InitializeAsync(connectionString);
+            await dbContext.Database.MigrateAsync();
+        }
+        else
+            await _dbRespawner.InitializeAsync(_connectionString);
     }
 
     public async Task ResetDatabaseIfAvailableAsync()
-    {
-        if(!_dbRespawner.IsInitialized)
-            await InitializeRespawnerIfAvailableAsync(ConnectionString);
-
+    {  
         if (_dbRespawner.IsInitialized)
             await _dbRespawner.ResetDatabaseAsync();
     }

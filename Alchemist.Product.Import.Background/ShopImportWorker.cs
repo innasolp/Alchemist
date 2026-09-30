@@ -1,7 +1,7 @@
 using Alchemist.Import.Settings;
 using Alchemist.Product.Entities;
+using Db.Infrastructure;
 using Import.Service.Infrastructure;
-using MediatR;
 using Message.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -13,25 +13,36 @@ public class ShopImportWorker : BackgroundService
 {
     private readonly ILogger<ShopImportWorker> _logger;
     private readonly IMessageReceiver _eventMessageReceiver;
+    private readonly IAcknowlegefulMessageReceiver _ackEventMessageReceiver;
     private readonly IMessageSender _eventMessageSender;
     private readonly IEnumerable<ISettingsAdapter> _initSettingsAdapters;
-    private readonly IMediator _mediator;
+
+    private readonly ICommandHandler<StartServiceCommand> _startServiceCommandHandler;
+    private readonly ICommandHandler<StopServiceCommand> _stopServiceCommandHandler;
+    private readonly ICommandHandler<QueueShopCategoryToServicesCommand> _queueShopCategoryToServicesCommandHandler;
+    private readonly ICommandHandler<AddShopImportServiceFromShopSettingsCommand, Guid> _addShopImportServiceFromShopSettingsCommandHandler;
+    private readonly ICommandHandler<AddImportServiceCommand, Guid> _addImportServiceCommandHandler;
+    private readonly ICommandHandler<StopAllServicesCommand> _stopAllServicesCommandHandler;
 
     private readonly SemaphoreSlim _shopCategorySemaphore = new(1, 1);
 
     public ShopImportWorker(ILogger<ShopImportWorker> logger,
-        IMediator mediator,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageReceiverKey)] IMessageReceiver eventMessageReceiver,
+        [FromKeyedServices(ShopImportWorkerKeys.AckEventMessageReceiverKey)] IAcknowlegefulMessageReceiver ackEventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageSenderKey)] IMessageSender eventMessageSender,
-        [FromKeyedServices(ShopImportWorkerKeys.InitImportSettings)]  IEnumerable<ISettingsAdapter> initSettingsAdapters)
+        [FromKeyedServices(ShopImportWorkerKeys.InitImportSettings)] IEnumerable<ISettingsAdapter> initSettingsAdapters,
+        ICommandHandler<StartServiceCommand> startServiceCommandHandler,
+        ICommandHandler<StopServiceCommand> stopServiceCommandHandler,
+        ICommandHandler<QueueShopCategoryToServicesCommand> queueShopCategoryToServicesCommandHandler,
+        ICommandHandler<AddShopImportServiceFromShopSettingsCommand, Guid> addShopImportServiceFromShopSettingsCommandHandler,
+        ICommandHandler<StopAllServicesCommand> stopAllServicesCommandHandler,
+        ICommandHandler<AddImportServiceCommand, Guid> addImportServiceCommandHandler)
     {
         _logger = logger;
-        _mediator = mediator;
         _eventMessageReceiver = eventMessageReceiver;
+        _ackEventMessageReceiver = ackEventMessageReceiver;
         _eventMessageSender = eventMessageSender;
         _initSettingsAdapters = initSettingsAdapters;
-
-        _eventMessageReceiver.On<Settings.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, OnShopSettingsCreatedAsync);
 
         _eventMessageReceiver.On<ShopCategory>(Messages.Common.Messages.CategoryAdded, OnShopCategoryAdded);
 
@@ -39,7 +50,32 @@ public class ShopImportWorker : BackgroundService
         _eventMessageReceiver.On<ServiceStartedMessage>(Messages.Common.Messages.ServiceStarted, OnServiceStarted);
         _eventMessageReceiver.On<Guid>(Messages.Common.Messages.ServiceStop, OnStopServiceAsync);
         _eventMessageReceiver.On<ServiceMessage>(Messages.Common.Messages.ServiceStopped, OnServiceStoppedAsync);
+
+        _startServiceCommandHandler = startServiceCommandHandler;
+        _stopServiceCommandHandler = stopServiceCommandHandler;
+        _queueShopCategoryToServicesCommandHandler = queueShopCategoryToServicesCommandHandler;
+        _addShopImportServiceFromShopSettingsCommandHandler = addShopImportServiceFromShopSettingsCommandHandler;
+        _stopAllServicesCommandHandler = stopAllServicesCommandHandler;
+        _addImportServiceCommandHandler = addImportServiceCommandHandler;
     }
+
+    public override async Task StartAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!_ackEventMessageReceiver.IsConnected)
+                await _ackEventMessageReceiver.Start(cancellationToken);
+
+            if (_ackEventMessageReceiver.IsConnected)
+                await _ackEventMessageReceiver.On<Settings.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, OnShopSettingsCreatedAsync, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to connect import service to ack events messaging host: {Message}", ex.Message);
+        }
+
+        await base.StartAsync(cancellationToken);
+    }   
 
     private Task OnServiceStarted(ServiceStartedMessage serviceStartedMessage)
     {
@@ -69,7 +105,7 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
-            await _mediator.Send(new StopServiceCommand(guid));
+            await _stopServiceCommandHandler.Handle(new StopServiceCommand(guid));
         }
         catch (Exception ex)
         {
@@ -83,7 +119,7 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
-            await _mediator.Send(new StartServiceCommand(guid), stoppingToken);
+            await _startServiceCommandHandler.Handle(new StartServiceCommand(guid), stoppingToken);
             _logger.LogInformation("Service {Guid} started.", guid);
         }
         catch (Exception e)
@@ -106,7 +142,7 @@ public class ShopImportWorker : BackgroundService
                 return;
             }
 
-            await _mediator.Send(new QueueShopCategoryToServicesCommand(shopCategory));
+            await _queueShopCategoryToServicesCommandHandler.Handle(new QueueShopCategoryToServicesCommand(shopCategory));
         }
         catch (Exception ex)
         {
@@ -119,13 +155,13 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
-    private async Task OnShopSettingsCreatedAsync(Settings.ShopSettings newShopSettings)
+    private async Task OnShopSettingsCreatedAsync(string msgId, Settings.ShopSettings newShopSettings)
     {
         _logger.LogInformation("Handling of settings {Name} for shop id={ShopId} started.", newShopSettings.Name, newShopSettings.ShopId);
 
         try
         {
-            var guid = await _mediator.Send(new AddShopImportServiceFromShopSettingsCommand(newShopSettings));
+            var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(new AddShopImportServiceFromShopSettingsCommand(newShopSettings));
 
             _logger.LogInformation("New service {Name} with id {Guid} added", newShopSettings.Name, guid);
         }
@@ -137,17 +173,28 @@ public class ShopImportWorker : BackgroundService
 
     private async Task StartNewService(string name, IShopImportSettings shopImportSettings, CancellationToken cancellationToken)
     {
+        Guid serviceGuid;
+
         try
         {
-            var guid = await _mediator.Send(new AddImportServiceCommand(name, shopImportSettings), cancellationToken);
-
-            _logger.LogInformation("Service {Name} is initialized.", name);
-
-            await _mediator.Send(new StartServiceCommand(guid), cancellationToken);
+            serviceGuid = await _addImportServiceCommandHandler.Handle(new AddImportServiceCommand(name, shopImportSettings), cancellationToken);
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Couldn't start the service {Name}.", name);
+            _logger.LogError(e, "Couldn't create the service {Name}.", name);
+            return;
+        }
+
+        _logger.LogInformation("Service {Name} is initialized.", name);
+
+        try
+        {
+            _logger.LogInformation("Starting service with guid {Guid}.", serviceGuid);
+            await _startServiceCommandHandler.Handle(new StartServiceCommand(serviceGuid), cancellationToken);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Couldn't start the service {Name} {serviceGuid}.", name, serviceGuid);
         }
     }
 
@@ -208,7 +255,7 @@ public class ShopImportWorker : BackgroundService
     {
         try
         {
-            await _mediator.Send(new StopAllServicesCommand(), cancellationToken);
+            await _stopAllServicesCommandHandler.Handle(new StopAllServicesCommand(), cancellationToken);
         }
         catch (Exception ex)
         {
@@ -231,6 +278,15 @@ public class ShopImportWorker : BackgroundService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Error stopping event message sender: {Message}", ex.Message);
+        }
+
+        try
+        {
+            await _ackEventMessageReceiver.Stop(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Error stopping ack event message receiver: {Message}", ex.Message);
         }
 
         try

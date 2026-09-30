@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-	<PackageReference Include="Message.SignalR.HubMessage.DependencyInjection" Version="1.0.0.4" />
+	<PackageReference Include="Message.SignalR.HubMessage.DependencyInjection" Version="1.0.0.5" />
 	<PackageReference Include="Serilog.Loggers" Version="1.0.0.4" />
 	<PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
 	<PackageReference Include="CustomJsonConfigurationProvider" Version="1.0.1" />
@@ -22,7 +22,8 @@
     <ProjectReference Include="..\Alchemist.Messages.Common\Alchemist.Messages.Common.csproj" />
     <ProjectReference Include="..\Alchemist.Product.Data.Postgresql\Alchemist.Product.Data.Postgresql.csproj" />
     <ProjectReference Include="..\Alchemist.WebApp.Api.Common\Alchemist.WebApp.Api.Common.csproj" />
-    <ProjectReference Include="..\ShopSettings.Module\ShopSettings.Module.csproj" />
+    <ProjectReference Include="..\Db.Infrastructure.Messages\Db.Infrastructure.Messages.csproj" />
+    <ProjectReference Include="..\ShopSettings.Data.infrastructure.EF\ShopSettings.Data.infrastructure.EF.csproj" />
   </ItemGroup>
 
 </Project>

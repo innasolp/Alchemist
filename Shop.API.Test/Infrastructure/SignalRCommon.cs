@@ -1,4 +1,7 @@
-﻿using Message.Interfaces;
+﻿using Alchemist.Test.Log;
+using Alchemist.Test.SignalRWebAppFactory;
+using Message.Interfaces;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 
@@ -17,5 +20,17 @@ internal static class SignalRCommon
         messageSenderMock.Setup(s => s.Send(It.IsAny<It.IsAnyType>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
          
         services.AddSingleton(messageSenderMock.Object);
+    }
+    
+
+    private static SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext> _signalRWebAppFactory;
+
+    public static SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext> SignalRWebAppFactory
+    {
+        get
+        {
+            _signalRWebAppFactory ??= new SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext>();
+            return _signalRWebAppFactory;
+        }
     }
 }

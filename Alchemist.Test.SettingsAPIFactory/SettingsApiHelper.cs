@@ -37,7 +37,7 @@ public static class SettingsApiHelper
         return settingsApiHttpClient;
     }
 
-    public static HttpClient CreateSettingsApiHttpClient<TTestDbContainer, TDbRespawner, TDbChecker>
+    public static HttpClient CreateSettingsApiHttpClient<TTestDbContainer, TDbRespawner, TDbHelper>
         (string alchemyDbConnectionStringSection,
         string database,
         int httpPort,
@@ -49,9 +49,9 @@ public static class SettingsApiHelper
         Action<AlchemyContext>? fillTestData = null)
         where TTestDbContainer : class, ITestDbContainer, new()
         where TDbRespawner : class, IDatabaseRespawner, new()
-        where TDbChecker : class, IDbChecker, new()
+        where TDbHelper : class, IDbHelper, new()
     {        
-        var settingsApiFactory = new SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbChecker>(alchemyDbConnectionStringSection,
+        var settingsApiFactory = new SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbHelper>(alchemyDbConnectionStringSection,
             database,
             dbPort, dbUser, dbPawword,
             httpPort, httpsPort,
@@ -61,8 +61,8 @@ public static class SettingsApiHelper
         return settingsApiFactory.GetHostHttpClient();
     }
 
-    public static SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbChecker>
-        CreateSettingsApiWebAppFactory<TTestDbContainer, TDbRespawner, TDbChecker>
+    public static SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbHelper>
+        CreateSettingsApiWebAppFactory<TTestDbContainer, TDbRespawner, TDbHelper>
         (string alchemyDbConnectionStringSection,
         string database,
         int httpPort,
@@ -74,9 +74,9 @@ public static class SettingsApiHelper
         Action<AlchemyContext>? fillTestData = null)
         where TTestDbContainer : class, ITestDbContainer, new()
         where TDbRespawner : class, IDatabaseRespawner, new()
-        where TDbChecker : class, IDbChecker, new()
+        where TDbHelper : class, IDbHelper, new()
     {        
-        return new SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbChecker>(alchemyDbConnectionStringSection,
+        return new SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, TDbHelper>(alchemyDbConnectionStringSection,
             database,
             dbPort, dbUser, dbPawword,
             httpPort, httpsPort,

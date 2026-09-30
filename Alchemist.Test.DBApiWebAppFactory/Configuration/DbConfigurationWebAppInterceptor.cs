@@ -21,7 +21,7 @@ public abstract class DbConfigurationWebAppInterceptor<TDbContext> : IDisposable
         _webHostConfigure = webHostConfigure;
 
         _webHostConfigure.ConfigureAppConfiguration += ConfigureAppConfiguration;
-        _webHostConfigure.ConfigureWebHostBuilderContext += ConfigureWebHostBuilderContext;
+        _webHostConfigure.ConfigureWebHostBuilderContextServices += ConfigureWebHostBuilderContext;
         _webHostConfigure.ConfigureHost += ConfigureHost;
     }
 
@@ -30,9 +30,13 @@ public abstract class DbConfigurationWebAppInterceptor<TDbContext> : IDisposable
         using var scope = host.Services.CreateScope();
         ConfigureServiceProvider(scope.ServiceProvider);
     }
+
     protected virtual void ConfigureServiceProvider(IServiceProvider serviceProvider)
     {
         using var appContext = serviceProvider.GetRequiredService<TDbContext>();
+
+        appContext.Database.EnsureCreated();
+
         FillTestData(appContext);
     }
 
@@ -44,7 +48,7 @@ public abstract class DbConfigurationWebAppInterceptor<TDbContext> : IDisposable
     public void Dispose()
     {
         _webHostConfigure.ConfigureAppConfiguration -= ConfigureAppConfiguration;
-        _webHostConfigure.ConfigureWebHostBuilderContext -= ConfigureWebHostBuilderContext;
+        _webHostConfigure.ConfigureWebHostBuilderContextServices -= ConfigureWebHostBuilderContext;
         _webHostConfigure.ConfigureHost -= ConfigureHost;
     }
 

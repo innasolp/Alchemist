@@ -2,100 +2,162 @@
 using Alchemist.Test.Log;
 using Alchemist.Test.Server.Fixtures;
 using Alchemist.Test.SignalRWebAppFactory;
+using Message.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.VisualStudio.Threading;
 using Shop.API.Test.Infrastructure;
 using System.Net.Http.Json;
 using Xunit.Abstractions;
 
 namespace Shop.API.Test;
 
-public class SignalRLogConfigurationWebAppFactory(TestServer signalRServer, int httpPort, int httpsPort)
-    : ShopApiConfigurationWebAppFactory("ConnectionStrings:DbContext2", "test_ci_db_signalr", httpPort:httpPort, httpsPort : httpsPort)
+public class SignalRLogConfigurationWebAppFactory : ShopApiConfigurationWebAppFactory, ILoggedContext
 {
-    private readonly TestServer _signalRServer = signalRServer;
+    private readonly SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext> _signalRFactory = new();
+
+    public SignalRLogConfigurationWebAppFactory() : base("ConnectionStrings:DbContext2", "test_ci_db_signalr", httpPort:8052, httpsPort : 8053)
+    {
+        _signalRFactory.CreateClient();
+    }
 
     public FixtureLoggerFactoryContext FixtureLoggingContext { get; } = new FixtureLoggerFactoryContext();
+
+    FixtureLogContext ILoggedContext.FixtureLoggingContext => FixtureLoggingContext;
+
+    private bool _signalRInjected = false;
+
+    internal TestServer SignalRTestServer => _signalRFactory.Server;
 
     protected override void ConfigureWebHostBuilderContext(WebHostBuilderContext context, IServiceCollection services)
     {
         base.ConfigureWebHostBuilderContext(context, services);
 
-        FixtureLoggingContext.ConfigureServices(services);
-        services.SetSignalRHubTestSender(_signalRServer, ["events"]);
+        //todo
+        if (!_signalRInjected)
+        {
+            services.SetSignalRHubTestAckSender(_signalRFactory.Server, ["events"]);
+            _signalRInjected = true;
+        }
+    }
+
+    internal void SubscribeSignalRLogMessage(LogMessage logMessage)
+    {
+        _signalRFactory.FixtureLoggingContext.LoggedMessage += logMessage;
+    }
+
+    internal void UnsubscribeSignalRLogMessage(LogMessage logMessage)
+    {
+        _signalRFactory.FixtureLoggingContext.LoggedMessage -= logMessage;
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await _signalRFactory.DisposeAsync();
+        await base.DisposeAsync();
     }
 }
 
-public class ShopAPISignalRIntegrationTest : TestFixture<SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext>, Startup> //, IAsyncLifetime
+public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLogConfigurationWebAppFactory, ShopAPIProgram> //, IAsyncLifetime
 {
-    record TestLogMessage(LogLevel logLevel, string categoryName, EventId eventId, string message, Exception? exception);
-
-    private readonly List<TestLogMessage> _messages = [];
-
-    public ShopAPISignalRIntegrationTest(SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext> webAppFactory, ITestOutputHelper outputHelper)
-        : base(webAppFactory, outputHelper)
+    public ShopAPISignalRIntegrationTest(SignalRLogConfigurationWebAppFactory webAppFactory, ITestOutputHelper outputHelper) 
+        : base(webAppFactory, outputHelper) //, IAsyncLifetime
     {
-        WebAppFactory.FixtureLoggingContext.LoggedMessage += Log;
-    }
+        WebAppFactory.SubscribeSignalRLogMessage(Log);
+    }    
 
-    private void Log(LogLevel logLevel, string categoryName, EventId eventId, string message, Exception? exception)
-    {
-        _messages.Add(new TestLogMessage(logLevel, categoryName, eventId, message, exception));
-    }
-    
     [Fact]
-    public async Task LogInfoSendMessageOnCreateShopAsync()
-    {        
-        _messages.Clear();
-
+    public async Task LogInfoAckSendMessageOnCreateShopAsync()
+    {
         var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew" };
 
-        var shopAPIFactory = new SignalRLogConfigurationWebAppFactory(WebAppFactory.Server, 8052, 8053);
+        IAcknowlegefulMessageSender? testMessageSender = null;
+        
+        var shopCreatedAutoResetEvent = new AsyncAutoResetEvent();
+        string messageId = "";
+        bool shopCreated = false;
+        async Task shopCreatedAckAsync(object sender, AcknowlegeEventArgs e)
+        {
+            Assert.Equal(messageId, e.RequestId);
+            shopCreated = true;
+            shopCreatedAutoResetEvent.Set();
+        }            
 
         try
         {
-            await shopAPIFactory.InitializeAsync();
-            var shopAPIHttpClient = shopAPIFactory.GetHostHttpClient();
+            var shopAPIHttpClient = WebAppFactory.GetHostHttpClient();
+
+            async Task shopCreatedAsync(string msgId, Alchemist.Product.Data.Shop shop)
+            {
+                messageId = msgId;                
+            }
+            using var cancellationTokenSource = new CancellationTokenSource();
+            await using var testMessageReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "events");
+            await testMessageReceiver.Start();
+            await testMessageReceiver.On<Alchemist.Product.Data.Shop>("ShopCreated", shopCreatedAsync);
+
+            testMessageSender = WebAppFactory.Services.GetRequiredService<IAcknowlegefulMessageSender>();
+            testMessageSender.AcknowlegeCallbackAsync += shopCreatedAckAsync;
+
+            cancellationTokenSource.CancelAfter(4000);
             var response = await shopAPIHttpClient.PutAsJsonAsync($"api/Shop", shop);
             Assert.True(response.IsSuccessStatusCode);
 
-            await Task.Delay(5000);
+            if (!shopCreated)
+                await shopCreatedAutoResetEvent.WaitAsync(cancellationTokenSource.Token);
 
-            Assert.Equal(2, _messages.Count(m => m.categoryName.Contains(typeof(LogHubFilter).Name) && m.logLevel == LogLevel.Information));
-            Assert.Empty(_messages.Where(m => m.categoryName.Contains(typeof(LogHubFilter).Name) && m.logLevel == LogLevel.Error));
+            Assert.True(!string.IsNullOrEmpty(messageId));
+        }
+        catch
+        {
+            OutputErrors();
+            OutputWarnings();
+
+            throw;
         }
         finally
         {
-            await shopAPIFactory.ResetDatabaseIfAvailableAsync();
-            await (shopAPIFactory as IAsyncLifetime).DisposeAsync();
+            if (testMessageSender != null)
+            {
+                testMessageSender.AcknowlegeCallbackAsync -= shopCreatedAckAsync;
+                await testMessageSender.DisposeAsync();
+            }
+            await WebAppFactory.ResetDatabaseIfAvailableAsync();
         }
     }
 
     [Fact]
     public async Task LogErrorSendMessageOnCreateInvalidShopAsync()
     {
-        _messages.Clear();
-
         var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
-
-        var shopAPIFactory = new SignalRLogConfigurationWebAppFactory(WebAppFactory.Server, 8054, 8055);
 
         try
         {
-            await shopAPIFactory.InitializeAsync();
-
-            var shopAPIHttpClient = shopAPIFactory.GetHostHttpClient();
+           var shopAPIHttpClient = WebAppFactory.GetHostHttpClient();
             var response = await shopAPIHttpClient.PutAsJsonAsync($"api/Shop", shop);
 
             Assert.False(response.IsSuccessStatusCode);
-            Assert.Empty(_messages.Where(m => m.categoryName.Contains(typeof(LogHubFilter).Name) && m.logLevel == LogLevel.Information));
+            Assert.Empty(LogMessages.Where(m => m.CategoryName.Contains(typeof(LogHubFilter).Name) && m.LogLevel == LogLevel.Information));
+        }
+        catch
+        {
+            OutputErrors();
+            OutputWarnings();
+
+            throw;
         }
         finally
         {
-            await shopAPIFactory.ResetDatabaseIfAvailableAsync();
-            await (shopAPIFactory as IAsyncLifetime).DisposeAsync();
+            await WebAppFactory.ResetDatabaseIfAvailableAsync();
         }
+    }
+
+    public override void Dispose()
+    {
+        WebAppFactory.UnsubscribeSignalRLogMessage(Log);
+
+        base.Dispose();
     }
 }

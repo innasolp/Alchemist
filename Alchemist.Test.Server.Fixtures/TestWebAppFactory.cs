@@ -2,15 +2,16 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Alchemist.Test.Server.Fixtures;
 
-public abstract class TestWebAppFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>, IWebHostBuilderConfigure
+public abstract class TestWebAppFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>, IWebHostBuilderConfigure, IServiceProviderAccessor
      where TEntryPoint : class
 {
     private Action<WebHostBuilderContext, IConfigurationBuilder>? _configureAppConfiguration;
 
-    event Action<WebHostBuilderContext, IConfigurationBuilder> IWebHostBuilderConfigure.ConfigureAppConfiguration
+    public event Action<WebHostBuilderContext, IConfigurationBuilder> ConfigureAppConfiguration
     {
         add
         {
@@ -22,34 +23,38 @@ public abstract class TestWebAppFactory<TEntryPoint> : WebApplicationFactory<TEn
         }
     }
 
-    private Action<WebHostBuilderContext, IServiceCollection>? _configureWebHostBuilderContext;
+    private Action<WebHostBuilderContext, IServiceCollection>? _configureWebHostBuilderContextServices;
 
-    event Action<WebHostBuilderContext, IServiceCollection> IWebHostBuilderConfigure.ConfigureWebHostBuilderContext
+    public event Action<WebHostBuilderContext, IServiceCollection> ConfigureWebHostBuilderContextServices
     {
         add
         {
-            _configureWebHostBuilderContext += value;
+            _configureWebHostBuilderContextServices += value;
         }
         remove
         {
-            _configureWebHostBuilderContext -= value;
+            _configureWebHostBuilderContextServices -= value;
         }
     }
 
     protected virtual void ConfigureWebHostBuilderContext(WebHostBuilderContext context, IServiceCollection services)
     {
-        _configureWebHostBuilderContext?.Invoke(context, services);
+        _configureWebHostBuilderContextServices?.Invoke(context, services);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureAppConfiguration((context, config) =>
-        {
-            _configureAppConfiguration?.Invoke(context, config);
-        });
+        builder.UseEnvironment("Testing");
+
+        builder.ConfigureAppConfiguration(ConfigureApp);
 
         base.ConfigureWebHost(builder);
 
         builder.ConfigureServices(ConfigureWebHostBuilderContext);
+    }
+
+    protected virtual void ConfigureApp(WebHostBuilderContext context, IConfigurationBuilder config)
+    {
+        _configureAppConfiguration?.Invoke(context, config);
     }
 }

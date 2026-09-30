@@ -4,7 +4,7 @@ using Alchemist.Test.DBApiWebAppFactory.Context;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 using Testcontainers.PostgreSql;
 
 namespace Alchemist.Product.GrpcService.Tests.Infrastructure;
@@ -30,7 +30,7 @@ public class AlchemistGrpcContextWebAppFactory : DbContextWebAppFactory<GrpcServ
 
     protected override IServiceCollection AddDbContext(IServiceCollection services)
     {
-        return services.AddAlchemyPostgresContextFactory(optionsBuilder =>
+        return services.AddAlchemyPostgresContextFactory((sp,optionsBuilder) =>
             optionsBuilder.UseNpgsql(_postgreSqlContainer.BuildConnectionString(DataBase)));
     }
 

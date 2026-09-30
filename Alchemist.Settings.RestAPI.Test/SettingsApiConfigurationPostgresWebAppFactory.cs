@@ -6,7 +6,7 @@ using Alchemist.Test.SignalRWebAppFactory;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 
 namespace Alchemist.Settings.RestAPI.Test;
 
@@ -15,7 +15,7 @@ public class SettingsApiConfigurationPostgresWebAppFactory
 {
     private readonly SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext> _signalRApplicationFactory;
 
-    private readonly DbConfigurationContainerWebAppInterceptor<AlchemyContext, PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbChecker> _dbInterceptor;
+    private readonly DbConfigurationContainerWebAppInterceptor<AlchemyContext, PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbHelper> _dbInterceptor;
 
     public FixtureLoggerFactoryContext FixtureLoggingContext { get; } = new FixtureLoggerFactoryContext();
 
@@ -32,7 +32,8 @@ public class SettingsApiConfigurationPostgresWebAppFactory
         _signalRApplicationFactory = new SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext>();
         _signalRApplicationFactory.CreateClient();
 
-        _dbInterceptor = new DbConfigurationContainerWebAppInterceptor<AlchemyContext, PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbChecker>(this,
+        _dbInterceptor = new DbConfigurationContainerWebAppInterceptor<AlchemyContext, PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbHelper>(this,
+            this,
             "ConnectionStrings:DbContext2", "test_db_settings", "postgres", "P@ssw0rd", 5432, fillTestData : FillTestData);
     }
 
@@ -54,10 +55,15 @@ public class SettingsApiConfigurationPostgresWebAppFactory
         dbContext.SaveChanges();
     }
 
+    private bool _signalRInjected = false;
 
     protected override void ConfigureWebHostBuilderContext(WebHostBuilderContext context, IServiceCollection services)
     {
-        services.SetSignalRHubTestSender(_signalRApplicationFactory.Server, ["events"]);
+        if (!_signalRInjected)
+        {
+            services.SetSignalRHubTestAckSender(_signalRApplicationFactory.Server, ["events"]);
+            _signalRInjected = true;
+        }
 
         FixtureLoggingContext.ConfigureServices(services);
 

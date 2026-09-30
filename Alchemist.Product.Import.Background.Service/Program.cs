@@ -54,7 +54,8 @@ AddShopAPIService(builder, out var restApiHost);
 AddShopSettingsAPIService(builder, out var settingsAPIHost);
 
 var hangfireOptions = builder.Configuration.GetSection("HangfireJobExecuteOptions").Get<AggregateServerSettings>();
-builder.Host.AddHangfireServiceManagementInfrastructure(builder.Configuration.GetConnectionString("ServicesStoreRedis"),
+builder.Host.AddHangfireServiceManagementInfrastructure(
+    context => context.Configuration.GetConnectionString("ServicesStoreRedis"),
     (config, connectionString)=>
     {
         //ClearRedisDataBase(connectionString);
@@ -117,6 +118,7 @@ static void AddMessages(WebApplicationBuilder builder)
 {    
     builder.Services.AddSignalRMessageSender(builder.Configuration, "SignalREventsUrl", ShopImportWorkerKeys.EventMessageSenderKey);
     builder.Services.AddShopImportDataReceiver(builder.Configuration, "SignalREventsUrl", ShopImportWorkerKeys.EventMessageReceiverKey);
+    builder.Services.AddShopImportDataAckReceiver(builder.Configuration, "SignalREventsUrl", ShopImportWorkerKeys.AckEventMessageReceiverKey);
 }
 
 static void AddSettingsAdapters(WebApplicationBuilder builder)

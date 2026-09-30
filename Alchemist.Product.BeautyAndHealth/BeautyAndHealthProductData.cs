@@ -1,10 +1,8 @@
 ﻿using Alchemist.Product.Entities;
-using Alchemist.Product.Interfaces;
-using Shop.Interfaces;
 
 namespace Alchemist.Product.BeautyAndHealth;
 
-public class BeautyAndHealthProductData //: IBeautyAndHealthProductData
+public class BeautyAndHealthProductData
 {
     public ShopProduct ShopProduct { get; init; }
 
