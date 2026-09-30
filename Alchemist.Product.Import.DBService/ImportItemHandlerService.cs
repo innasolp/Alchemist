@@ -43,7 +43,7 @@ _logger.LogWarning("Handler for command type {CommandType} not found.", command.
                 _commandHandlers.TryAdd(command.GetType(), commandHandler);
             }
 
-            await commandHandler.Handle(item, cancellationToken);
+            await commandHandler.Handle(command, cancellationToken);
         }
         catch(OperationCanceledException)
         {
