@@ -50,11 +50,11 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
         int port, 
         TTestDbContainer? testDbContainer = null,
         TDbRespawner? dbRespawner = null,
-        TDbHelper? dbChecker = null,
+        TDbHelper? dbHelper = null,
         Action<TDbContext>? fillTestData = null) : base(webHostConfigure)
     {
         _dbRespawner = dbRespawner ?? new TDbRespawner();
-        _dbHelper = dbChecker ?? new TDbHelper();
+        _dbHelper = dbHelper ?? new TDbHelper();
         _services = services;
         ConnectionStringSection = connectionStringSection;
         _database = database;
