@@ -24,7 +24,7 @@ builder.Configuration.AddCustomConfigurationRule<CustomJsonConfigurationSource, 
 
 // Add services to the container.
 
-var supportedEventTypes = builder.Configuration.GetSection("SupportedEvents").Get<List<SupportedEventType>>();
+var supportedEventTypes = builder.Configuration.GetSection("SupportedEvents").Get<List<SupportedEventType>>() ?? new List<SupportedEventType>();
 
 builder.Services.AddAlchemyPostgresContextFactory((sp,options) =>
 {
