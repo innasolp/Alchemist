@@ -46,7 +46,7 @@ internal static class DbHelper
             @"SELECT id, category, event_type as eventType, payload, created_at as createdAt 
             FROM message_entry 
             WHERE state <> @p0 and state <> @p1",
-            new { p0 = State.Confirmed.ToString(), p1 = State.Failed.ToString() });
+            new { p0 = OutboxMessageState.Confirmed.ToString(), p1 = OutboxMessageState.Failed.ToString() });
     }
 
     public static async Task UpdateMessageHandlerEntryAsync(this DbContext context, Guid id, string state, string? error = null, CancellationToken cancellationToken = default)
