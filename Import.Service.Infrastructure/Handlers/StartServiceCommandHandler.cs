@@ -33,7 +33,15 @@ internal sealed class StartServiceCommandHandler(IServiceManager serviceReposito
         {
             service.ConnectedAsync += serviceConnectedAsync;
 
-            await _publisher.Publish<ServiceMessage, ServiceStartingEvent>(new ServiceStartingEvent(new ServiceMessage(request.Guid, service.Name)), cancellationToken);
+            try
+            {
+                await _publisher.Publish<ServiceMessage, ServiceStartingEvent>(new ServiceStartingEvent(new ServiceMessage(request.Guid, service.Name)), cancellationToken);
+            }
+            catch
+            {
+                service.ConnectedAsync -= serviceConnectedAsync;
+                throw;
+            }
 
             if(!connecting && startTask != null)
                 try
