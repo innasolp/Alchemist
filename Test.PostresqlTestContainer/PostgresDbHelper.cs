@@ -1,7 +1,7 @@
 ﻿using Npgsql;
 using Test.DbContainer.Abstractions;
 
-namespace Test.PostresqlTestContainer;
+namespace Test.PostgresqlTestContainer;
 
 public class PostgresDbHelper : IDbHelper
 {

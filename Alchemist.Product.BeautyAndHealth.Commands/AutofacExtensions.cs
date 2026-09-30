@@ -1,5 +1,4 @@
-﻿using Alchemist.Common;
-using Autofac;
+﻿using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Db.Infrastructure;
 using Microsoft.Extensions.Hosting;
@@ -23,7 +22,7 @@ public static class AutofacExtensions
                 .InstancePerLifetimeScope();
 
             builder.RegisterAssemblyTypes(assembly)
-            .Where(t => t.Name.EndsWith("RequestHandler") || t.Name.EndsWith("CommandHandler"))
+            .Where(t => t.Name.EndsWith("RequestHandler"))
             .AsImplementedInterfaces()
             .InstancePerLifetimeScope();
         });

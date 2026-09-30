@@ -3,7 +3,7 @@ using Respawn;
 using System.Data.Common;
 using Test.DbContainer.Abstractions;
 
-namespace Test.PostresqlTestContainer;
+namespace Test.PostgresqlTestContainer;
 
 public class PostgresDbRespawner : DatabaseRespawner
 {

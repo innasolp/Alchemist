@@ -45,7 +45,7 @@
     <ProjectReference Include="..\Alchemist.Test.Server.Log\Alchemist.Test.Log.csproj" />
     <ProjectReference Include="..\Alchemist.Test.SettingsAPIFactory\Alchemist.Test.SettingsAPIFactory.csproj" />
     <ProjectReference Include="..\Alchemist.Test.ShopApiFactory\Alchemist.Test.ShopApiFactory.csproj" />
-    <ProjectReference Include="..\Test.PostresqlTestContainer\Test.PostresqlTestContainer.csproj" />
+    <ProjectReference Include="..\Test.PostresqlTestContainer\Test.PostgresqlTestContainer.csproj" />
     <ProjectReference Include="..\Test.RedisContainer\Test.RedisTestContainer.csproj" />
   </ItemGroup>
   

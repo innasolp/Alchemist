@@ -8,10 +8,12 @@ public class FindProductByNameAndBrandRequestHandler(DbContext dbContext) : IReq
 {
     public async Task<Alchemist.Product.Data.Product?> Handle(FindProductByNameAndBrandRequest request, CancellationToken cancellationToken = default)
     {
-        //StringComparison not available in EF Core queries
-        var brands = await dbContext.Set<Brand>().Where(b => b.Name.Trim().ToUpper() == request.Brand.Trim().ToUpper()).ToListAsync(cancellationToken);
+        var searchBrand = request.Brand.Trim();
+        var brands = await dbContext.Set<Brand>().Where(b => Microsoft.EntityFrameworkCore.EF.Functions.Like(b.Name, searchBrand)).ToListAsync(cancellationToken);
         if (brands.Count == 0) return default;
-        var products = await dbContext.Set<Alchemist.Product.Data.Product>().Where(p => p.Name.Trim().ToUpper() == request.Name.Trim().ToUpper())
+
+        var searchName = request.Name.Trim();
+        var products = await dbContext.Set<Alchemist.Product.Data.Product>().Where(p => Microsoft.EntityFrameworkCore.EF.Functions.Like(p.Name, searchName))
             .ToListAsync(cancellationToken);
         products = [.. products.Where(p => brands.Any(b => b.Id == p.BrandId))];
         return products.Count > 1

@@ -271,7 +271,8 @@ internal class JobExecuteManager(IJobExecutorRegistry jobExecutorRegistry,
             : state == ProcessingState.StateName
             ? JobStatus.Processing
             : state == SucceededState.StateName ? JobStatus.Completed 
-            : state == DeletedState.StateName ? JobStatus.Deleted : JobStatus.Failed;
+            : state == DeletedState.StateName ? JobStatus.Deleted 
+            : state == FailedState.StateName ? JobStatus.Failed : JobStatus.Unknown;
     }
 
     public async Task StopWithFailedState(string coreExecutionId, IEnumerable<string> childExecutionIds, 

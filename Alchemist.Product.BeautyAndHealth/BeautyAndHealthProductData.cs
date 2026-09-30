@@ -2,7 +2,7 @@
 
 namespace Alchemist.Product.BeautyAndHealth;
 
-public class BeautyAndHealthProductData //: IBeautyAndHealthProductData
+public class BeautyAndHealthProductData
 {
     public ShopProduct ShopProduct { get; init; }
 

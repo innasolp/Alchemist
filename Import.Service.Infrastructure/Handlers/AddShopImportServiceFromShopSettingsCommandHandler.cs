@@ -19,7 +19,7 @@ internal sealed class AddShopImportServiceFromShopSettingsCommandHandler(IServic
     public async Task<Guid> Handle(AddShopImportServiceFromShopSettingsCommand request, CancellationToken cancellationToken = default)
     {
         if (!_dataAdapters.TryGetValue(request.ShopSettings.Type, out var adapter))
-            return Guid.Empty;
+            throw new InvalidOperationException($"shop settings type {request.ShopSettings.Type} not found");
 
         var shopImportSettings = await adapter.GetShopImportSettings(request.ShopSettings.Id, cancellationToken);
 

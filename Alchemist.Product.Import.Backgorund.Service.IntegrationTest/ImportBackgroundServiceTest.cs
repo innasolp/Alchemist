@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.Threading;
 using System.Net;
 using System.Net.Http.Json;
 using Test.DbContainer.Abstractions;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 using Xunit.Abstractions;
 namespace Alchemist.Product.Import.Backgorund.Service.IntegrationTest;

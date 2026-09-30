@@ -4,7 +4,7 @@ using Alchemist.Test.DBApiWebAppFactory.Context;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 using Testcontainers.PostgreSql;
 
 namespace Alchemist.Product.GrpcService.Tests.Infrastructure;

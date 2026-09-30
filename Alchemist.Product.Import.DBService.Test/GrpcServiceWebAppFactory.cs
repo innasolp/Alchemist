@@ -5,7 +5,7 @@ using Autofac;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 
 namespace Alchemist.Product.Import.DBService.Test;
 

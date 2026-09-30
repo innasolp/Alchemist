@@ -1,5 +1,5 @@
 ﻿using Test.DbContainer.Abstractions;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 
 namespace Alchemist.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
