@@ -21,12 +21,8 @@ public class EFUnitOfWork<TDbContext>(TDbContext dbContext) : IUnitOfWork
     {
         try
         {
-            if (_currentTransaction != null)
-            {
-                await _currentTransaction.CommitAsync(cancellationToken);
-
-                DisposeTransaction();
-            }
+            if (_currentTransaction != null)            
+                await _currentTransaction.CommitAsync(cancellationToken);            
         }
         catch
         {
