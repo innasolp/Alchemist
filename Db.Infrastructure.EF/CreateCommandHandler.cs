@@ -4,14 +4,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Db.Infrastructure.EF;
 
 public class CreateCommandHandler<T, TCreateCommand>(IUnitOfWork unitOfWork, DbContext dbContext)
-    : TransactionalCommandHandler<TCreateCommand>(unitOfWork)
+    : TransactionalCommandHandler<TCreateCommand, T>(unitOfWork)
     where TCreateCommand : CreateCommand<T>
     where T:class
 {
-    protected override async Task HandleCommand(TCreateCommand command, CancellationToken cancellationToken)
+    protected override async Task<T> HandleCommand(TCreateCommand command, CancellationToken cancellationToken)
     {
-        await dbContext.Set<T>().AddAsync(command.Entity, cancellationToken);
+        var tracking = await dbContext.Set<T>().AddAsync(command.Entity, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
+        return tracking.Entity;
     }
 }
 
