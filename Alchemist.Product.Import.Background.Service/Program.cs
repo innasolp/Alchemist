@@ -55,7 +55,7 @@ AddShopSettingsAPIService(builder, out var settingsAPIHost);
 
 var hangfireOptions = builder.Configuration.GetSection("HangfireJobExecuteOptions").Get<AggregateServerSettings>();
 builder.Host.AddHangfireServiceManagementInfrastructure(
-    context =>  context.Configuration.GetSection("ConnectionStrings:ServicesStoreRedis").Get<string>(),
+    context => context.Configuration.GetConnectionString("ServicesStoreRedis"),
     (config, connectionString)=>
     {
         //ClearRedisDataBase(connectionString);
