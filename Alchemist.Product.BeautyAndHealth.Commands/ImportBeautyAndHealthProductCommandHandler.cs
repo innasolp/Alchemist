@@ -38,7 +38,7 @@ public class ImportBeautyAndHealthProductCommandHandler(IProductDataService prod
             {
                 await SetShopProductPriceForItemAsync(request.Entity, shopProduct.Id, cancellationToken);
 
-                var setCategoryResult = await SetShopProductCategoryIfNeedAsync(shop.Id, shopProduct.Id, request.Entity.ShopCategory.ItemId, cancellationToken);
+var setCategoryResult = await SetShopProductCategoryIfNeedAsync(shop.Id, shopProduct.Id, request.Entity.ShopCategory?.ItemId, cancellationToken);
                 //todo
                 //if(!categoryResult)
                 //    throw new WarningException($"Category {productItem.CategoryId} in shop {shopUrlModel.ShopName} not found. Url {productItem.ApiUrl}");
