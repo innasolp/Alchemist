@@ -39,7 +39,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
     private async Task ClearWebAppFactoryAsync(ImportBackgroundServiceWebAppFactory webAppFactory)
     {
         webAppFactory.FixtureLoggingContext.LoggedMessage -= Log;
-        webAppFactory.ShopApiFixtureLoggingContext.LoggedMessage += Log;
+        webAppFactory.ShopApiFixtureLoggingContext.LoggedMessage -= Log;
         webAppFactory.SettingsApiFixtureLoggingContext.LoggedMessage += Log;
 
         await (webAppFactory as IAsyncLifetime).DisposeAsync();
