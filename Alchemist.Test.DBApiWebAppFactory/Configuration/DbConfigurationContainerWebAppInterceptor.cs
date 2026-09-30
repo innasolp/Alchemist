@@ -22,7 +22,10 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
 
     protected override string ConnectionStringSection { get; }
 
-    private TTestDbContainer? GetTestDbContainer()
+    private TTestDbContainer GetTestDbContainer()
+    {
+        return _localTestDbContainer ?? _testDbContainer ?? throw new InvalidOperationException("No test container available");
+    }
     {
         return _localTestDbContainer ?? _testDbContainer;
     }
