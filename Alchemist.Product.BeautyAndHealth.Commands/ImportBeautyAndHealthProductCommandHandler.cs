@@ -29,18 +29,16 @@ public class ImportBeautyAndHealthProductCommandHandler(IProductDataService prod
                 new ShopProduct
                 {
                     ShopId = shop.Id,
-ItemId = request.Entity.ShopProduct?.ItemId ?? string.Empty,
-ApiUrl = request.Entity.ShopProduct?.ApiUrl ?? string.Empty,
-ItemUrl = request.Entity.ShopProduct?.ItemUrl ?? string.Empty
-                    ApiUrl = request.Entity.ShopProduct.ApiUrl,
-                    ItemUrl = request.Entity.ShopProduct.ItemUrl
+                    ItemId = request.Entity.ShopProduct?.ItemId ?? string.Empty,
+                    ApiUrl = request.Entity.ShopProduct?.ApiUrl ?? string.Empty,
+                    ItemUrl = request.Entity.ShopProduct?.ItemUrl ?? string.Empty
                 };
 
             if (shopProduct.ProductId != 0)
             {
                 await SetShopProductPriceForItemAsync(request.Entity, shopProduct.Id, cancellationToken);
 
-var setCategoryResult = await SetShopProductCategoryIfNeedAsync(shop.Id, shopProduct.Id, request.Entity.ShopCategory?.ItemId, cancellationToken);
+var setCategoryResult = await SetShopProductCategoryIfNeedAsync(shop.Id, shopProduct.Id, request.Entity.ShopCategory.ItemId, cancellationToken);
                 //todo
                 //if(!categoryResult)
                 //    throw new WarningException($"Category {productItem.CategoryId} in shop {shopUrlModel.ShopName} not found. Url {productItem.ApiUrl}");
@@ -75,7 +73,7 @@ var setCategoryResult = await SetShopProductCategoryIfNeedAsync(shop.Id, shopPro
 
             var shopProductPrice = await SetShopProductPriceForItemAsync(request.Entity, newShopProduct.Id, cancellationToken);
 
-if (!await SetShopProductCategoryIfNeedAsync(shop.Id, newShopProduct.Id, request.Entity.ShopCategory?.ItemId, cancellationToken))
+            if (!await SetShopProductCategoryIfNeedAsync(shop.Id, newShopProduct.Id, request.Entity.ShopCategory.ItemId, cancellationToken))
                 return await Task.FromResult(ItemProcessStatus.Error);            
 
             //todo    throw new WarningException($"Price for shop product {shopProduct.Id} was not set. Url {productItem.ApiUrl}");
