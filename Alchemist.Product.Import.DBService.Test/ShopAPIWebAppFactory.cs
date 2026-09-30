@@ -2,7 +2,7 @@
 using Alchemist.Test.ShopApiFactory;
 using Mapster;
 using Microsoft.AspNetCore.TestHost;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 
 namespace Alchemist.Product.Import.DBService.Test;
 

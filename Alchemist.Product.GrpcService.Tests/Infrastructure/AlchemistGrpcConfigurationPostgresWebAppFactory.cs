@@ -1,7 +1,7 @@
 ﻿using Alchemist.Product.Data;
 using Alchemist.Test.DBApiWebAppFactory.Configuration;
 using Alchemist.Test.Server.Fixtures;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 
 namespace Alchemist.Product.GrpcService.Tests.Infrastructure;
 

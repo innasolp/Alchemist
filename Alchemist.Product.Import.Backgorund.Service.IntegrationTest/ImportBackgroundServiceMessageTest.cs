@@ -5,12 +5,12 @@ using Import.Service.Infrastructure;
 using Microsoft.VisualStudio.Threading;
 using System.Collections.Concurrent;
 using Test.DbContainer.Abstractions;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 using Xunit.Abstractions;
 using ServiceMessage = Import.Service.Infrastructure.ServiceMessage;
 
-namespace Alchemist.Product.Import.Backgorund.Service.IntegrationTest;
+namespace Alchemist.Product.Import.Background.Service.IntegrationTest;
 
 [Collection(nameof(PostgresRedisDbCollection))]
 public class ImportBackgroundServiceMessageTest(ITestOutputHelper outputHelper,

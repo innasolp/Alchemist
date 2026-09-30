@@ -22,7 +22,7 @@ using Microsoft.Extensions.Hosting;
 using Shop.API.Client;
 using Shop.Interfaces;
 using ShopSettings.Interfaces;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 
 namespace Alchemist.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;

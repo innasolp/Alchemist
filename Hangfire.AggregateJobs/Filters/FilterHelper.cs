@@ -10,11 +10,18 @@ internal static class FilterHelper
         var activator = JobActivator.Current
                 ?? throw new InvalidOperationException("Hangfire JobActivator is not initialized.");
 
-        using var activatorScope = activator.BeginScope(performContext);
+        var activatorScope = activator.BeginScope(performContext);
 
-        var serviceProvider = activatorScope.Resolve(typeof(IServiceProvider)) as IServiceProvider
-            ?? throw new InvalidOperationException("ServiceProvider not found in Hangfire Activator Scope.");
+        try
+        {
+            var serviceProvider = activatorScope.Resolve(typeof(IServiceProvider)) as IServiceProvider
+                ?? throw new InvalidOperationException("ServiceProvider not found in Hangfire Activator Scope.");
 
-        return serviceProvider.CreateScope();
+            return serviceProvider.CreateScope();
+        }
+        finally
+        {
+            activatorScope.DisposeScope();
+        }
     }
 }

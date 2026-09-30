@@ -3,7 +3,7 @@ using Npgsql;
 using Test.DbContainer.Abstractions;
 using Testcontainers.PostgreSql;
 
-namespace Test.PostresqlTestContainer;
+namespace Test.PostgresqlTestContainer;
 
 public class PostgresqlTestDbContainer : TestDbContainer
 {

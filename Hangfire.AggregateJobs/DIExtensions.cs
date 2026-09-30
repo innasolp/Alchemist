@@ -20,8 +20,6 @@ public static class DIExtensions
         Action<BackgroundJobServerOptions>? parentServerConfigure = null,
         Action<BackgroundJobServerOptions>? childServerConfigure = null)
     {
-        services.AddScoped<ChildTaskFilter>();
-
         services.AddHangfire((sp, config) =>
         {
             configureStorage?.Invoke(config, getHangfireConnectionString(context));

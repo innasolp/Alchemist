@@ -2,7 +2,7 @@
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace Test.PostresqlTestContainer;
+namespace Test.PostgresqlTestContainer;
 
 public static class PostgresqlTestContainerHelper
 {

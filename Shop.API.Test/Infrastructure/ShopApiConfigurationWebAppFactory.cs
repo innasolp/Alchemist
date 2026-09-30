@@ -1,10 +1,7 @@
 ﻿using Alchemist.Product.Data;
 using Alchemist.Test.DBApiWebAppFactory.Configuration;
 using Alchemist.Test.Server.Fixtures;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Test.PostresqlTestContainer;
+using Test.PostgresqlTestContainer;
 
 namespace Shop.API.Test.Infrastructure;
 
