@@ -22,7 +22,17 @@ internal class CallbackBackgroundMessageHandler<T, TEvent>
 
     private Task AcknowlegeCallbackAsync(object sender, AcknowlegeEventArgs eventArgs)
     {
-        return _callback?.Invoke(this, new CallbackAsyncEventArgs<string>(eventArgs.RequestId)) ?? Task.CompletedTask;
+private async Task AcknowlegeCallbackAsync(object sender, AcknowlegeEventArgs eventArgs)
+{
+    var callback = _callback;
+    if (callback != null)
+    {
+        var tasks = callback.GetInvocationList()
+            .Cast<AsyncEventHandler<CallbackAsyncEventArgs<string>>>()
+            .Select(handler => handler(this, new CallbackAsyncEventArgs<string>(eventArgs.RequestId)));
+        await Task.WhenAll(tasks);
+    }
+}
     }
 
     event AsyncEventHandler<CallbackAsyncEventArgs<string>>? _callback;
