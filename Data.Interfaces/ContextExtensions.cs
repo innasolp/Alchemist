@@ -15,6 +15,6 @@ public static class ContextExtensions
         where T : class, IAddedTsEnity, IUpdatedTsEntity
     {
         entity.Property(e => e.AddedTs).HasColumnName("added_ts");
-        entity.Property(e => e.UpdatedTs).HasColumnName("update_ts");
+        entity.Property(e => e.UpdatedTs).HasColumnName("updated_ts");
     }
 }
