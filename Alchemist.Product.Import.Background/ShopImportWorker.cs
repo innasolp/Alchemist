@@ -66,7 +66,8 @@ public class ShopImportWorker : BackgroundService
             if (!_ackEventMessageReceiver.IsConnected)
                 await _ackEventMessageReceiver.Start(cancellationToken);
 
-            await _ackEventMessageReceiver.On<Settings.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, OnShopSettingsCreatedAsync, cancellationToken);
+            if (_ackEventMessageReceiver.IsConnected)
+                await _ackEventMessageReceiver.On<Settings.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, OnShopSettingsCreatedAsync, cancellationToken);
         }
         catch (Exception ex)
         {
