@@ -128,7 +128,9 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
         if (handler is ICallback<string> callback)
             callback.Callback += EventHandleCallback;
 
-        var handle = method!.Invoke(handler, [@event, cancellationToken]);
+        if (method == null)
+            throw new InvalidOperationException($"Handle method not found on handler type {handlerType.FullName}.");
+        var handle = method.Invoke(handler, [@event, cancellationToken]);
         try
         {
             await (Task)handle!;
