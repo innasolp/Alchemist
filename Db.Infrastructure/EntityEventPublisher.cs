@@ -14,7 +14,7 @@ public class EntityEventPublisher(IServiceProvider serviceProvider) : IEntityEve
 
         foreach (var handler in handlers)
         {
-            await handler.Handle(@event, cancellationToken);
+            await handler.Handle(@event, cancellationToken).ConfigureAwait(false);
         }
     }
 }
