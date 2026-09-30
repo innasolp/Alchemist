@@ -166,7 +166,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
             _logger.LogError(ex, $"Acknowledgement request {e.Value} failed.");
         }
 
-        if (sender is ICallback<string> callback && e.Exception == null)
+        if (sender is ICallback<string> callback)
             callback.Callback -= EventHandleCallback;
     }
 }

@@ -10,11 +10,12 @@ public class EventPublisher(IServiceProvider serviceProvider) : IEventPublisher
     {
         ArgumentNullException.ThrowIfNull(@event);
 
-        var handlers = _serviceProvider.GetServices<IEventHandler<TEvent>>();
-
+        var scopeFactory = _serviceProvider.GetRequiredService<IServiceScopeFactory>();
+        using var scope = scopeFactory.CreateScope();
+        var handlers = scope.ServiceProvider.GetServices<IEventHandler<TEvent>>();
         foreach (var handler in handlers)
         {
-            await handler.Handle(@event, cancellationToken);
+            await handler.Handle(@event, cancellationToken).ConfigureAwait(false);
         }
     }
 }
