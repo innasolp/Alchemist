@@ -2,25 +2,25 @@
 
 namespace Alchemist.Product.Data;
 
-public partial class Brand : IEntity<int>, IAddedTsEnity { }
+public partial class Brand : IEntity<int>, IAddedTsEntity { }
 
-public partial class Component : IEntity<int>, IAddedTsEnity { }
+public partial class Component : IEntity<int>, IAddedTsEntity { }
 
-public partial class ComponentGroup :  IAddedTsEnity, IUpdatedTsEntity{ }
-public partial class Country : IEntity<short>, IAddedTsEnity { }
-public partial class ProductComponent : IAddedTsEnity, IUpdatedTsEntity { }
-public partial class Product : IEntity<long>, IAddedTsEnity, IUpdatedTsEntity { }
-public partial class ProductType : IEntity<short> , IAddedTsEnity{ }
-public partial class PurposeType : IEntity<short>, IAddedTsEnity { }
-public partial class Shop : IEntity<int>, IAddedTsEnity, IUpdatedTsEntity { }
-public partial class ShopCategory : IAddedTsEnity, IUpdatedTsEntity, IMaterialPathEntity { }
-public partial class ShopProduct :  IAddedTsEnity, IUpdatedTsEntity { }
-public partial class ShopProductCategory : IAddedTsEnity, IUpdatedTsEntity { }
-public partial class PurposeComponentGroup : IAddedTsEnity, IUpdatedTsEntity { }
-public partial class ProductPurpose : IAddedTsEnity, IUpdatedTsEntity { }
+public partial class ComponentGroup :  IAddedTsEntity, IUpdatedTsEntity{ }
+public partial class Country : IEntity<short>, IAddedTsEntity { }
+public partial class ProductComponent : IAddedTsEntity, IUpdatedTsEntity { }
+public partial class Product : IEntity<long>, IAddedTsEntity, IUpdatedTsEntity { }
+public partial class ProductType : IEntity<short> , IAddedTsEntity{ }
+public partial class PurposeType : IEntity<short>, IAddedTsEntity { }
+public partial class Shop : IEntity<int>, IAddedTsEntity, IUpdatedTsEntity { }
+public partial class ShopCategory : IAddedTsEntity, IUpdatedTsEntity, IMaterialPathEntity { }
+public partial class ShopProduct :  IAddedTsEntity, IUpdatedTsEntity { }
+public partial class ShopProductCategory : IAddedTsEntity, IUpdatedTsEntity { }
+public partial class PurposeComponentGroup : IAddedTsEntity, IUpdatedTsEntity { }
+public partial class ProductPurpose : IAddedTsEntity, IUpdatedTsEntity { }
 
-public partial class ShopSettings : IAddedTsEnity, IUpdatedTsEntity { }
+public partial class ShopSettings : IAddedTsEntity, IUpdatedTsEntity { }
 
-public partial class Currency:IEntity<short>, IAddedTsEnity { }
+public partial class Currency:IEntity<short>, IAddedTsEntity { }
 
-public partial class ShopProductPrice :  IAddedTsEnity, IUpdatedTsEntity { }
+public partial class ShopProductPrice :  IAddedTsEntity, IUpdatedTsEntity { }
