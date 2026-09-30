@@ -1,26 +1,23 @@
 ﻿using BackgroundTaskQueue;
 using Message.Interfaces;
-using Microsoft.Extensions.Logging;
 
 namespace Db.Infrastructure.Messages;
 
 internal class CallbackBackgroundMessageHandler<T, TEvent> 
-    : IEventHandler<T, TEvent>, ICallback<string>, IDisposable
+    : MessageHandler<T, TEvent, IAcknowlegefulMessageSender>, ICallback<string>
     where TEvent : class, IIdentifiedEvent<T>
 {
-    private readonly IAcknowlegefulMessageSender _messageSender;
-
     private readonly IBackgroundTaskQueue _backgroundTaskQueue;
 
     public CallbackBackgroundMessageHandler(IAcknowlegefulMessageSender messageSender, IBackgroundTaskQueue backgroundTaskQueue)
+        : base (messageSender)
     {
-        _messageSender = messageSender;
         _backgroundTaskQueue = backgroundTaskQueue;
 
-        _messageSender.AcknowlegeCallbackAsync += AcknowlegeCallbackAsync;
+        MessageSender.AcknowlegeCallbackAsync += AcknowlegeCallbackAsync;
     }
 
-    private Task AcknowlegeCallbackAsync(object sender, AcknowlegeEventArgs eventArgs)
+    private async Task AcknowlegeCallbackAsync(object sender, AcknowlegeEventArgs eventArgs)
     {
         var handlers = _callback;
         if (handlers == null)
@@ -53,40 +50,22 @@ internal class CallbackBackgroundMessageHandler<T, TEvent>
             _callback -= value;
         }
     }
+    
 
-    private async Task SendMessageAsync(T @event, string eventName, string eventId, ILogger logger, CancellationToken cancellationToken)
-    {
-        try
-        {
-            if (!_messageSender.IsConnected)
-                await _messageSender.Start();
-
-            await _messageSender.Send(eventName, eventId, @event, cancellationToken);
-
-            LogNotificationInfo(logger, eventName);
-        }
-        catch (Exception ex)
-        {
-            LogNotificationError(logger, eventName, ex);
-        }
-    }
-
-    private static void LogNotificationError(ILogger logger, string notificationName, Exception ex) =>
-        logger.LogError(ex, "Error publishing notification: {NotificationName}", notificationName);
-
-    private static void LogNotificationInfo(ILogger logger, string notificationName)
-    {
-        logger.LogInformation("Successfully published notification: {NotificationName}", notificationName);
-    }
-
-    public async Task Handle(TEvent notification, CancellationToken cancellationToken)
+    public override async Task Handle(TEvent notification, CancellationToken cancellationToken)
     {
         await _backgroundTaskQueue.QueueBackgroundWorkItemAsync((token, logger) =>
-           new ValueTask(SendMessageAsync(notification.Entity, notification.EventName, notification.Id, logger, token)), cancellationToken);
+           new ValueTask(ProcessSendMessageAsync(notification, logger, token)), cancellationToken);
     }
 
-    public void Dispose()
+    protected override Task SendMessageAsync(TEvent @event, CancellationToken cancellationToken)
     {
-        _messageSender.AcknowlegeCallbackAsync -= AcknowlegeCallbackAsync;
+        return MessageSender.Send(@event.EventName, @event.Id, @event, cancellationToken);
+    }
+
+    protected override void Dispose()
+    {        
+        MessageSender.AcknowlegeCallbackAsync -= AcknowlegeCallbackAsync;
+        base.Dispose();
     }
 }
