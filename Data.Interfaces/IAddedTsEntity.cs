@@ -1,6 +1,6 @@
 ﻿namespace Data.Extensions;
 
-public interface IAddedTsEnity
+public interface IAddedTsEntity
 {
     DateTime AddedTs { get; set; }   
 }
