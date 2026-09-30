@@ -119,8 +119,8 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
     {
         var method = handlerType
                     .GetInterfaces()
-                    .Append(typeof(INotificationHandler<>)) // Добавляем сам интерфейс в список поиска
-                    .Select(i => i.GetMethod("Handle"))
+                    .Append(typeof(INotificationHandler<>))
+                    .Select(i => i.GetMethod(nameof(INotificationHandler<INotification>.Handle)))
                     .FirstOrDefault(m => m != null);        
 
         var @event = Activator.CreateInstance(eventType, messageHandlerId.ToString(), entity, messageEntry.Category, messageEntry.CreatedAt);
