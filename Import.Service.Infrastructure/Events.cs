@@ -16,6 +16,6 @@ public class ServiceCreatedEvent(ServiceMessage message) : ServiceEvent(Messages
 public class ServiceStartingEvent(ServiceMessage message) : ServiceEvent(Messages.ServiceStarting, message, DateTime.Now);
 
 public class ServiceStartedEvent(bool success, ServiceMessage message) : Event<ServiceStartedMessage>( 
-    new ServiceStartedMessage(success, message.Guid, message.Name), Messages.ServiceStarted,DateTime.Now);
+    new ServiceStartedMessage(success, message.Guid, message.Name), Messages.ServiceStarted, DateTime.Now);
 
 public class ServiceStoppedEvent(ServiceMessage message) : ServiceEvent(Messages.ServiceStopped, message, DateTime.Now);
