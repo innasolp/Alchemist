@@ -40,7 +40,7 @@ internal static class DbHelper
         await context.Database.ExecuteSqlRawAsync(tableSql, cancellationToken);
     }
 
-    public static async Task<IEnumerable<MessageEntry>> GetNeedForHandleEvents(this DbConnection connection)
+    public static async Task<IEnumerable<MessageEntry>> GetEventsNeedingHandling(this DbConnection connection)
     {
         return await connection.QueryAsync<MessageEntry>(
             @"SELECT id, category, event_type as eventType, payload, created_at as createdAt 
