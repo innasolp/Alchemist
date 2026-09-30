@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Alchemist.Test.Server.Fixtures;
 
-public abstract class TestWebAppFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>, IWebHostBuilderConfigure, IServices
+public abstract class TestWebAppFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>, IWebHostBuilderConfigure, IServiceProviderAccessor
      where TEntryPoint : class
 {
     private Action<WebHostBuilderContext, IConfigurationBuilder>? _configureAppConfiguration;

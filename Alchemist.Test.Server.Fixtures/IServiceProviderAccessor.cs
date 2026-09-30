@@ -2,8 +2,5 @@
 
 public interface IServiceProviderAccessor
 {
-    IServiceProvider ServiceProvider { get; }
-}
-{
     IServiceProvider Services { get; }
 }
