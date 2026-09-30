@@ -15,7 +15,7 @@ public static class ImportBackgroundDependencyInjectionExtensions
 
     public static IServiceCollection AddShopImportDataAckReceiver(this IServiceCollection services, IConfiguration configuration, string signalRUrlSectionName, object? key)
     {
-        var signalRUrl = configuration.GetSection(signalRUrlSectionName).Get<string>();
+var signalRUrl = configuration.GetSection(signalRUrlSectionName).Get<string>() ?? throw new InvalidOperationException($"Configuration section '{signalRUrlSectionName}' is missing or empty.");
 
         return services.AddKeyedSignalRMessageHubAcknowledgefulReceiver(signalRUrl, key);
     }
