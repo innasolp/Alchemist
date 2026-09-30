@@ -10,7 +10,7 @@ namespace Hangfire.AggregateJobs;
 
 public static class DIExtensions
 {
-    public static IServiceCollection AddHangfireAggreateJobs<T>(this IServiceCollection services,
+    public static IServiceCollection AddHangfireAggregateJobs<T>(this IServiceCollection services,
         HostBuilderContext context,
         AggregateServerSettings aggregateServerSettings,
         Func<HostBuilderContext,string> getHangfireConnectionString,
