@@ -10,6 +10,7 @@ public class GetByIdRequestHandler<TRequest,T, TId>(DbContext dbContext) : IRequ
 {
     public virtual async Task<T?> Handle(TRequest request, CancellationToken cancellationToken  =default)
     {
+ArgumentNullException.ThrowIfNull(request);
         return await dbContext.Set<T>().FindAsync(request.Id, cancellationToken);
     }
 }
