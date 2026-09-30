@@ -17,7 +17,7 @@ public class ImportItemHandlerService(ILogger<ImportItemHandlerService> logger,
 
     private readonly IDictionary<string, Type> _events = events;
 
-    private readonly IDictionary<Type, ICommandHandler> _commandHandlers = new Dictionary<Type, ICommandHandler>();
+private readonly ConcurrentDictionary<Type, ICommandHandler> _commandHandlers = new();
 
     private async Task OnHandleItem(object item, CancellationToken cancellationToken)
     {
