@@ -2,7 +2,7 @@
 
 public interface ICommandHandler
 {
-    Task Handle(object command, CancellationToken cancellationToken = default);
+    Task Handle(ICommand command, CancellationToken cancellationToken = default);
 }
 
 public interface ICommandHandler<TCommand> 

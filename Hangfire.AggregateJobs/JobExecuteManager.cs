@@ -57,7 +57,7 @@ internal class JobExecuteManager(IJobExecutorRegistry jobExecutorRegistry,
         var success = await childJobStorage.BeginTransactionAsync(cancellationToken);
 
         if (!success)
-            throw new Exception("transaction already started");
+            throw new InvalidOperationException("Transaction already started");
 
         var childJobIds = new List<string>();
 

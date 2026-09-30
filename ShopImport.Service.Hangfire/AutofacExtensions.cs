@@ -62,10 +62,10 @@ public static class AutofacExtensions
 
             builder.RegisterType(typeof(EntityEventPublisher)).As(typeof(IEntityEventPublisher));
 
-            builder.AddBackgroundMessageHandler<ServiceCreatedEvent, ServiceMessage>();
-            builder.AddBackgroundMessageHandler<ServiceStartingEvent, ServiceMessage>();
-            builder.AddBackgroundMessageHandler<ServiceStartedEvent, ServiceStartedMessage>();
-            builder.AddBackgroundMessageHandler<ServiceStoppedEvent, ServiceMessage>();
+            builder.AddBackgroundMessageHandler<ServiceMessage, ServiceCreatedEvent>();
+            builder.AddBackgroundMessageHandler<ServiceMessage, ServiceStartingEvent>();
+            builder.AddBackgroundMessageHandler<ServiceStartedMessage, ServiceStartedEvent>();
+            builder.AddBackgroundMessageHandler<ServiceMessage,ServiceStoppedEvent>();
 
         });
     }

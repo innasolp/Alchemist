@@ -9,7 +9,7 @@ public static class DIExtensions
         containerBuilder.RegisterGeneric(typeof(BackgroundMessageHandler<,>)).As(typeof(IEventHandler<,>));
     }
 
-    public static void AddBackgroundMessageHandler<TEvent,T>(this ContainerBuilder containerBuilder)
+    public static void AddBackgroundMessageHandler<T,TEvent>(this ContainerBuilder containerBuilder)
         where TEvent:class, IEvent<T>
     {
         containerBuilder.RegisterType(typeof(BackgroundMessageHandler<T, TEvent>)).As(typeof(IEventHandler<T, TEvent>));
