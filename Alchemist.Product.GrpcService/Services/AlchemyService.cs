@@ -16,8 +16,6 @@ namespace Alchemist.Product.GrpcService.Services;
 
 public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcService.AlchemyGrpcServiceBase
 {
-    private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
-
     public override async Task<ProductTypeReply> CreateProductType(CreateProductTypeRequest request, ServerCallContext context)
     {
         if (string.IsNullOrEmpty(request.Name))
