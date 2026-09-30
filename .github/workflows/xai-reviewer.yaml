@@ -38,6 +38,8 @@ on:
           - 'qwen2.5-coder:3b'
           - 'qwen/qwen3.8-27b:free'
           - 'deepseek-v4-pro'
+          - 'deepseek-v4-pro-0813'
+          - 'deepseek-v4.1-flash'
       review-command:
         type: choice
         default: 'run'
