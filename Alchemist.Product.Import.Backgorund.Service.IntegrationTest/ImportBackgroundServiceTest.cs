@@ -130,7 +130,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
         var shopTokenSource = new CancellationTokenSource();
         shopTokenSource.CancelAfter(10000);
         
-        var shop = await CreateNewShopAsync(webAppFactory, shopTokenSource.Token);
+        var shop = await CreateNewShopAsync(webAppFactory, shopTokenSource.Token) ?? throw new InvalidOperationException("Shop creation returned null");
 
         var shopSettings = await CreateNewShopSettingsAsync(webAppFactory, shop.Id, shopSettingsName, shopTokenSource.Token);        
 
