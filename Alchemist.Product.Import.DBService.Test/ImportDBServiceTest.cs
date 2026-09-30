@@ -25,7 +25,7 @@ public class ImportDBServiceTest(ITestOutputHelper outputHelper) : LoggedContext
     private async Task<ImportDBServiceWebAppFactory> CreateWebAppFactoryAsync(string database, int[] ports)
     {
         if (ports.Length < 6)
-            throw new Exception($"ports in range must be greator equals 6");
+throw new Exception("ports length must be at least 6");
         var webAppFactory = new ImportDBServiceWebAppFactory(ports[0], ports[1],database,  ports[2], ports[3], ports[4], ports[5]);
 
         webAppFactory.FixtureLoggingContext.LoggedMessage += Log;
