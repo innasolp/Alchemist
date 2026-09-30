@@ -8,37 +8,64 @@ internal class CommandHandlerFactory(IServiceScopeFactory serviceScopeFactory) :
 
     public ICommandHandler<TCommand>? GetHandler<TCommand>() where TCommand : ICommand
     {
-        using var scope = _serviceScopeFactory.CreateScope();
+        var scope = _serviceScopeFactory.CreateScope();
+        try
+        { 
+            var handlerType = typeof(ICommandHandler<>).MakeGenericType(typeof(TCommand));
 
-        var handlerType = typeof(ICommandHandler<>).MakeGenericType(typeof(TCommand));
-
-        return scope.ServiceProvider.GetService(handlerType) as ICommandHandler<TCommand>;
+            return scope.ServiceProvider.GetService(handlerType) as ICommandHandler<TCommand>;
+        }
+        finally
+        {
+            scope.Dispose();
+        }
     }
 
     public ICommandHandler<TCommand, TResult>? GetHandler<TCommand, TResult>() where TCommand : ICommand
     {
-        using var scope = _serviceScopeFactory.CreateScope();
+        var scope = _serviceScopeFactory.CreateScope();
 
-        var handlerType = typeof(ICommandHandler<,>).MakeGenericType(typeof(TCommand), typeof(TResult));
+        try
+        {
+            var handlerType = typeof(ICommandHandler<,>).MakeGenericType(typeof(TCommand), typeof(TResult));
 
-        return scope.ServiceProvider.GetService(handlerType) as ICommandHandler<TCommand, TResult>;
+            return scope.ServiceProvider.GetService(handlerType) as ICommandHandler<TCommand, TResult>;
+        }
+        finally
+        {
+            scope.Dispose();
+        }
     }
 
     public object? GetHandler(Type commandType)
     {
-        using var scope = _serviceScopeFactory.CreateScope();
+        var scope = _serviceScopeFactory.CreateScope();
 
-        var handlerType = typeof(ICommandHandler<>).MakeGenericType(commandType);
+        try
+        {
+            var handlerType = typeof(ICommandHandler<>).MakeGenericType(commandType);
 
-        return scope.ServiceProvider.GetService(handlerType);
+            return scope.ServiceProvider.GetService(handlerType);
+        }
+        finally
+        {
+            scope.Dispose();
+        }
     }
 
     public object? GetHandler(Type commandType, Type resultType)
     {
-        using var scope = _serviceScopeFactory.CreateScope();
+        var scope = _serviceScopeFactory.CreateScope();
 
-        var handlerType = typeof(ICommandHandler<,>).MakeGenericType(commandType, resultType);
+        try
+        {
+            var handlerType = typeof(ICommandHandler<,>).MakeGenericType(commandType, resultType);
 
-        return scope.ServiceProvider.GetService(handlerType);
+            return scope.ServiceProvider.GetService(handlerType);
+        }
+        finally
+        {
+            scope.Dispose();
+        }
     }
 }
