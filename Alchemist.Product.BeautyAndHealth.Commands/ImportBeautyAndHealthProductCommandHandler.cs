@@ -82,7 +82,7 @@ public class ImportBeautyAndHealthProductCommandHandler(IProductDataService prod
         }
         catch (Exception e)
         {
-            throw new Exception($"Product {request.Entity.ShopProduct.ItemUrl} proccessed with error.", e);
+throw new Exception($"Product {request.Entity.ShopProduct?.ItemUrl ?? "unknown"} processed with error.", e);
         }
     }
 
