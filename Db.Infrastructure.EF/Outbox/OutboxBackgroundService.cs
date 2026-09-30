@@ -35,7 +35,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                     await connection.OpenAsync(stoppingToken);
                 }
 
-                IEnumerable<MessageEntry> needInHandlingEvents = await connection.GetNeedForHandleEvents();
+                IEnumerable<MessageEntry> needInHandlingEvents = await connection.GetEventsNeedingHandling();
 
                 foreach (var @event in needInHandlingEvents)
                 {
