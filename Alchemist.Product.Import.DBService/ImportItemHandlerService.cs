@@ -1,6 +1,7 @@
 ﻿using Alchemist.Common;
 using Db.Infrastructure;
 using Message.Interfaces;
+using System.Collections.Concurrent;
 
 namespace Alchemist.Product.Import.DBService;
 
@@ -17,7 +18,7 @@ public class ImportItemHandlerService(ILogger<ImportItemHandlerService> logger,
 
     private readonly IDictionary<string, Type> _events = events;
 
-private readonly ConcurrentDictionary<Type, ICommandHandler> _commandHandlers = new();
+    private readonly ConcurrentDictionary<Type, ICommandHandler> _commandHandlers = new();
 
     private async Task OnHandleItem(object item, CancellationToken cancellationToken)
     {

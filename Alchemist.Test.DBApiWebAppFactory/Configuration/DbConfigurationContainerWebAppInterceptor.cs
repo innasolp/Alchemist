@@ -28,7 +28,7 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
     }
 
     private string? _connectionString;
-    private readonly IServices _services;
+    private readonly IServiceProviderAccessor _services;
     private readonly string _database;
 
     private readonly string _user;
@@ -41,7 +41,7 @@ public class DbConfigurationContainerWebAppInterceptor<TDbContext, TTestDbContai
 
     private readonly Action<TDbContext>? _fillTestData;
 
-    public DbConfigurationContainerWebAppInterceptor(IServices services, 
+    public DbConfigurationContainerWebAppInterceptor(IServiceProviderAccessor services, 
         IWebHostConfigure webHostConfigure, 
         string connectionStringSection,
         string database,
