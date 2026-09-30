@@ -10,6 +10,7 @@ public class UpdateCommandHandler<T, TUpdateCommand>(IUnitOfWork unitOfWork, DbC
 {    
     protected override Task HandleCommand(TUpdateCommand command, CancellationToken cancellationToken)
     {
+        if (command.Entity == null) throw new ArgumentNullException(nameof(command.Entity));
         dbContext.Set<T>().Update(command.Entity);
         return Task.CompletedTask;
     }
