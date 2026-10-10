@@ -22,6 +22,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.SetAppSettingsCustomJsonConfigurationProvider();
 builder.Configuration.AddCustomConfigurationRule<CustomJsonConfigurationSource, EnvironmentConfigurationRule>();
 
+var signalRUrl = builder.Configuration.GetSection("SignalRUrl").Get<string>();
+builder.Services.AddSignalRMessageHubAcknowledgefulSender(signalRUrl);
+
 // Add services to the container.
 
 var supportedEventTypes = builder.Configuration.GetSection("SupportedEvents").Get<List<SupportedEventType>>();
@@ -36,9 +39,6 @@ builder.Services.AddUnboundedBackgroundQueue();
 
 builder.Host.AddShopInfrastructure((builder)=>builder.AddCallbackBackgroundMessageHandlers());
 
-var signalRUrl = builder.Configuration.GetSection("SignalRUrl").Get<string>();
-builder.Services.AddSignalRMessageHubAcknowledgefulSender(signalRUrl);
-
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddSwaggerApi();
@@ -50,8 +50,6 @@ builder.Services.AddBaseControllerInterceptors();
 var logger = AddLogging(builder.Configuration, builder.Logging);
 
 builder.Host.UseSerilog(logger);
-
-InterceptLogs(builder.Services);
 
 builder.Services.AddHostedService<ShopBackgroundTaskQueuedHostedService>();
 
@@ -72,7 +70,18 @@ app.UseAuthorization();
 app.UseHsts();
 app.MapControllers();
 
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(options=>
+{
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        if (httpContext.Request.Query.Count > 0)
+        {
+            var queryDict = httpContext.Request.Query.ToDictionary(q => q.Key, q => q.Value.ToString());
+
+            diagnosticContext.Set("QueryParams", queryDict, destructureObjects: true);
+        }
+    };
+});
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
     
@@ -84,11 +93,6 @@ AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 await app.UseOutbox<AlchemyContext>();
 
 app.Run();
-
-static void InterceptLogs(IServiceCollection services)
-{
-    services.InterceptLoggerFactory((logger) => new SerilogForceDestructuringLogger(logger));
-}
 
 static Serilog.ILogger AddLogging(IConfiguration configuration, ILoggingBuilder loggingBuilder)
 {

@@ -67,6 +67,7 @@ public static class DependencyInjectionExtensions
          (s.ImplementationType?.Name.Contains(implementationTypeString) == true
             || s.ImplementationFactory?.Method.ReturnType?.Name.Contains(implementationTypeString) == true
             || s.ImplementationFactory?.Method.ReturnParameter.ParameterType.Name.Contains(implementationTypeString) == true
+            || s.ImplementationFactory?.Method.Name.Contains(implementationTypeString) == true
             ));
         descriptors.ToList().ForEach(sd => services.Remove(sd));
     }

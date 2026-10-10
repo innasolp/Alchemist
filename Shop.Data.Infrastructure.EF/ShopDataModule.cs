@@ -22,13 +22,14 @@ public class ShopDataModule : Module
 
         builder.RegisterType(typeof(EFUnitOfWork<AlchemyContext>)).As(typeof(IUnitOfWork));
 
-        builder.RegisterGeneric(typeof(CreateCommandHandler<>)).As(typeof(ICommandHandler<>))
+        builder.RegisterGeneric(typeof(CreateCommandHandler<,>)).As(typeof(ICommandHandler<,>))
             .AsImplementedInterfaces().InstancePerLifetimeScope();
 
         builder.RegisterGeneric(typeof(UpdateCommandHandler<>)).As(typeof(ICommandHandler<>))
             .AsImplementedInterfaces().InstancePerLifetimeScope();
 
         builder.RegisterGeneric(typeof(GetByIdRequestHandler<>)).As(typeof(IRequestHandler<,>)).InstancePerLifetimeScope();
+        builder.RegisterGeneric(typeof(GetAllRequestHandler<,>)).As(typeof(IRequestHandler<,>)).InstancePerLifetimeScope();
 
         builder.RegisterAssemblyTypes(typeof(ShopDataModule).Assembly)
             .Where(t => t.Name.EndsWith("RequestHandler") || t.Name.EndsWith("CommandHandler"))
