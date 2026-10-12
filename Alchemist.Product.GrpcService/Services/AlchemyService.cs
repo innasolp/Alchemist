@@ -34,9 +34,9 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreatePurposeTypeRequest.Name), "Value is null or empty");
 
         var purposeType = new PurposeType { Name = request.Name };
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<PurposeType>>>();
-        await commandHandler.Handle(new CreateCommand<PurposeType>(purposeType), context.CancellationToken);
-        var reply = new PurposeTypeReply() { Id = purposeType.Id, Name = purposeType.Name };
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<PurposeType>, PurposeType>>();
+        var created = await commandHandler.Handle(new CreateCommand<PurposeType>(purposeType), context.CancellationToken);
+        var reply = new PurposeTypeReply() { Id = created.Id, Name = created.Name };
         return await Task.FromResult(reply);
     }
 
@@ -46,9 +46,9 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateCountryRequest.Name));
 
         var country = new Country { Name = request.Name, Transcript = request.Transcript };
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Country>>>();
-        await commandHandler.Handle(new CreateCommand<Country>(country), context.CancellationToken);
-        var reply = new CountryReply() { Id = country.Id, Name = country.Name, Transcript = country.Transcript };
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Country>, Country>>();
+        var created = await commandHandler.Handle(new CreateCommand<Country>(country), context.CancellationToken);
+        var reply = new CountryReply() { Id = created.Id, Name = created.Name, Transcript = created.Transcript };
         return await Task.FromResult(reply);
     }
 
@@ -61,9 +61,9 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateBrandRequest.Countryid), "Invalid value");
 
         var brand = new Brand { Name = request.Name, CountryId = (short?)request.Countryid, Comment = request.Comment };
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Brand>>>();
-        await commandHandler.Handle(new CreateCommand<Brand>(brand), context.CancellationToken);
-        var reply = new BrandReply() { Id = brand.Id, Name = brand.Name, Countryid = brand.CountryId, Comment = brand.Comment };
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Brand>, Brand>>();
+        var created = await commandHandler.Handle(new CreateCommand<Brand>(brand), context.CancellationToken);
+        var reply = new BrandReply() { Id = created.Id, Name = created.Name, Countryid = created.CountryId, Comment = created.Comment };
         return await Task.FromResult(reply);
     }
 
@@ -73,10 +73,10 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateComponentRequest.Name), "Value is null or empty");
 
         var component = request.Adapt<Component>();
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Component>>>();
-        await commandHandler.Handle(new CreateCommand<Component>(component), context.CancellationToken);
-        var reply = component.Adapt<ComponentReply>();
-        reply.Id = component.Id;
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Component>, Component>>();
+        var created = await commandHandler.Handle(new CreateCommand<Component>(component), context.CancellationToken);
+        var reply = created.Adapt<ComponentReply>();
+        reply.Id = created.Id;
         return await Task.FromResult(reply);
     }
 
@@ -102,10 +102,10 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateProductRequest.Producttypeid), "InvalidValue");
 
         var product = request.Adapt<Data.Product>();
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Data.Product>>>();
-        await commandHandler.Handle(new CreateCommand<Data.Product>(product), context.CancellationToken);
-        var reply = product.Adapt<ProductReply>();
-        reply.Id = product.Id;
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Data.Product>, Data.Product>>();
+        var created = await commandHandler.Handle(new CreateCommand<Data.Product>(product), context.CancellationToken);
+        var reply = created.Adapt<ProductReply>();
+        reply.Id = created.Id;
         return await Task.FromResult(reply);
     }
     public override async Task<ShopProductReply> CreateShopProduct(CreateShopProductRequest request, ServerCallContext context)
@@ -117,10 +117,10 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateShopProductRequest.Shopid), "InvalidValue");
 
         var shopProduct = request.Adapt<ShopProduct>();
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ShopProduct>>>();
-        await commandHandler.Handle(new CreateCommand<ShopProduct>(shopProduct), context.CancellationToken);
-        var reply = shopProduct.Adapt<ShopProductReply>();
-        reply.Id = shopProduct.Id;
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ShopProduct>, ShopProduct>>();
+        var created = await commandHandler.Handle(new CreateCommand<ShopProduct>(shopProduct), context.CancellationToken);
+        var reply = created.Adapt<ShopProductReply>();
+        reply.Id = created.Id;
         return await Task.FromResult(reply);
     }
 
@@ -133,10 +133,10 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(ShopProductCategoryRequest.Shopcategoryid), "InvalidValue");
 
         var shopProductCategory = request.Adapt<ShopProductCategory>();
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ShopProductCategory>>>();
-        await commandHandler.Handle(new CreateCommand<ShopProductCategory>(shopProductCategory), context.CancellationToken);
-        var reply = shopProductCategory.Adapt<ShopProductCategoryReply>();
-        reply.Id = shopProductCategory.Id;
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ShopProductCategory>, ShopProductCategory>>();
+        var created = await commandHandler.Handle(new CreateCommand<ShopProductCategory>(shopProductCategory), context.CancellationToken);
+        var reply = created.Adapt<ShopProductCategoryReply>();
+        reply.Id = created.Id;
         return await Task.FromResult(reply);
     }
 
@@ -382,10 +382,10 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateCurrencyRequest.Name));
 
         var currency = request.Adapt<Currency>();
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Currency>>>();
-        await commandHandler.Handle(new CreateCommand<Currency>(currency), context.CancellationToken);
-        var reply = currency.Adapt<CurrencyReply>();
-        reply.Id = currency.Id;
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<Currency>, Currency>>();
+        var created = await commandHandler.Handle(new CreateCommand<Currency>(currency), context.CancellationToken);
+        var reply = created.Adapt<CurrencyReply>();
+        reply.Id = created.Id;
         return await Task.FromResult(reply);
     }
 
@@ -398,10 +398,10 @@ public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcServ
             throw GrpcStatuses.GetBadRequestRpcException(nameof(CreateShopProductPriceRequest.Price), "Invalid value");
 
         var shopProductPrice = request.Adapt<ShopProductPrice>();
-        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ShopProductPrice>>>();
-        await commandHandler.Handle(new CreateCommand<ShopProductPrice>(shopProductPrice), context.CancellationToken);
-        var reply = shopProductPrice.Adapt<ShopProductPriceReply>();
-        reply.Id = shopProductPrice.Id; 
+        var commandHandler = context.GetHttpContext().RequestServices.GetRequiredService<ICommandHandler<CreateCommand<ShopProductPrice>, ShopProductPrice>>();
+        var created = await commandHandler.Handle(new CreateCommand<ShopProductPrice>(shopProductPrice), context.CancellationToken);
+        var reply = created.Adapt<ShopProductPriceReply>();
+        reply.Id = created.Id; 
         return await Task.FromResult(reply);
     }
 

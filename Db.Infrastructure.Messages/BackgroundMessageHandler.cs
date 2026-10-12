@@ -17,6 +17,6 @@ internal class BackgroundMessageHandler<T, TEvent>(IMessageSender messageSender,
 
     protected override Task SendMessageAsync(TEvent @event, CancellationToken cancellationToken)
     {
-        return MessageSender.Send(@event, @event.EventName, cancellationToken);
+        return MessageSender.Send(@event.Entity, @event.EventName, cancellationToken);
     }
 }

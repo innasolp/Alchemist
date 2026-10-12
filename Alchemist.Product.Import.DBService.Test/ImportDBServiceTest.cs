@@ -61,7 +61,7 @@ throw new Exception("ports length must be at least 6");
     public async Task WaitForImportCategoryItemReceiveByShopServiceAsync()
     {
 var findShopByNameRequestHandlerMock = new Mock<IRequestHandler<FindByNameRequest<Data.Shop>, Data.Shop>>();
-        var createShopCategoryCommandMock = new Mock<ICommandHandler<CreateCommand<Data.ShopCategory>>>();
+        var createShopCategoryCommandMock = new Mock<ICommandHandler<CreateCommand<Data.ShopCategory>, Data.ShopCategory>>();
         var getShopCategoryByShopIdAndItemIdMock = new Mock<IRequestHandler<GetShopCategoryByShopIdAndItemIdRequest, Data.ShopCategory>>();
         void configureShopApiContainer(ContainerBuilder containerBuilder)
             {
@@ -70,7 +70,7 @@ var findShopByNameRequestHandlerMock = new Mock<IRequestHandler<FindByNameReques
                     .As<IRequestHandler<FindByNameRequest<Data.Shop>, Data.Shop>>();
                 containerBuilder
                     .RegisterInstance(createShopCategoryCommandMock.Object)
-                    .As<ICommandHandler<CreateCommand<Data.ShopCategory>>>();
+                    .As<ICommandHandler<CreateCommand<Data.ShopCategory>, Data.ShopCategory>>();
                 containerBuilder
                     .RegisterInstance(getShopCategoryByShopIdAndItemIdMock.Object)
                     .As<IRequestHandler<GetShopCategoryByShopIdAndItemIdRequest, Data.ShopCategory>>();

@@ -79,6 +79,8 @@ public class ShopImportWorkerTests
 
         await worker.StartAsync(CancellationToken.None);
 
+        await Task.Delay(500);
+
         // Assert
         _eventMessageReceiverMock.Verify(r => r.Start(It.IsAny<CancellationToken>()), Times.Once);
         _eventMessageReceiverMock.Verify(r => r.On(It.IsAny<string>(), It.IsAny<Func<ServiceMessage, Task>>()));

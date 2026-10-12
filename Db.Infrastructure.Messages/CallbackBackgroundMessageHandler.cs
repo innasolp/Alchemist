@@ -60,7 +60,7 @@ internal class CallbackBackgroundMessageHandler<T, TEvent>
 
     protected override Task SendMessageAsync(TEvent @event, CancellationToken cancellationToken)
     {
-        return MessageSender.Send(@event.EventName, @event.Id, @event, cancellationToken);
+        return MessageSender.Send(@event.EventName, @event.Id, @event.Entity, cancellationToken);
     }
 
     protected override void Dispose()
