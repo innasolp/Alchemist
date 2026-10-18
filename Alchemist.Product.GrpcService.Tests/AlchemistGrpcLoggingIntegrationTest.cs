@@ -135,11 +135,11 @@ public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<Alch
 
         try
         {
-            await _client.CreateShopProductAsync(new CreateShopProductRequest { Shopid = 1, Productid = 1, Itemurl = Guid.NewGuid().ToString() });
+            await _client.CreateShopProductAsync(new CreateShopProductRequest { ShopId = 1, ProductId = 1, ItemUrl = Guid.NewGuid().ToString() });
 
             var rpcException = await Assert.ThrowsAsync<RpcException>(async () =>
             {
-                await _client.CreateShopProductAsync(new CreateShopProductRequest { Shopid = 1, Productid = 1, Itemurl = Guid.NewGuid().ToString() });
+                await _client.CreateShopProductAsync(new CreateShopProductRequest { ShopId = 1, ProductId = 1, ItemUrl = Guid.NewGuid().ToString() });
             });
 
             Assert.Equal(StatusCode.Internal, rpcException.Status.StatusCode);

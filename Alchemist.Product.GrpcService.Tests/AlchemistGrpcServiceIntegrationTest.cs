@@ -112,20 +112,20 @@ public class AlchemistGrpcServiceIntegrationTest : TestFixture<TestAlchemistGrpc
     {
         var createShopProductRequest = new CreateShopProductRequest
         {
-            Apiurl = Guid.NewGuid().ToString(),
-            Itemid = Guid.NewGuid().ToString(),
-            Shopid = 1,
-            Productid = 1,
-            Itemurl = Guid.NewGuid().ToString(),
+            ApiUrl = Guid.NewGuid().ToString(),
+            ItemId = Guid.NewGuid().ToString(),
+            ShopId = 1,
+            ProductId = 1,
+            ItemUrl = Guid.NewGuid().ToString(),
             Price = 0.0
         };
         var createShopProductRequestInvalid = new CreateShopProductRequest
         {
-            Apiurl = Guid.NewGuid().ToString(),
-            Itemid = Guid.NewGuid().ToString(),
-            Shopid = 1,
-            Productid = 1,
-            Itemurl = Guid.NewGuid().ToString(),
+            ApiUrl = Guid.NewGuid().ToString(),
+            ItemId = Guid.NewGuid().ToString(),
+            ShopId = 1,
+            ProductId = 1,
+            ItemUrl = Guid.NewGuid().ToString(),
             Price = 0.0
         };
 
