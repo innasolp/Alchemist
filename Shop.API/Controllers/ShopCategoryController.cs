@@ -16,7 +16,7 @@ public class ShopCategoryController(ILogger<ShopCategoryController> logger) : Co
     [HttpPut(Name = nameof(AddShopCategory))]
     public async Task<Results<BadRequest, BadRequest<ShopCategory>, Created<ShopCategory>>> AddShopCategory(
             ShopCategory shopCategory,
-            [FromServices] ICommandHandler<CreateCommand<ShopCategory>> handler,
+            [FromServices] ICommandHandler<CreateCommand<ShopCategory>, ShopCategory> handler,
             CancellationToken cancellationToken = default)
     {
         if (shopCategory == null)

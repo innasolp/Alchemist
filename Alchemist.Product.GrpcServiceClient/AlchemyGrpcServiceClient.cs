@@ -1,9 +1,9 @@
 ﻿using Alchemist.Product.Entities;
-using Grpc.Net.Client;
 using Alchemist.Product.GrpcService;
-using Grpc.Core.Interceptors;
-using GrpcExtensions.Client.Interceptors;
 using Alchemist.Product.Interfaces;
+using Grpc.Core.Interceptors;
+using Grpc.Net.Client;
+using GrpcExtensions.Client.Interceptors;
 using GrpcExtensions.Message;
 using Mapster;
 
@@ -45,7 +45,7 @@ public class AlchemyGrpcServiceClient : IProductDataService
     public async Task<IBrand> CreateBrand(IBrand brand, CancellationToken cancellationToken = default)
     {
         using var call = _serviceClient.CreateBrandAsync(
-            new CreateBrandRequest { Name = brand.Name, Comment = brand.Comment, Countryid = brand.CountryId },
+            new CreateBrandRequest { Name = brand.Name, Comment = brand.Comment, CountryId = brand.CountryId },
             cancellationToken: cancellationToken);
         var headers = await call.ResponseHeadersAsync.ConfigureAwait(false);
 
@@ -84,21 +84,13 @@ public class AlchemyGrpcServiceClient : IProductDataService
     public async Task<IProductType> CreateProductType(IProductType productType, CancellationToken cancellationToken = default)
     {
         var productTypeReply = await _serviceClient.CreateProductTypeAsync(new CreateProductTypeRequest { Name = productType.Name }, cancellationToken: cancellationToken).ConfigureAwait(false);
-        return await Task.FromResult(new ProductType
-        {
-            Id = (short)productTypeReply.Id,
-            Name = productTypeReply.Name,
-        });
+        return productTypeReply.Adapt<ProductType>();
     }
 
     public async Task<IPurposeType> CreatePurposeType(IPurposeType purposeType, CancellationToken cancellationToken = default)
     {
-        var productTypeReply = await _serviceClient.CreatePurposeTypeAsync(new CreatePurposeTypeRequest { Name = purposeType.Name }, cancellationToken: cancellationToken).ConfigureAwait(false);
-        return await Task.FromResult(new PurposeType
-        {
-            Id = (short)productTypeReply.Id,
-            Name = productTypeReply.Name,
-        });
+        var created = await _serviceClient.CreatePurposeTypeAsync(new CreatePurposeTypeRequest { Name = purposeType.Name }, cancellationToken: cancellationToken).ConfigureAwait(false);
+        return created.Adapt<PurposeType>();
     }
 
     public async Task<IShopProduct> CreateShopProduct(IShopProduct shopProduct, CancellationToken cancellationToken = default)
@@ -115,17 +107,12 @@ public class AlchemyGrpcServiceClient : IProductDataService
         return reply.Adapt<ShopProductPrice>();
     }
 
-    public async Task<List<IShopProductCategory>> GetShopProductCategories(long shopProductId, CancellationToken cancellationToken = default)
+    public async Task<List<IShopProductCategory>> GetShopProductCategories(long ShopProductId, CancellationToken cancellationToken = default)
     {
-        var request = new GetByIdInt64Request { Id = shopProductId };
+        var request = new GetByIdInt64Request { Id = ShopProductId };
         var reply = await _serviceClient.GetShopProductCategoriesAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
-        if (reply == null) return await Task.FromResult(default(List<IShopProductCategory>));
-        return await reply.FromListReply<ShopProductCategoryListReply, ShopProductCategoryReply, IShopProductCategory>((s) =>
-        {
-            var entity = s.Adapt<ShopProductCategory>();
-            entity.Id = s.Id;
-            return entity;
-        });
+        if (reply == null) return default(List<IShopProductCategory>);
+        return await reply.FromListReply<ShopProductCategoryListReply, ShopProductCategoryReply, IShopProductCategory>((s) =>s.Adapt<ShopProductCategory>());
     }
 
     public async Task<IShopProductCategory> AddShopProductCategory(IShopProductCategory shopProductCategory, CancellationToken cancellationToken = default)
@@ -135,16 +122,16 @@ public class AlchemyGrpcServiceClient : IProductDataService
         return reply.Adapt<ShopProductCategory>();
     }
 
-    public async Task<IShopProductCategory> AddShopProductCategory(long shopProductId, int shopCategoryId, CancellationToken cancellationToken = default)
+    public async Task<IShopProductCategory> AddShopProductCategory(long ShopProductId, int ShopCategoryId, CancellationToken cancellationToken = default)
     {
-        var request = new ShopProductCategoryRequest { Shopcategoryid = shopCategoryId, Shopproductid = shopProductId };
+        var request = new ShopProductCategoryRequest { ShopCategoryId = ShopCategoryId, ShopProductId = ShopProductId };
         var reply = await _serviceClient.AddShopProductCategoryAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return reply.Adapt<ShopProductCategory>();
     }
 
-    public async Task<bool> CheckShopProductCategory(long shopProductId, int shopCategoryId, CancellationToken cancellationToken = default)
+    public async Task<bool> CheckShopProductCategory(long ShopProductId, int ShopCategoryId, CancellationToken cancellationToken = default)
     {
-        var request = new ShopProductCategoryRequest { Shopcategoryid = shopCategoryId, Shopproductid = shopProductId };
+        var request = new ShopProductCategoryRequest { ShopCategoryId = ShopCategoryId, ShopProductId = ShopProductId };
         var reply = await _serviceClient.CheckShopProductCategoryAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return await Task.FromResult(reply.Value);
     }
@@ -212,33 +199,33 @@ public class AlchemyGrpcServiceClient : IProductDataService
         return reply?.Adapt<Currency>();
     }
 
-    public async Task<IShopProduct?> GetShopProductByShopIdAndApiUrl(int shopId, string apiUrl, CancellationToken cancellationToken = default)
+    public async Task<IShopProduct?> GetShopProductByShopIdAndApiUrl(int ShopId, string apiUrl, CancellationToken cancellationToken = default)
     {
-        var request = new GetShopProductByShopIdAndApiUrlRequest { Apiurl = apiUrl, Shopid = shopId };
+        var request = new GetShopProductByShopIdAndApiUrlRequest { ApiUrl = apiUrl, ShopId = ShopId };
 
         var reply = await _serviceClient.GetShopProductByShopIdAndApiUrlAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return reply?.Adapt<ShopProduct>();
     }
 
-    public async Task<IShopProduct?> GetShopProductByShopIdAndItemId(int shopId, string itemId, CancellationToken cancellationToken = default)
+    public async Task<IShopProduct?> GetShopProductByShopIdAndItemId(int ShopId, string itemId, CancellationToken cancellationToken = default)
     {
-        var request = new GetShopProductByShopIdAndItemIdRequest { Itemid = itemId, Shopid = shopId };
+        var request = new GetShopProductByShopIdAndItemIdRequest { ItemId = itemId, ShopId = ShopId };
 
         var reply = await _serviceClient.GetShopProductByShopIdAndItemIdAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return reply?.Adapt<ShopProduct>();
     }
 
-    public async Task<IShopProduct?> GetShopProductByShopIdAndProductId(int shopId, long productId, CancellationToken cancellationToken = default)
+    public async Task<IShopProduct?> GetShopProductByShopIdAndProductId(int ShopId, long productId, CancellationToken cancellationToken = default)
     {
-        var request = new GetShopProductByShopIdAndProductIdRequest { Productid = productId, Shopid = shopId };
+        var request = new GetShopProductByShopIdAndProductIdRequest { ProductId = productId, ShopId = ShopId };
 
         var reply = await _serviceClient.GetShopProductByShopIdAndProductIdAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return reply?.Adapt<ShopProduct>();
     }
 
-    public async Task<IShopProductPrice?> GetShopProductPrice(long shopProductId, CancellationToken cancellationToken = default)
+    public async Task<IShopProductPrice?> GetShopProductPrice(long ShopProductId, CancellationToken cancellationToken = default)
     {
-        var request = new GetByIdInt64Request { Id = shopProductId };
+        var request = new GetByIdInt64Request { Id = ShopProductId };
 
         var reply = await _serviceClient.GetShopProductPriceAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return reply?.Adapt<ShopProductPrice>();
@@ -269,14 +256,14 @@ public class AlchemyGrpcServiceClient : IProductDataService
 
     public async Task<List<IPurposeType>> GetProductPurposes(long productId, CancellationToken cancellationToken = default)
     {
-        var request = new GetProductPurposesRequest { Productid = productId };
+        var request = new GetProductPurposesRequest { ProductId = productId };
         var reply = await _serviceClient.GetProductPurposesAsync(request, cancellationToken: cancellationToken).ConfigureAwait(false);
         return await reply.FromListReply<PurposeTypeListReply, PurposeTypeReply, IPurposeType>((s) =>s.Adapt<PurposeType>());
     }
 
     public async Task<IProductPurpose> SetProductPurpose(IProductPurpose productPurpose, CancellationToken cancellationToken = default)
     {
-        var request = new SetProductPurposeRequest { Productid = productPurpose.ProductId, Purposetypeid = productPurpose.PurposeTypeId };
+        var request = new SetProductPurposeRequest { ProductId = productPurpose.ProductId, PurposeTypeId = productPurpose.PurposeTypeId };
         var reply = await _serviceClient.SetProductPurposeAsync(request, cancellationToken: cancellationToken);
         return reply.Adapt<ProductPurpose>();
     }

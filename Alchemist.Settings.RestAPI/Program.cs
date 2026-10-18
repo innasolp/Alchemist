@@ -51,7 +51,6 @@ builder.Services.AddBaseControllerInterceptors();
 var logger = AddLogging(builder.Configuration, builder.Logging);
 
 builder.Host.UseSerilog(logger);
-InterceptLogs(builder.Services);
 
 builder.Services.AddHostedService<ShopSettingsBackgroundTaskQueuedHostedService>();
 
@@ -80,11 +79,6 @@ await app.UseAlchemyPostgresqlMigrationWithRedisLockIfAvailableAsync("RedisStore
 await app.UseOutbox<AlchemyContext>();
 
 app.Run();
-
-static void InterceptLogs(IServiceCollection services)
-{
-    services.InterceptLoggerFactory((logger) => new SerilogForceDestructuringLogger(logger));
-}
 
 static Serilog.ILogger AddLogging(IConfiguration configuration, ILoggingBuilder loggingBuilder)
 {

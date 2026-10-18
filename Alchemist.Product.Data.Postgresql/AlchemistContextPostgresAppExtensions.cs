@@ -80,7 +80,9 @@ public static  class AlchemistContextPostgresAppExtensions
         if (!await CheckDatabaseExistsAsync(connectionString))
             await CreateDatabaseAsync(connectionString);
 
-        await context.Database.MigrateAsync();
+        var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+        if (pendingMigrations.Any())        
+            await context.Database.MigrateAsync();        
     }
 
     private static async Task<bool> CheckDatabaseExistsAsync(string connectionString)

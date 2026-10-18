@@ -11,7 +11,7 @@
     <PackageReference Include="Message.RabbitMQ.DependencyInjection" Version="1.0.0.10" />
 	  <PackageReference Include="GrpcExtensions.Client.Interceptors" Version="1.0.0" />
 	  <PackageReference Include="Serilog.ContextFileSink" Version="1.0.0.1" />
-	  <PackageReference Include="Serilog.Loggers" Version="1.0.0.4" />
+	  <PackageReference Include="Serilog.Loggers" Version="1.0.0.5" />
 	  <PackageReference Include="CustomJsonConfigurationProvider" Version="1.0.1" />
   </ItemGroup>
 

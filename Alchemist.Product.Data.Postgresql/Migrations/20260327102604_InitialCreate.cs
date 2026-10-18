@@ -54,7 +54,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     parent_group_id = table.Column<int>(type: "integer", nullable: true),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -106,7 +106,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     added_time = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
                     product_type_id = table.Column<short>(type: "smallint", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -121,7 +121,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     component_id = table.Column<int>(type: "integer", nullable: false),
                     sequal_number = table.Column<short>(type: "smallint", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -135,7 +135,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     product_id = table.Column<long>(type: "bigint", nullable: false),
                     purpose_type_id = table.Column<short>(type: "smallint", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -164,7 +164,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     purpose_type_id = table.Column<short>(type: "smallint", nullable: false),
                     comment = table.Column<string>(type: "character varying(1023)", maxLength: 1023, nullable: true),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -194,7 +194,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     url = table.Column<string>(type: "character varying(1023)", maxLength: 1023, nullable: false),
                     caption = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -212,7 +212,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     parent_id = table.Column<int>(type: "integer", nullable: true),
                     item_id = table.Column<int>(type: "integer", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     url = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true)
                 },
                 constraints: table =>
@@ -233,7 +233,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     item_id = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     item_url = table.Column<string>(type: "character varying(1023)", maxLength: 1023, nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -249,7 +249,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     shop_product_id = table.Column<long>(type: "bigint", nullable: false),
                     shop_category_id = table.Column<int>(type: "integer", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -266,7 +266,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     price = table.Column<double>(type: "double precision", nullable: false),
                     currency_id = table.Column<int>(type: "integer", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -286,7 +286,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
                     type = table.Column<short>(type: "smallint", nullable: false),
                     name = table.Column<string>(type: "text", nullable: false),
                     added_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                    update_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                    updated_ts = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
                 },
                 constraints: table =>
                 {

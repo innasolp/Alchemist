@@ -73,7 +73,7 @@ public class ShopController(ILogger<ShopController> logger)
     [HttpPut(Name = nameof(CreateShop))]
     public async Task<Results<BadRequest, BadRequest<Alchemist.Product.Data.Shop>, Created<Alchemist.Product.Data.Shop>>> 
         CreateShop(Alchemist.Product.Data.Shop shop,
-            [FromServices] ICommandHandler<CreateCommand<Alchemist.Product.Data.Shop>> handler,
+            [FromServices] ICommandHandler<CreateCommand<Alchemist.Product.Data.Shop>,Alchemist.Product.Data.Shop> handler,
             CancellationToken cancellationToken = default)
     {
         if (shop == null)

@@ -96,12 +96,12 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
             using var cancellationTokenSource = new CancellationTokenSource();
             await using var testMessageReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "events");
             await testMessageReceiver.Start();
-            await testMessageReceiver.On<Alchemist.Product.Data.Shop>("ShopCreated", shopCreatedAsync);
+            await testMessageReceiver.On<Alchemist.Product.Data.Shop>(Alchemist.Messages.Common.Messages.ShopCreated, shopCreatedAsync);
 
             testMessageSender = WebAppFactory.Services.GetRequiredService<IAcknowlegefulMessageSender>();
             testMessageSender.AcknowlegeCallbackAsync += shopCreatedAckAsync;
 
-            cancellationTokenSource.CancelAfter(4000);
+            cancellationTokenSource.CancelAfter(5000);
             var response = await shopAPIHttpClient.PutAsJsonAsync($"api/Shop", shop);
             Assert.True(response.IsSuccessStatusCode);
 

@@ -22,9 +22,6 @@ public class ShopDataSetingsModule : Module
 
         builder.RegisterType(typeof(EFUnitOfWork<AlchemyContext>)).As(typeof(IUnitOfWork));
 
-        builder.RegisterGeneric(typeof(CreateCommandHandler<>)).As(typeof(ICommandHandler<>))
-            .AsImplementedInterfaces().InstancePerLifetimeScope();
-
         builder.RegisterGeneric(typeof(UpdateCommandHandler<>)).As(typeof(ICommandHandler<>))
             .AsImplementedInterfaces().InstancePerLifetimeScope();
 

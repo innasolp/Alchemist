@@ -119,7 +119,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("Id")
                         .HasName("component_group_pk");
@@ -238,7 +238,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("Id")
                         .HasName("product_pk");
@@ -266,7 +266,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("ProductId", "ComponentId")
                         .HasName("product_component_pk");
@@ -290,7 +290,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("ProductId", "PurposeTypeId")
                         .HasName("product_purpose_pkey");
@@ -344,7 +344,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.ToTable("purpose_component_group", (string)null);
                 });
@@ -400,7 +400,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.Property<string>("Url")
                         .IsRequired()
@@ -447,7 +447,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.Property<string>("Url")
                         .HasMaxLength(255)
@@ -520,7 +520,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("Id")
                         .HasName("shop_product_pk");
@@ -559,7 +559,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("Id")
                         .HasName("shop_product_category_pk");
@@ -598,7 +598,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("Id")
                         .HasName("shop_product_price_pkey");
@@ -647,7 +647,7 @@ namespace Alchemist.Product.Data.Postgresql.Migrations
 
                     b.Property<DateTime?>("UpdatedTs")
                         .HasColumnType("timestamp without time zone")
-                        .HasColumnName("update_ts");
+                        .HasColumnName("updated_ts");
 
                     b.HasKey("Id")
                         .HasName("shop_settings_pk");

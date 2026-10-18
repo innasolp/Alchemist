@@ -96,47 +96,47 @@ service AlchemyGrpcService {
 
 	rpc GetShopProductByShopIdAndApiUrl(GetShopProductByShopIdAndApiUrlRequest) returns (ShopProductReply) {
 		option (google.api.http) = {
-			get: "/v1/shops/{shopid}/products/byApiUrl/{apiurl}"
+			get: "/v1/shops/{shop_id}/products/byApiUrl/{api_url}"
 		};
 	}
 	rpc GetShopProductByShopIdAndItemId(GetShopProductByShopIdAndItemIdRequest) returns (ShopProductReply) {
 		option (google.api.http) = {
-			get: "/v1/shops/{shopid}/products/byItemId/{itemid}"
+			get: "/v1/shops/{shop_id}/products/byItemId/{item_id}"
 		};
 	}
 	rpc GetShopProductByShopIdAndProductId(GetShopProductByShopIdAndProductIdRequest) returns (ShopProductReply) {
 		option (google.api.http) = {
-			get: "/v1/shops/{shopid}/products/{productid}"
+			get: "/v1/shops/{shop_id}/products/{product_id}"
 		};
 	}
 	rpc UpdateShopProduct(UpdateShopProductRequest) returns(ShopProductReply) {
 		option (google.api.http) = {
-			put: "/v1/shops/{shopid}/products/{id}"
+			put: "/v1/shops/{shop_id}/products/{id}"
 			body: "*"
 		};
 	}
 	rpc CreateShopProduct(CreateShopProductRequest) returns(ShopProductReply) {
 		option (google.api.http) = {
-			post: "/v1/shops/{shopid}/product"
+			post: "/v1/shops/{shop_id}/product"
 			body: "*"
 		};
 	}
 
 	rpc SetProductComponent(SetProductComponentRequest) returns(ProductComponentReply) {
 		option (google.api.http) = {
-			post: "/v1/products/{productid}/components"
+			post: "/v1/products/{product_id}/components"
 			body: "*"
 		};
 	}
 
 	rpc GetProductPurposes(GetProductPurposesRequest) returns(PurposeTypeListReply) {
 		option (google.api.http) = {
-			get: "/v1/products/{productid}/purposes"
+			get: "/v1/products/{product_id}/purposes"
 		};
 	}
 	rpc SetProductPurpose(SetProductPurposeRequest) returns(ProductPurposeReply) {
 		option (google.api.http) = {
-			post: "/v1/products/{productid}/purposes"
+			post: "/v1/products/{product_id}/purposes"
 			body: "*"
 		};
 	}
@@ -182,13 +182,13 @@ service AlchemyGrpcService {
 	}
 	rpc AddShopProductCategory(ShopProductCategoryRequest) returns(ShopProductCategoryReply) {
 		option (google.api.http) = {
-			post: "/v1/shopProducts/{shopproductid}/categories"
+			post: "/v1/shopProducts/{shop_product_id}/categories"
 			body: "*"
 		};
 	}
 	rpc CheckShopProductCategory(ShopProductCategoryRequest) returns(google.protobuf.BoolValue) {
 		option (google.api.http) = {
-			get: "/v1/shopProducts/{shopproductid}/categories/check/{shopcategoryid}"
+			get: "/v1/shopProducts/{shop_product_id}/categories/check/{shop_category_id}"
 		};
 	}
 }
@@ -242,14 +242,14 @@ message CountryReply{
 
 message CreateBrandRequest{
   string name=1;
-  google.protobuf.Int32Value countryid=2;
+  google.protobuf.Int32Value country_id=2;
   google.protobuf.StringValue comment = 3;
 }
 
 message BrandReply{
   int32 id = 1;
   string name=2;
-  google.protobuf.Int32Value countryid=3;
+  google.protobuf.Int32Value country_id=3;
   google.protobuf.StringValue comment=4;
   google.protobuf.StringValue warning = 5;
 }
@@ -257,7 +257,7 @@ message BrandReply{
 message CreateComponentRequest{
   string name=1;
   google.protobuf.StringValue description=2;
-  google.protobuf.Int32Value groupid=3;
+  google.protobuf.Int32Value group_id=3;
   google.protobuf.StringValue transcript=4;
 }
 
@@ -265,7 +265,7 @@ message ComponentReply{
   int32 id = 1;
   string name=2;
   google.protobuf.StringValue description=3;
-  google.protobuf.Int32Value groupid=4;
+  google.protobuf.Int32Value group_id=4;
   google.protobuf.StringValue transcript = 5;
   google.protobuf.StringValue warning = 6;
 }
@@ -273,10 +273,10 @@ message ComponentReply{
 message CreateProductRequest{
   string name=1;
   google.protobuf.StringValue transcript=2;
-  google.protobuf.Int32Value brandid=3;
+  google.protobuf.Int32Value brand_id=3;
   google.protobuf.StringValue articul=4;
-  google.protobuf.Int32Value initshopid=5;
-  int32 producttypeid=6;
+  google.protobuf.Int32Value init_shop_id=5;
+  int32 product_type_id=6;
 }
 
 message FindProductByNameAndBrandRequest
@@ -289,101 +289,101 @@ message ProductReply{
   int64 id = 1;
   string name=2;
   google.protobuf.StringValue transcript=3;
-  google.protobuf.Int32Value brandid=4;
+  google.protobuf.Int32Value brand_id=4;
   google.protobuf.StringValue articul=5;
-  google.protobuf.Int32Value initshopid=6;
-  int32 producttypeid=8;
+  google.protobuf.Int32Value init_shop_id=6;
+  int32 product_type_id=8;
   google.protobuf.StringValue warning = 9;
 }
 
 message CreateShopProductRequest
 {
-	int64 productid=1;
-	int32 shopid=2;
-	string itemid=3;
-	string apiurl=4;
-	google.protobuf.StringValue itemurl=5;
-	google.protobuf.BoolValue isactual=6; 
+	int64 product_id=1;
+	int32 shop_id=2;
+	string item_id=3;
+	string api_url=4;
+	google.protobuf.StringValue item_url=5;
+	google.protobuf.BoolValue is_actual=6; 
 	 google.protobuf.DoubleValue price=7;
 }
 
 message GetShopProductByShopIdAndApiUrlRequest
 {
-	int32 shopid=1;
-	string apiurl=2;
+	int32 shop_id=1;
+	string api_url=2;
 }
 
 message GetShopProductByShopIdAndItemIdRequest
 {
-	int32 shopid=1;
-	string itemid=2;
+	int32 shop_id=1;
+	string item_id=2;
 }
 
 message GetShopProductByShopIdAndProductIdRequest
 {
-	int32 shopid=1;
-	int64 productid=2;
+	int32 shop_id=1;
+	int64 product_id=2;
 }
 
 message UpdateShopProductRequest
 {
 	int64 id=1;
-	int64 productid=2;
-	int32 shopid=3;
-	string itemid=4;
-	string apiurl=5;
-	google.protobuf.StringValue itemurl=6;
-	google.protobuf.BoolValue isactual=7;
+	int64 product_id=2;
+	int32 shop_id=3;
+	string item_id=4;
+	string api_url=5;
+	google.protobuf.StringValue item_url=6;
+	google.protobuf.BoolValue is_actual=7;
 	google.protobuf.DoubleValue price=8;
 }
 
 message ShopProductReply
 {
 	int64 id=1;
-	int64 productid=2;
-	int32 shopid=3;
-	string itemid=4;
-	string apiurl=5;
-	google.protobuf.StringValue itemurl=6;
-	google.protobuf.BoolValue isactual=7; 
+	int64 product_id=2;
+	int32 shop_id=3;
+	string item_id=4;
+	string api_url=5;
+	google.protobuf.StringValue item_url=6;
+	google.protobuf.BoolValue is_actual=7; 
 	 google.protobuf.DoubleValue price=8;
 	 google.protobuf.StringValue warning = 9;
 }
 
 message SetProductComponentRequest
 {
-	int64 productid=1;
-	int32 componentid=2;
-	int32 sequalNumber=3;
+	int64 product_id=1;
+	int32 component_id=2;
+	int32 sequal_number=3;
 }
 
 message ProductComponentReply
 {
-	int64 productid=1;
-	int32 componentid=2;
-	int32 sequalNumber=3;
+	int64 product_id=1;
+	int32 component_id=2;
+	int32 sequal_number=3;
 }
 
 message SetProductPurposeRequest
 {
-	int64 productid=1;
-	int32 purposetypeid=2;
+	int64 product_id=1;
+	int32 purpose_type_id=2;
 }
 
 message ProductPurposeReply
 {
-	int64 productid=1;
-	int32 purposetypeid=2;
+	int64 product_id=1;
+	int32 purpose_type_id=2;
 }
 
 message GetProductPurposesRequest
 {
-	int64 productid=1;
+	int64 product_id=1;
 }
 
 message PurposeTypeListReply
 {
-	repeated PurposeTypeReply PurposeTypes = 1;
+	repeated PurposeTypeReply purpose_types = 1;
 }
 
 message GetCurrencyByCodeRequest
@@ -395,7 +395,7 @@ message CurrencyReply
 {
 	int32 id=1;
 	string name=2;
-	google.protobuf.StringValue fullname=3;
+	google.protobuf.StringValue full_name=3;
 	google.protobuf.Int32Value code=4;
 	google.protobuf.StringValue warning = 5;
 }
@@ -403,48 +403,48 @@ message CurrencyReply
 message CreateCurrencyRequest
 {
 	string name=1;
-	google.protobuf.StringValue fullname=2;
+	google.protobuf.StringValue full_name=2;
 	google.protobuf.Int32Value code=3;
 }
 
 message CreateShopProductPriceRequest
 {
-	int64 shopproductid=1;
+	int64 shop_product_id=1;
 	double price=2;
-	int32 currencyid=3;
+	int32 currency_id=3;
 }
 
 message UpdateShopProductPriceRequest
 {
 	int64 id=1;
-	int64 shopproductid=2;
+	int64 shop_product_id=2;
 	double price=3;
-	int32 currencyid=4;
+	int32 currency_id=4;
 }
 
 message ShopProductPriceReply
 {
 	int64 id=1;
-	int64 shopproductid=2;
+	int64 shop_product_id=2;
 	double price=3;
-	int32 currencyid=4;
+	int32 currency_id=4;
 }
 
 message ShopProductCategoryRequest
 {
 	int64 id=1;
-	int64 shopproductid=2;
-	int32 shopcategoryid=3;
+	int64 shop_product_id=2;
+	int32 shop_category_id=3;
 }
 
 message ShopProductCategoryReply
 {
 	int64 id=1;
-	int64 shopproductid=2;
-	int32 shopcategoryid=3;
+	int64 shop_product_id=2;
+	int32 shop_category_id=3;
 }
 
 message ShopProductCategoryListReply
 {
-	repeated ShopProductCategoryReply ShopProductCategories = 1;
+	repeated ShopProductCategoryReply shop_product_categories = 1;
 }
