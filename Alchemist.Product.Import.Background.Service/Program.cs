@@ -36,7 +36,6 @@ using ShopImport.Service.Category.Infrastructure;
 using ShopImport.Service.Hangfire;
 using ShopSettings.Interfaces;
 using StackExchange.Redis;
-using WebLoader.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -135,9 +134,6 @@ static void AddLoaderService(WebApplicationBuilder builder)
 {
     var browserApiHost = builder.Configuration.GetSection("BrowserServiceHost").Get<string>();
     builder.Services.AddBrowserServiceClientFactory(browserApiHost);
-
-    var webLoaderPath = builder.Configuration.GetSection("WebLoaderPath").Value;
-    builder.Services.AddServiceImplementationsFromPath(typeof(IWebLoaderFactory), $"{Utils.GetAppPath()}\\{webLoaderPath}");
 }
 
 static void AddShopAPIService(WebApplicationBuilder builder, out string restApiHost)
