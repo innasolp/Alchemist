@@ -1,4 +1,4 @@
-﻿using Import.LoaderSettings;
+﻿using ShopImport.LoaderSettings;
 using Moq;
 using System.Diagnostics;
 using System.Text;

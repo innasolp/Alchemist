@@ -1,8 +1,8 @@
-﻿using Alchemist.Import.Products.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
 
 namespace ShopImport.Service.Hangfire.Models;
 
-internal class ProductShopCategoryModel : IProductShopCategory
+internal class ProductShopCategoryModel : IProductCatalogCategory
 {
     public string Category { get ; set; }
 

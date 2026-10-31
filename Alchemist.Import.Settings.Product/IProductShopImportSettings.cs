@@ -1,4 +1,5 @@
-﻿using Alchemist.Import.Products.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
+using Import.Settings.Interfaces;
 
 namespace Alchemist.Import.Settings.Product;
 

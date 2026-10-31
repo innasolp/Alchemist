@@ -32,7 +32,7 @@ using Serilog.HangfireConsoleContextSink;
 using Serilog.Loggers;
 using Shop.API.Client;
 using Shop.Interfaces;
-using ShopImport.Service.Category.Infrastructure;
+using Import.Service.Infrastructure;
 using ShopImport.Service.Hangfire;
 using ShopSettings.Interfaces;
 using StackExchange.Redis;
@@ -208,8 +208,8 @@ static void AddShopImportItemHandlers(IServiceCollection services, IConfiguratio
     services.AddImportCategoryMessageSender((s, key)=>s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
 
     services.AddKeyedUnboundedBackgroundQueue("ImportBackgroundTaskQueue");
-    services.AddProductQueueItemHandlerFactory("importqueue", configuration.GetSection("RabbitMQProductEvent").Get<string>());
-    services.AddCategoryQueueItemHandler("importqueue", configuration.GetSection("RabbitMQCategoryEvent").Get<string>());
+    services.AddProductQueueItemHandlerFactory("importqueue");
+    services.AddCategoryQueueItemHandler("importqueue");
 }
 
 static void AddShopImportLogging(string logPath, IWebHostEnvironment environment, LoggerConfiguration loggerConfiguration)

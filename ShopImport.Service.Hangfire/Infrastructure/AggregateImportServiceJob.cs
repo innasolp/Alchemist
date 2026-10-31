@@ -1,55 +1,31 @@
 ﻿using Hangfire.AggregateJobs;
-using Import.Factory.Interfaces;
 using Import.Interfaces;
-using Import.Service;
-using Import.Settings.Interfaces;
-using Microsoft.Extensions.Logging;
+
 
 namespace ShopImport.Service.Hangfire.Infrastructure;
 
-internal class AggregateImportServiceJob<TImportSource, TSourceItem> : ImportServiceJob, ISourceItemListenerJob<TSourceItem>, IDisposable
-    where TImportSource : IImportSource,
-    ISplittableSource<TImportSource>, 
-    IIdentificableSource,
-    ISourceItemCollection<TImportSource, TSourceItem>
+internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListenerJob<IService>, IDisposable
 {
-    private readonly IImportServiceFactory _importServiceFactory;
-
-    private readonly IImportSettings _importSettings;
-
-    private readonly TImportSource _importSource;
-
-    private readonly IImportServiceJobFactory _importServiceJobFactory;
-
-    private readonly string _name;
-
     private readonly Dictionary<Guid, IImportServiceJob> _importServiceJobs = [];
 
     private readonly IAggregateImportService _aggregateImportService;
 
-    public override IImportService ImportService => _aggregateImportService;
+    public override IService ImportService => _aggregateImportService;
 
-    public override int SourceId => _importSource.Id;
+    public override int SourceId { get; }
 
     protected override bool IsAggregate => true;
 
-    public AggregateImportServiceJob(IImportServiceJobFactory importServiceJobFactory,
-        ILogger logger,
-        string name,
-        TImportSource importSource,
-        IImportSettings importSettings,
-        IImportServiceFactory importServiceFactory, 
+    public AggregateImportServiceJob(
+        IAggregateImportService importService,
+        int sourceId,
         Guid id,
         JobExecuteOptions? jobExecuteOptions = null)
         : base(id, null, jobExecuteOptions)
     {
-        _importServiceJobFactory = importServiceJobFactory;
-        _name = name;
-        _importSource = importSource;
-        _importServiceFactory = importServiceFactory;
-        _importSettings = importSettings;
-        _aggregateImportService = new AggregateService(logger, name, OnExecuteService);
-        _aggregateImportService.ConnectedAsync += AggregateImportServiceConnectedAsync;   
+        SourceId = sourceId;
+        _aggregateImportService = importService;
+        _aggregateImportService.ConnectedAsync += AggregateImportServiceConnectedAsync;
     }
 
     private async Task AggregateImportServiceConnectedAsync(object sender, ConnectedAsyncEventArgs eventArgs)
@@ -60,21 +36,22 @@ internal class AggregateImportServiceJob<TImportSource, TSourceItem> : ImportSer
         {
             var children = _importServiceJobs.ToDictionary();
             foreach (var childJob in children)
-                await RemoveChildJob(childJob.Value);   
+                await RemoveChildJob(childJob.Value);
         }
     }
 
     private void InitializeImportServiceJobs()
     {
-        var executionSources = _importSource.Split();
-
-        foreach (var source in executionSources)        
-            AddNewImportServiceJob(source);        
+        var services = _aggregateImportService.GetImportServices();
+        foreach (var service in services)
+        {
+            //TODO
+        }
     }
 
     private async Task ChildServiceConnectedAsync(object sender, ConnectedAsyncEventArgs eventArgs)
     {
-        if (sender is not IImportService importService) return;
+        if (sender is not IService importService) return;
 
         if (!eventArgs.Connected || eventArgs.CancellationToken.IsCancellationRequested)
         {
@@ -94,7 +71,7 @@ internal class AggregateImportServiceJob<TImportSource, TSourceItem> : ImportSer
         _importServiceJobs.Remove(childJob.Id);
     }
 
-    private async Task OnExecuteService(IImportService importService, CancellationToken cancellationToken)
+    private async Task OnExecuteService(IService importService, CancellationToken cancellationToken)
     {
         //todo
     }
@@ -102,7 +79,10 @@ internal class AggregateImportServiceJob<TImportSource, TSourceItem> : ImportSer
     protected override Task<IReadOnlyDictionary<Guid, IImportServiceJob>> GetExecutionServiceJobs()
     {
         if (_importServiceJobs.Count == 0)
+        {
             InitializeImportServiceJobs();
+
+        }
 
         IDictionary<Guid, IImportServiceJob> result = new Dictionary<Guid, IImportServiceJob>
         {
@@ -122,18 +102,15 @@ internal class AggregateImportServiceJob<TImportSource, TSourceItem> : ImportSer
             childJob.Value.ImportService.ConnectedAsync -= ChildServiceConnectedAsync;
     }
 
-    IImportServiceJob ISourceItemListenerJob<TSourceItem>.AddSource(TSourceItem message)
+    IImportServiceJob ISourceItemListenerJob<IService>.AddSource(IService message)
     {
-        var source = _importSource.AddSourceItem(message);
         return AddNewImportServiceJob(source);
     }
 
-    private IImportServiceJob AddNewImportServiceJob(TImportSource source)
+    private IImportServiceJob AddNewImportServiceJob(IService service)//TImportSource source)
     {
-        var serviceName = $"{_name}/{source.Name}";
-        var importServiceJob = _importServiceJobFactory.CreateServiceJob<TImportSource, TSourceItem>(
-                    _importServiceFactory, _importSettings, serviceName, source, false, Id);
-        
+        var importServiceJob = new SingleImportServiceJob(service);
+
         _importServiceJobs.Add(importServiceJob.Id, importServiceJob);
 
         _aggregateImportService.Enqueue(importServiceJob.ImportService);

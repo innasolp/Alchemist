@@ -2,7 +2,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Alchemist.Import.Product.JsonPathHandlers;
+namespace ShopImport.Catalog.Product.JsonPathHandlers;
 
 public class CurrencyJsonPathHandler : IJsonPathHandler
 {

@@ -20,7 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Alchemist.Common\Alchemist.Common.csproj" />
     <ProjectReference Include="..\Alchemist.Import.Settings.Extensions\Alchemist.Import.Settings.Extensions.csproj" />
-    <ProjectReference Include="..\Import.LoaderSettings\Import.LoaderSettings.csproj" />
+    <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
   </ItemGroup>
 
 </Project>

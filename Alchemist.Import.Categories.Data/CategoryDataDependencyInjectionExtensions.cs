@@ -1,7 +1,4 @@
-﻿using Alchemist.Import.Category.Interfaces;
-using Microsoft.Extensions.DependencyInjection;
-
-namespace Alchemist.Import.Categories.Data;
+﻿namespace Alchemist.Import.Categories.Data;
 
 public static class CategoryDataDependencyInjectionExtensions
 {

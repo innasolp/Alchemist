@@ -1,7 +1,7 @@
-﻿using Import.LoaderSettings;
-using Moq;
+﻿using Moq;
+using ShopImport.LoaderSettings;
 using WebLoader.Interfaces;
-using RequestOptions = Import.LoaderSettings.RequestOptions;
+using RequestOptions = ShopImport.LoaderSettings.RequestOptions;
 
 namespace Alchemist.BrowserService.Client.UnitTest;
 

@@ -1,4 +1,4 @@
-﻿using Alchemist.Import.Products.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
 using Alchemist.Import.Settings.Product;
 using ShopSettings.Interfaces;
 

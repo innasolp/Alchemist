@@ -48,7 +48,7 @@ public static class AutofacExtensions
 
         return hostBuilder.ConfigureContainer<ContainerBuilder>((builderContext, builder) =>
         {
-            builder.RegisterAssemblyTypes(typeof(AddShopImportServiceCommandHandler).Assembly)
+            builder.RegisterAssemblyTypes(typeof(AddImportServiceCommandHandler).Assembly)
             .Where(t => t.Name.EndsWith("RequestHandler") || t.Name.EndsWith("CommandHandler"))
             .AsImplementedInterfaces()
             .InstancePerLifetimeScope();
@@ -65,7 +65,7 @@ public static class AutofacExtensions
             builder.AddBackgroundMessageHandler<ServiceMessage, ServiceCreatedEvent>();
             builder.AddBackgroundMessageHandler<ServiceMessage, ServiceStartingEvent>();
             builder.AddBackgroundMessageHandler<ServiceStartedMessage, ServiceStartedEvent>();
-            builder.AddBackgroundMessageHandler<ServiceMessage,ServiceStoppedEvent>();
+            builder.AddBackgroundMessageHandler<ServiceMessage, ServiceStoppedEvent>();
 
         });
     }

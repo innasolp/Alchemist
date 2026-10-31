@@ -1,13 +1,13 @@
 ﻿using BrowserDataLoader.Interfaces;
 using Import.Interfaces;
 using Import.Interfaces.Exceptions;
-using Import.LoaderSettings;
 using Polly.RateLimiting;
+using ShopImport.LoaderSettings;
 using System.Collections;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Web;
-using ImportRequestOptions = Import.LoaderSettings.RequestOptions;
+using ImportRequestOptions = ShopImport.LoaderSettings.RequestOptions;
 using WebLoaderRequestOptions = WebLoader.Interfaces.RequestOptions;
 
 namespace Alchemist.BrowserService.Client;
@@ -98,7 +98,7 @@ public class BrowserServiceClient(HttpClient httpClient,
             if (cookies is null && dataValues is IEnumerable<ICookieData> cookieValues)
                 cookies = cookieValues;
         }
-        else if(data is not null)
+        else if (data is not null)
             throw new InvalidOperationException($"Invalid type of {data}");
 
         var headers = _requestHeaders != null && cookies?.Any() == true
@@ -140,7 +140,7 @@ public class BrowserServiceClient(HttpClient httpClient,
     }
 
     static LoaderServiceException GetLoaderServiceException(string url, RateLimiterRejectedException rateLimiterEx)
-    {        
+    {
         if (rateLimiterEx.RetryAfter.HasValue)
         {
             var message = $"Load from url {url} must be retried after {rateLimiterEx.RetryAfter}.";
@@ -175,8 +175,8 @@ public class BrowserServiceClient(HttpClient httpClient,
     }
 
     private async Task<Stream> LoadFromApi(string url,
-        ImportRequestOptions? requestOptions, 
-        IEnumerable<string>? parameters, 
+        ImportRequestOptions? requestOptions,
+        IEnumerable<string>? parameters,
         Dictionary<string, string>? headers = null,
         CancellationToken cancellationToken = default)
     {
@@ -227,7 +227,7 @@ public class BrowserServiceClient(HttpClient httpClient,
 
         var (success, result) = await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
-                webLoader.TryLoadFromRoute(url, (url)=>url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
+                webLoader.TryLoadFromRoute(url, (url) => url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
                     new WebLoaderRequestOptions
                     {
                         Headers = headers,
@@ -237,7 +237,7 @@ public class BrowserServiceClient(HttpClient httpClient,
                             { "RouteType", loadingType?.ToString() ?? LoadingType.Route.ToString() }
                         }
                     }
-                    , cancellationToken: cancellationToken), 
+                    , cancellationToken: cancellationToken),
                 cancellationToken);
 
         if (!success)
@@ -261,7 +261,7 @@ public class BrowserServiceClient(HttpClient httpClient,
         Dictionary<string, string>? headers = null,
         CancellationToken cancellationToken = default)
     {
-        return  await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
+        return await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
                 webLoader.LoadFromUrl(url,
                     new WebLoaderRequestOptions
@@ -286,7 +286,7 @@ public class BrowserServiceClient(HttpClient httpClient,
 
         var result = await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
-                webLoader.WaitForUrl(url, (url)=> url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
+                webLoader.WaitForUrl(url, (url) => url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
                     new WebLoaderRequestOptions
                     {
                         Headers = headers,
@@ -343,7 +343,7 @@ public class BrowserServiceClient(HttpClient httpClient,
     {
         if (_hostRequestOptions is null || string.IsNullOrEmpty(_hostRequestOptions?.RouteUrlFormat)
             || _hostRequestOptions.LoadingType == LoadingType.Simple)
-            return await LoadFromUrl(url, timeoutInMilliseconds: _hostRequestOptions?.TimeouteMillseconds, cancellationToken: cancellationToken);            
+            return await LoadFromUrl(url, timeoutInMilliseconds: _hostRequestOptions?.TimeouteMillseconds, cancellationToken: cancellationToken);
 
         if (_hostRequestOptions.LoadingType == LoadingType.WaitForUrl)
             return await WaitForUrlAsync(url, _hostRequestOptions.RouteUrlFormat, null, _hostRequestOptions.TimeouteMillseconds,

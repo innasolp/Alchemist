@@ -1,10 +1,4 @@
-﻿using Alchemist.Common;
-using Alchemist.Import.Category.Interfaces;
-using Alchemist.Product.Interfaces;
-using System.ComponentModel;
-using Alchemist.DataService.Interfaces;
-using Alchemist.Product.Entities;
-using Alchemist.Import.Interfaces;
+﻿using System.ComponentModel;
 
 namespace Alchemist.Import.Categories.Data;
 
@@ -25,7 +19,7 @@ internal class CategoriesDataHandler(IShopDataService shopDataService) : ICatego
         if (shopCategory != null)
         {
             await InvokeItemProcessedAsync(category, shopModel, ItemProcessStatus.AlreadyExists);
-            return ItemProcessStatus.AlreadyExists;            
+            return ItemProcessStatus.AlreadyExists;
         }
         else
         {

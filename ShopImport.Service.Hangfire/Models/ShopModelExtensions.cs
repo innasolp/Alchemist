@@ -1,4 +1,4 @@
-﻿using Alchemist.Import.Products.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
 using Alchemist.Import.Settings;
 using Alchemist.Import.Settings.Category;
 using Alchemist.Import.Settings.Product;
@@ -9,7 +9,7 @@ namespace ShopImport.Service.Hangfire.Models;
 
 public static class ShopModelExtensions
 {
-    internal static IProductShopCategory ToProductShopCategoryModel(this IShopCategory c)
+    internal static IProductCatalogCategory ToProductShopCategoryModel(this IShopCategory c)
     {
         return new ProductShopCategoryModel { Category = c.Category, ItemId = c.ItemId, Path = c.Url };
     }

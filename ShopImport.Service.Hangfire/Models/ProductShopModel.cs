@@ -1,8 +1,13 @@
-﻿using Alchemist.Import.Products.Interfaces;
-using Alchemist.Import.Settings.Product;
+﻿using Import.Catalog.Product.Interfaces;
+using Import.Settings.Interfaces;
 using System.Collections.Concurrent;
 
 namespace ShopImport.Service.Hangfire.Models;
+
+interface IProductShopSource : IImportSource
+{
+    IEnumerable<IProductCatalogCategory> Categories { get; }
+}
 
 interface IProductShopModel : IShopModel, IProductShopSource { }
 
@@ -12,11 +17,11 @@ internal class ProductShopModel : ShopModel, IProductShopModel
     
     public string CategoryUrl{ get; set; }
 
-    public BlockingCollection<IProductShopCategory> Categories { get; } = [];
+    public BlockingCollection<IProductCatalogCategory> Categories { get; } = [];
 
     public int? PageProductCount { get; set; }
     
-    IEnumerable<IProductShopCategory> IProductShopSource.Categories => Categories;
+    IEnumerable<IProductCatalogCategory> IProductShopSource.Categories => Categories;
 
     protected override ShopModelType Type => ShopModelType.Product;
 
@@ -42,14 +47,14 @@ internal class ProductShopModel : ShopModel, IProductShopModel
         }
     }
 
-    protected override IShopModel AddSourceItem(IProductShopCategory shopCategory)
+    protected override IShopModel AddSourceItem(IProductCatalogCategory shopCategory)
     {
         Categories.TryAdd(shopCategory);
 
         return CreateByCategory(shopCategory);
     }
 
-    private ProductShopModel CreateByCategory(IProductShopCategory shopCategory)
+    private ProductShopModel CreateByCategory(IProductCatalogCategory shopCategory)
     {
         var copy = CopyCore();
         copy.Name += $"_{shopCategory.Category} {shopCategory.Path.Replace("/", "_")}";

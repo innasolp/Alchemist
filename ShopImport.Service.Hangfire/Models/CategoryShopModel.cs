@@ -1,7 +1,11 @@
-﻿using Alchemist.Import.Products.Interfaces;
-using Alchemist.Import.Settings.Category;
+﻿using Import.Catalog.Product.Interfaces;
+using Import.Settings.Interfaces;
 
 namespace ShopImport.Service.Hangfire.Models;
+
+interface ICategoryShopSource : IImportSource
+{
+}
 
 interface ICategoryShopModel: IShopModel, ICategoryShopSource { }
 
@@ -28,14 +32,14 @@ internal class CategoryShopModel : ShopModel, ICategoryShopModel
             yield return CreateByCategory(rootCategory);
     }
     
-    protected override IShopModel AddSourceItem(IProductShopCategory shopCategory)
+    protected override IShopModel AddSourceItem(IProductCatalogCategory shopCategory)
     {
         RootCategories.Add(shopCategory);
 
         return CreateByCategory(shopCategory);
     }
 
-    private CategoryShopModel CreateByCategory(IProductShopCategory shopCategory)
+    private CategoryShopModel CreateByCategory(IProductCatalogCategory shopCategory)
     {
         var copy = CopyCore();
         copy.Name += $"_{shopCategory.Category}";

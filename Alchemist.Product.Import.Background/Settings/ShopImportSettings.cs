@@ -3,7 +3,7 @@ using System.Collections;
 using System.Text.Json.Serialization;
 using Alchemist.Import.Settings;
 using ShopSettings.Interfaces;
-using Import.LoaderSettings;
+using ShopImport.LoaderSettings;
 
 namespace Alchemist.Product.Import.Background.Settings;
 

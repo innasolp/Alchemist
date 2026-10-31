@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using Alchemist.Common;
 using Alchemist.Product.Interfaces;
-using Alchemist.Import.Products.Interfaces;
+using Import.Catalog.Product.Interfaces;
 using Alchemist.DataService.Interfaces;
 using Alchemist.Product.Entities;
 using Alchemist.Import.Interfaces;

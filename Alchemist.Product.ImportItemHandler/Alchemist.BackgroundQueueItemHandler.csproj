@@ -6,17 +6,18 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Message.Interfaces" Version="1.0.0.3" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.1" />
-		<PackageReference Include="Import.Interfaces" Version="1.0.0.3" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Message.Interfaces" Version="1.0.0.4" />
+    <PackageReference Include="Import.Interfaces" Version="1.0.0.4" />
+    <PackageReference Include="Import.Service" Version="1.0.0.5" />
+    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
+  </ItemGroup>
 
-	<ItemGroup>
-	  <ProjectReference Include="..\Alchemist.BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
-	  <ProjectReference Include="..\Alchemist.Exceptions\Alchemist.Exceptions.csproj" />
-	  <ProjectReference Include="..\Alchemist.Import\Alchemist.Import.csproj" />
-	  <ProjectReference Include="..\Alchemist.Messages.Common\Alchemist.Messages.Common.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Alchemist.BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
+    <ProjectReference Include="..\Alchemist.Exceptions\Alchemist.Exceptions.csproj" />
+    <ProjectReference Include="..\Alchemist.Messages.Common\Alchemist.Messages.Common.csproj" />
+    <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
+  </ItemGroup>
 
 </Project>

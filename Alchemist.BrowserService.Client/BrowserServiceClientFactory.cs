@@ -1,9 +1,9 @@
 ﻿using Alchemist.Import.Settings.Extensions;
 using Import.Factory.Interfaces;
 using Import.Interfaces;
-using Import.LoaderSettings;
 using Import.Settings.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
+using ShopImport.LoaderSettings;
 using System.Net.Http.Headers;
 
 namespace Alchemist.BrowserService.Client;
@@ -36,7 +36,7 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
 
         var webLoaderSettings = importSettings.GetWebLoader<IServiceSettings>() ??
             throw new InvalidDataException($"Webloader in settings {name} not exists.");
-       
+
         var requestHeadersService = importSettings.GetRequestHeaders<IServiceSettings>();
         var requestHeaders = requestHeadersService?.GetServiceValue<RequestHeaders>();
 
@@ -44,7 +44,7 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
 
         var rateLimiterOptions = importSettings.GetService("RateLimiterOptions")?.GetServiceValue<RateLimiterOptions>();
         var webLoader = _webLoaderHostFactory.GetRateLimiterWebLoader(webLoaderSettings, hostSettings.Host, rateLimiterOptions);
-        
+
         return new BrowserServiceClient(
             _httpClient,
             name,
@@ -54,5 +54,10 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
             importSettings.GetBrowserDataLoader<IServiceSettings>()?.ImplementationTypeName,
             importSettings.GetBrowserLauncher<IServiceSettings>()?.ImplementationTypeName,
             requestHeaders);
+    }
+
+    Type IFactory.GetServiceType()
+    {
+        return typeof(BrowserServiceClient);
     }
 }

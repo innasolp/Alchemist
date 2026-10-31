@@ -1,11 +1,10 @@
-using Import.Interfaces;
 using Import.Interfaces.Exceptions;
 using Moq;
 using System.Net;
 using System.Text;
 using WebLoader.Common;
 using WebLoader.Interfaces;
-using RequestOptions = Import.LoaderSettings.RequestOptions;
+using RequestOptions = ShopImport.LoaderSettings.RequestOptions;
 
 namespace Alchemist.BrowserService.Client.UnitTest;
 

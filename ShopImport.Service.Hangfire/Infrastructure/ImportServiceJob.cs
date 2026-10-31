@@ -5,7 +5,7 @@ namespace ShopImport.Service.Hangfire.Infrastructure;
 
 internal abstract class ImportServiceJob(Guid id, Guid? parentId = null, JobExecuteOptions? jobExecuteOptions = null) : IImportServiceJob
 {
-    public abstract IImportService ImportService { get; }
+    public abstract IService ImportService { get; }
 
     public Guid Id { get; } = id;
 

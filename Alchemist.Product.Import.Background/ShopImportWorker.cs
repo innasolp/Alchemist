@@ -20,7 +20,7 @@ public class ShopImportWorker : BackgroundService
     private readonly ICommandHandler<StartServiceCommand> _startServiceCommandHandler;
     private readonly ICommandHandler<StopServiceCommand> _stopServiceCommandHandler;
     private readonly ICommandHandler<QueueShopCategoryToServicesCommand> _queueShopCategoryToServicesCommandHandler;
-    private readonly ICommandHandler<AddShopImportServiceFromShopSettingsCommand, Guid> _addShopImportServiceFromShopSettingsCommandHandler;
+    private readonly ICommandHandler<AddImportServiceFromSettingsCommand, Guid> _addShopImportServiceFromShopSettingsCommandHandler;
     private readonly ICommandHandler<AddImportServiceCommand, Guid> _addImportServiceCommandHandler;
     private readonly ICommandHandler<StopAllServicesCommand> _stopAllServicesCommandHandler;
 
@@ -34,7 +34,7 @@ public class ShopImportWorker : BackgroundService
         ICommandHandler<StartServiceCommand> startServiceCommandHandler,
         ICommandHandler<StopServiceCommand> stopServiceCommandHandler,
         ICommandHandler<QueueShopCategoryToServicesCommand> queueShopCategoryToServicesCommandHandler,
-        ICommandHandler<AddShopImportServiceFromShopSettingsCommand, Guid> addShopImportServiceFromShopSettingsCommandHandler,
+        ICommandHandler<AddImportServiceFromSettingsCommand, Guid> addShopImportServiceFromShopSettingsCommandHandler,
         ICommandHandler<StopAllServicesCommand> stopAllServicesCommandHandler,
         ICommandHandler<AddImportServiceCommand, Guid> addImportServiceCommandHandler)
     {
@@ -75,7 +75,7 @@ public class ShopImportWorker : BackgroundService
         }
 
         await base.StartAsync(cancellationToken);
-    }   
+    }
 
     private Task OnServiceStarted(ServiceStartedMessage serviceStartedMessage)
     {
@@ -161,7 +161,7 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
-            var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(new AddShopImportServiceFromShopSettingsCommand(newShopSettings));
+            var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(new AddImportServiceFromSettingsCommand(newShopSettings));
 
             _logger.LogInformation("New service {Name} with id {Guid} added", newShopSettings.Name, guid);
         }

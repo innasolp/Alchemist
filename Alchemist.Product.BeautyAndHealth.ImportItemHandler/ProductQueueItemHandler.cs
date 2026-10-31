@@ -1,17 +1,17 @@
 ﻿using Alchemist.BackgroundQueueItemHandler;
-using Alchemist.Import.Products.Interfaces;
 using Alchemist.Product.Entities;
 using BackgroundTaskQueue;
+using Import.Catalog.Product.Interfaces;
 using Json.CustomSerialization;
 using Message.Interfaces;
 using System.Text.Json;
 
 namespace Alchemist.Product.BeautyAndHealth.ImportItemHandler;
 
-internal class ProductQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName, IJsonSettings jsonSettings) 
+internal class BeautyAndHealthProductQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName, IJsonSettings jsonSettings)
     : QueueItemHandler<IImportProduct, ImportBeautyAndHealthProductCommand>(backgroundTaskQueue, messageSender, methodName), IProductItemHandler
 {
-    private readonly JsonLoader _jsonLoader = new(jsonSettings);    
+    private readonly JsonLoader _jsonLoader = new(jsonSettings);
 
     protected override async Task<ImportBeautyAndHealthProductCommand> ConvertToImportEntity(IImportProduct item)
     {
@@ -38,7 +38,7 @@ internal class ProductQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue,
             Country = !string.IsNullOrEmpty(beautyAndHealthProduct.Country) ? new Country { Name = beautyAndHealthProduct.Country } : null,
             Currency = new Currency { Name = productItem.Currency },
             ProductType = new ProductType { Name = beautyAndHealthProduct.ProductType },
-            PurposeTypes = [.. beautyAndHealthProduct.Purposes?.Select(p => new PurposeType { Name = p }) ?? []], 
+            PurposeTypes = [.. beautyAndHealthProduct.Purposes?.Select(p => new PurposeType { Name = p }) ?? []],
             Components = [.. beautyAndHealthProduct.Components?.Select(c => new Component { Name = c }) ?? []],
             ShopCategory = new ShopCategory { ItemId = productItem.CategoryId },
             ShopName = shopName,

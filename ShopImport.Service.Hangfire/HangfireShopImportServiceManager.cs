@@ -1,4 +1,4 @@
-﻿using Alchemist.Import.Products.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
 using Alchemist.Import.Settings;
 using Alchemist.Import.Settings.Extensions;
 using Alchemist.Product.Entities;
@@ -19,7 +19,7 @@ using System.Collections.Concurrent;
 
 namespace ShopImport.Service.Hangfire;
 
-internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactory> shopServiceFactories,
+internal class HangfireShopImportServiceManager(IEnumerable<IServiceFactory> shopServiceFactories,
     IShopDataService shopDataService,
     IImportServiceJobFactory importServiceJobFactory,
     IJobExecuteManager jobExecuteManager,
@@ -28,11 +28,11 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
     IServiceScopeFactory serviceScopeFactory)
     : IShopImportServiceJobManager, IAsyncDisposable
 {
-    private readonly IEnumerable<IImportServiceFactory> _shopServiceFactories = shopServiceFactories;
+    //private readonly IEnumerable<IServiceFactory> _shopServiceFactories = shopServiceFactories;
 
     private readonly IShopDataService _shopDataService = shopDataService;
 
-    private readonly IImportServiceJobFactory _importServiceJobFactory = importServiceJobFactory;
+    //private readonly IImportServiceJobFactory _importServiceJobFactory = importServiceJobFactory;
 
     private readonly IJobExecuteManager _jobExecuteManager = jobExecuteManager;
 
@@ -52,7 +52,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
 
     private readonly List<ShopCategory> _waitingShopCategories = [];
 
-    public async Task<(Guid guid, IImportService service)> AddShopImportService(string name, IShopImportSettings shopImportSettings, CancellationToken cancellationToken = default)
+    public async Task<(Guid guid, IService service)> AddShopImportService(string name, IShopImportSettings shopImportSettings, CancellationToken cancellationToken = default)
     {
         await _serviceSemaphoreSlim.WaitAsync(cancellationToken);
         try
@@ -68,7 +68,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
             using var scope = serviceScopeFactory.CreateScope();
             var childJobStorage = scope.ServiceProvider.GetRequiredService<IAggregateJobStorage>();
             var childJobs = await serviceJob.GetСhildJobs();
-                
+
             var coreJobEntry = await childJobStorage.GetJobEntryByExecutionIdAsync(serviceJob.Id.ToString(), cancellationToken);
             if (coreJobEntry != null)
             {
@@ -137,7 +137,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
     private async Task<IShopModel> GetShopModelAsync(IShopImportSettings shopImportSettings, CancellationToken cancellationToken)
     {
         var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken);
-        
+
         if (!ShopModels.Any(s => s.Name == shopModel.Name && s.Type == shopModel.Type))
         {
             ShopModels.Add(shopModel);
@@ -145,7 +145,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
             var waitingCategories = _waitingShopCategories.Where(x => x.ShopId == shopModel.Id).ToList();
             waitingCategories.ForEach(x =>
             {
-                if (!shopModel.RootCategories.Any(c=>c.ItemId == x.ItemId))
+                if (!shopModel.RootCategories.Any(c => c.ItemId == x.ItemId))
                     shopModel.RootCategories.Add(x.ToProductShopCategoryModel());
 
                 _waitingShopCategories.Remove(x);
@@ -160,10 +160,17 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
         var importServiceSettings = shopImportSettings.GetImportService()
             ?? throw new InvalidOperationException($"Import settings {name} does not contain the import service settings");
 
-        var serviceFactory = _shopServiceFactories.FirstOrDefault(f => f.ServiceImplementationType.Name == importServiceSettings.ImplementationTypeName)
+        var serviceFactory = _shopServiceFactories.FirstOrDefault(f => f.GetServiceType().Name == importServiceSettings.ImplementationTypeName)
             ?? throw new InvalidOperationException($"Service type {importServiceSettings.ImplementationTypeName} not found.");
 
-        return _importServiceJobFactory.CreateServiceJob<IShopModel, IProductShopCategory>(serviceFactory, shopImportSettings, name, source, shopImportSettings.IsAggregate);
+        var importService = serviceFactory.Create(name, source, null, shopImportSettings);
+
+        return _importServiceJobFactory.CreateServiceJob<IShopModel, IProductCatalogCategory>(importService, shopImportSettings, name, source, shopImportSettings.IsAggregate);
+    }
+
+    private IImportServiceJob CreateImportServiceJobFromService(string name, IShopImportSettings shopImportSettings, IShopModel source, IService importService)
+    {
+        return _importServiceJobFactory.CreateServiceJob<IShopModel, IProductCatalogCategory>(importService, shopImportSettings, name, source, shopImportSettings.IsAggregate);
     }
 
     private void SubscribeServiceToFailedHandler(IImportServiceJob importServiceJob)
@@ -177,19 +184,19 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
 
     private async Task ImportServiceConnectedAsync(object sender, ConnectedAsyncEventArgs eventArgs, Guid serviceJobId)
     {
-        if (sender is not IImportService importService)
-            throw new InvalidOperationException($"Invalid sender type {sender.GetType().Name}. Sender must be assignable to {nameof(IImportService)}");
+        if (sender is not IService importService)
+            throw new InvalidOperationException($"Invalid sender type {sender.GetType().Name}. Sender must be assignable to {nameof(IService)}");
 
-        if(!eventArgs.Connected && _allServiceJobs.TryGetValue(serviceJobId, out var importServiceJob))
+        if (!eventArgs.Connected && _allServiceJobs.TryGetValue(serviceJobId, out var importServiceJob))
         {
             var childJobs = GetChildJobs(importServiceJob.Id);
 
             if (eventArgs.Exception != null)
-                    await _jobExecuteManager.StopWithFailedState(importServiceJob.Id.ToString(),
-                        childJobs.Select(j => j.Value.Id.ToString()),
-                        eventArgs.Exception,
-                        _aggregateServerSettings,
-                        CancellationToken.None);
+                await _jobExecuteManager.StopWithFailedState(importServiceJob.Id.ToString(),
+                    childJobs.Select(j => j.Value.Id.ToString()),
+                    eventArgs.Exception,
+                    _aggregateServerSettings,
+                    CancellationToken.None);
         }
     }
 
@@ -199,26 +206,62 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
         {
             serviceJob.ImportService.ConnectedAsync -= childConnectedEventHandler;
 
-            _serviceConnectedHandlers.TryRemove(serviceJob.Id, out var removedEventHandler);            
+            _serviceConnectedHandlers.TryRemove(serviceJob.Id, out var removedEventHandler);
         }
     }
 
-    Task<(Guid guid, IImportService service)> IServiceManager.AddImportService(string name, IImportSettings importSettings,
+    async Task<(Guid guid, IService service)> IServiceManager.AddImportService(string name, IService importService, IImportSource source,
         CancellationToken cancellationToken)
     {
-        if (importSettings is not IShopImportSettings shopImportSettings)
-            throw new InvalidOperationException($"Invalid import settings type {importSettings.GetType().Name}");
+        await _serviceSemaphoreSlim.WaitAsync(cancellationToken);
+        try
+        {
+            var shopImportSettings = importService as IShopImportSettings
+                ?? throw new InvalidOperationException($"Invalid import settings type {importService?.GetType().Name}");
 
-        return AddShopImportService(name, shopImportSettings, cancellationToken);
+            var serviceJob = CreateImportServiceJobFromService(name, shopImportSettings, (IShopModel)(object)source, importService);
+            _coreServiceJobs.TryAdd(serviceJob.Id, serviceJob);
+
+            var executionJobs = await serviceJob.GetExecutionServiceJobs();
+            executionJobs.ToList().ForEach(j => _allServiceJobs.TryAdd(j.Key, j.Value));
+
+            using var scope = serviceScopeFactory.CreateScope();
+            var childJobStorage = scope.ServiceProvider.GetRequiredService<IAggregateJobStorage>();
+            var childJobs = await serviceJob.GetСhildJobs();
+
+            var coreJobEntry = await childJobStorage.GetJobEntryByExecutionIdAsync(serviceJob.Id.ToString(), cancellationToken);
+            if (coreJobEntry != null)
+            {
+                foreach (var childJob in childJobs)
+                {
+                    var childJobEntry = await childJobStorage.GetJobEntryByExecutionIdAsync(childJob.Id.ToString(), cancellationToken);
+                    if (childJobEntry != null)
+                        continue;
+
+                    await EnqueueChildJobAsync(serviceJob, childJob, cancellationToken);
+                }
+
+            }
+            else
+            {
+                await EnqueueCoreServiceJobAsync(serviceJob, childJobs, cancellationToken);
+            }
+
+            return (serviceJob.Id, serviceJob.ImportService);
+        }
+        finally
+        {
+            _serviceSemaphoreSlim.Release();
+        }
     }
 
-    public (bool connecting, IImportService service, Task? startTask) StartService(Guid guid, CancellationToken cancellationToken = default)
+    public (bool connecting, IService service, Task? startTask) StartService(Guid guid, CancellationToken cancellationToken = default)
     {
         var serviceJob = GetCoreServiceJob(guid);
         var connecting = GetCoreServiceJobIsProcessing(guid);
-        
-        var startTask = !connecting && !serviceJob.ImportService.Connected 
-            ? StartService(serviceJob, cancellationToken) 
+
+        var startTask = !connecting && !serviceJob.ImportService.Connected
+            ? StartService(serviceJob, cancellationToken)
             : Task.CompletedTask;
 
         return (connecting, serviceJob.ImportService, Task.Run(() => startTask, cancellationToken));
@@ -228,22 +271,22 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
     {
         var existingChildJobs = GetChildJobs(serviceJob.Id);
 
-        var childJobs = (existingChildJobs.Count == 0) 
+        var childJobs = (existingChildJobs.Count == 0)
             ? [.. await serviceJob.GetСhildJobs()]
-            : existingChildJobs.Values.ToList();        
+            : existingChildJobs.Values.ToList();
 
         await _jobExecuteManager.Execute<IHagfireServiceJobManager, IImportServiceJob>(serviceJob.Id.ToString(),
-            childJobs.Select(x=>x.Id.ToString()),
+            childJobs.Select(x => x.Id.ToString()),
             _aggregateServerSettings,
             serviceJob.JobExecuteOptions,
             cancellationToken);
     }
 
-    private static async Task StartServiceAsync(IImportService importService, CancellationToken cancellationToken)
+    private static async Task StartServiceAsync(IService importService, CancellationToken cancellationToken)
     {
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         try
-        {                
+        {
             await importService.Start(linkedCts.Token);
         }
         finally
@@ -251,7 +294,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
             linkedCts.Dispose();
         }
     }
-    
+
     private bool GetCoreServiceJobIsProcessing(Guid guid)
     {
         using var scope = serviceScopeFactory.CreateScope();
@@ -270,26 +313,26 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
 
     private List<IImportServiceJob> GetExecutingServiceJobs(Guid coreJobGuid)
     {
-        return [.. _allServiceJobs.Where(j=>j.Key == coreJobGuid || j.Value.ParentId == coreJobGuid).Select(j=>j.Value)];
+        return [.. _allServiceJobs.Where(j => j.Key == coreJobGuid || j.Value.ParentId == coreJobGuid).Select(j => j.Value)];
     }
 
-    public (IImportService service, Task startTask) StopServiceTask(Guid guid, CancellationToken cancellationToken)
+    public (IService service, Task startTask) StopServiceTask(Guid guid, CancellationToken cancellationToken)
     {
         var serviceJob = GetCoreServiceJob(guid);
 
         return (serviceJob.ImportService, StopServiceAsync(serviceJob, cancellationToken));
     }
 
-    public IEnumerable<(Guid guid, IImportService service, Task stopTask)> StopAllServicesTask(CancellationToken cancellationToken)
+    public IEnumerable<(Guid guid, IService service, Task stopTask)> StopAllServicesTask(CancellationToken cancellationToken)
     {
         return _allServiceJobs.Select(si => (si.Key, si.Value.ImportService, StopServiceAsync(si.Value, cancellationToken)));
     }
 
     private Task StopServiceAsync(IImportServiceJob serviceJob, CancellationToken cancellationToken)
     {
-        var executingTasks = GetExecutingServiceJobs(serviceJob.Id).Select(e=>e.ImportService.Stop(cancellationToken));
+        var executingTasks = GetExecutingServiceJobs(serviceJob.Id).Select(e => e.ImportService.Stop(cancellationToken));
         return Task.WhenAll(executingTasks);
-    }    
+    }
 
     public async Task AddShopCategory(ShopCategory shopCategory, CancellationToken cancellationToken)
     {
@@ -299,7 +342,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
         {
             var shop = ShopModels.OfType<IProductShopModel>().FirstOrDefault(s => s.Id == shopCategory.ShopId);
 
-            if(shop == null)
+            if (shop == null)
             {
                 _waitingShopCategories.Add(shopCategory);
                 return;
@@ -314,8 +357,8 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
             var productShopCategory = shopCategory.ToProductShopCategoryModel();
 
             if (_coreServiceJobs.FirstOrDefault(s => s.Value.SourceId == shop.Id && s.Value.IsAggregate
-                     && s.Value is ISourceItemListenerJob<IProductShopCategory>).Value
-                                is ISourceItemListenerJob<IProductShopCategory> shopCategoryListenerJob)
+                     && s.Value is ISourceItemListenerJob<IProductCatalogCategory>).Value
+                                is ISourceItemListenerJob<IProductCatalogCategory> shopCategoryListenerJob)
             {
                 var newServiceJob = shopCategoryListenerJob.AddSource(productShopCategory);
 
@@ -332,11 +375,11 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
                 }
             }
             else if (_coreServiceJobs.FirstOrDefault(s => s.Value.SourceId == shop.Id && !s.Value.IsAggregate
-                     && s.Value.ImportService is IListener<IProductShopCategory>).Value?.ImportService
-                                 is IListener<IProductShopCategory> shopCategoryListener)
+                     && s.Value.ImportService is IListener<IProductCatalogCategory>).Value?.ImportService
+                                 is IListener<IProductCatalogCategory> shopCategoryListener)
             {
                 await shopCategoryListener.On(productShopCategory, cancellationToken);
-            }            
+            }
         }
         finally
         {
@@ -344,7 +387,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
         }
     }
 
-    private async Task<bool> CheckForRootCategoryInAncestor(int id, IEnumerable<IProductShopCategory> rootCategories, CancellationToken cancellationToken)
+    private async Task<bool> CheckForRootCategoryInAncestor(int id, IEnumerable<IProductCatalogCategory> rootCategories, CancellationToken cancellationToken)
     {
         var hasAncestorInRootCategories = false;
 
@@ -360,9 +403,9 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
         return hasAncestorInRootCategories;
     }
 
-    async Task IHagfireServiceJobManager.Execute(Guid id, 
-        string displayName, 
-        bool isAggregate = false, 
+    async Task IHagfireServiceJobManager.Execute(Guid id,
+        string displayName,
+        bool isAggregate = false,
         Guid? parentId = null,
         IJobCancellationToken? jobCancellationToken = null,
         CancellationToken cancellationToken = default,
@@ -372,14 +415,14 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
         .HandleResult<(bool loaded, IImportServiceJob? serviceJob)>((result) => !result.loaded || result.serviceJob is null)
         .WaitAndRetryAsync(
             retryCount: 5,
-            sleepDurationProvider: retryAttempt => TimeSpan.FromSeconds(10 * (retryAttempt+1)));
+            sleepDurationProvider: retryAttempt => TimeSpan.FromSeconds(10 * (retryAttempt + 1)));
 
-        var (loaded, serviceJob) = await retryPolicy.ExecuteAsync(() => LoadServiceJobAsync(id, parentId, displayName, cancellationToken));       
-        
-        if(!loaded)
+        var (loaded, serviceJob) = await retryPolicy.ExecuteAsync(() => LoadServiceJobAsync(id, parentId, displayName, cancellationToken));
+
+        if (!loaded)
             throw new NotLoadedException($"Service {displayName} job {id} has not loaded.");
-        
-        using var linkedTokenSource =  CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, 
+
+        using var linkedTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,
             jobCancellationToken?.ShutdownToken ?? default,
             performContext?.CancellationToken.ShutdownToken ?? default);
 
@@ -388,12 +431,12 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
             SubscribeServiceToFailedHandler(serviceJob);
 
             await StartServiceAsync(serviceJob.ImportService, linkedTokenSource.Token);
-        }        
+        }
         finally
         {
-            if (jobCancellationToken?.ShutdownToken.IsCancellationRequested == true)            
+            if (jobCancellationToken?.ShutdownToken.IsCancellationRequested == true)
                 await RemoveJobWithChildrenAsync(serviceJob, !cancellationToken.IsCancellationRequested ? cancellationToken : default);
-            else 
+            else
                 UnsubscribeServiceFromConnectedHandler(serviceJob);
         }
     }
@@ -408,8 +451,8 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
 
             var jobEntry = await childJobStorage.GetJobEntryByExecutionIdAsync(id.ToString(), cancellationToken);
 
-            if(jobEntry?.Status == JobStatus.Deleted)
-               throw new JobDeletedException($"Job {id} {displayName} is deleted.");
+            if (jobEntry?.Status == JobStatus.Deleted)
+                throw new JobDeletedException($"Job {id} {displayName} is deleted.");
 
             return (false, default);
         }
@@ -452,7 +495,7 @@ internal class HangfireShopImportServiceManager(IEnumerable<IImportServiceFactor
 
         ReleaseSemaphoreIfNeed(_serviceSemaphoreSlim);
         _serviceSemaphoreSlim.Dispose();
-        
+
         return ValueTask.CompletedTask;
     }
 }

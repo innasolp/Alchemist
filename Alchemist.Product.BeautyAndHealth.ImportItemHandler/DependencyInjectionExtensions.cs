@@ -1,5 +1,5 @@
-﻿using Alchemist.Import.Settings.Product;
-using BackgroundTaskQueue;
+﻿using BackgroundTaskQueue;
+using Import.Catalog.Product.Factory.Interfaces;
 using Message.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,13 +12,18 @@ public static class DependencyInjectionExtensions
         return action(services, ServiceKeys.ImportProductMessageSenderKey);
     }
 
-    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services, object messageSenderKey, string methodName)
+    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services, object messageSenderKey)
     {
         return services.AddSingleton<IProductItemHandlerFactory>((serviceProvider) =>
         {
             var messageSender = serviceProvider.GetRequiredKeyedService<IMessageSender>(messageSenderKey);
             var taskQueue = serviceProvider.GetRequiredService<IBackgroundTaskQueue>();
-            return new BeautyAndHealthProductItemHandlerFactory(taskQueue, messageSender, methodName);
+            return new BeautyAndHealthProductItemHandlerFactory(taskQueue, messageSender);
         });
+    }
+
+    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services)
+    {
+        return services.AddProductQueueItemHandlerFactory(ServiceKeys.ImportProductMessageSenderKey);
     }
 }

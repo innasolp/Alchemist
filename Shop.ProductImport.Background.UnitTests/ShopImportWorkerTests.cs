@@ -16,7 +16,7 @@ public class ShopImportWorkerTests
 
     private readonly Mock<ICommandHandler<QueueShopCategoryToServicesCommand>> _queueShopCategoryToServicesCommandHandlerMock = new();
 
-    private readonly Mock<ICommandHandler<AddShopImportServiceFromShopSettingsCommand, Guid>> _addShopImportServiceFromShopSettingsCommandHandlerMock = new();
+    private readonly Mock<ICommandHandler<AddImportServiceFromSettingsCommand, Guid>> _addShopImportServiceFromShopSettingsCommandHandlerMock = new();
 
     private readonly Mock<ICommandHandler<StopAllServicesCommand>> _stopAllServicesCommandHandlerMock = new();
 
@@ -103,7 +103,7 @@ public class ShopImportWorkerTests
     {
         Func<ServiceMessage, Task>? startHandler = null;
         _eventMessageReceiverMock
-            .Setup(r => r.On<ServiceMessage>(It.Is<string>(s=>s == Alchemist.Messages.Common.Messages.ServiceStarting), It.IsAny<Func<ServiceMessage, Task>>()))
+            .Setup(r => r.On<ServiceMessage>(It.Is<string>(s => s == Alchemist.Messages.Common.Messages.ServiceStarting), It.IsAny<Func<ServiceMessage, Task>>()))
             .Callback<string, Func<ServiceMessage, Task>>((_, h) => startHandler = h);
 
 
@@ -112,7 +112,7 @@ public class ShopImportWorkerTests
         var startServiceName = "Service_" + serviceGuid.ToString();
         _settingsAdapterMock
             .Setup(a => a.GetAllShopImportSettings(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<string, IShopImportSettings>() { { startServiceName, shopImportSettingsMock.Object} });
+            .ReturnsAsync(new Dictionary<string, IShopImportSettings>() { { startServiceName, shopImportSettingsMock.Object } });
 
         _eventMessageReceiverMock
             .Setup(r => r.Start(It.IsAny<CancellationToken>()))
@@ -127,7 +127,7 @@ public class ShopImportWorkerTests
         // Ensure ExecuteAsync registers the handler
         await worker.StartAsync(CancellationToken.None);
 
-        if(worker.ExecuteTask != null)
+        if (worker.ExecuteTask != null)
             await worker.ExecuteTask;
 
         Assert.NotNull(startHandler);
@@ -165,7 +165,7 @@ public class ShopImportWorkerTests
 
         _senderMock
             .Setup(s => s.Stop(It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);        
+            .Returns(Task.CompletedTask);
 
         var worker = CreateShopImportWorker();
 

@@ -1,0 +1,5 @@
+{
+    "csharp.suppressDotnetInstallNotification": true,
+    "csharp.unitTestDebugging.enabled": true,
+    "dotnet.defaultSolution": "WorkerService.slnx"
+}

@@ -7,11 +7,11 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Import.Settings.Interfaces" Version="1.0.0.3" />
+		<PackageReference Include="Import.Settings.Interfaces" Version="1.0.0.4" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\Import.LoaderSettings\Import.LoaderSettings.csproj" />
+	  <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
-﻿using Alchemist.Import.Products.Interfaces;
-using Alchemist.Import.Settings.Product;
+﻿using Alchemist.Import.Settings.Product;
 using ShopSettings.Interfaces;
+using Import.Catalog.Product.Interfaces;
 
 namespace Alchemist.Import.Settings.Test.Model;
 
@@ -19,15 +19,18 @@ public class TestProductShopImportSettings : TestShopImportSettings, IProductSho
     public int? PageProductCount { get; set; }
 
     public TestCategoryUrl[]? RootCategories { get; set; } = [];
-        
-    public override ShopSettingType Type => ShopSettingType.Product ;
 
-    IEnumerable<ICategoryUrl>? IProductShopImportSettings.RootCategories { get => RootCategories; 
-        set => RootCategories = value is TestCategoryUrl[] testCategoryUrls 
+    public override ShopSettingType Type => ShopSettingType.Product;
+
+    IEnumerable<ICategoryUrl>? IProductShopImportSettings.RootCategories
+    {
+        get => RootCategories;
+        set => RootCategories = value is TestCategoryUrl[] testCategoryUrls
             ? testCategoryUrls
-            : value != null ? [.. value.OfType<TestCategoryUrl>()] : []; }
+            : value != null ? [.. value.OfType<TestCategoryUrl>()] : [];
+    }
     public string? ProductHttpMethod { get; set; }
     public string? CategoryHttpMethod { get; set; }
-    public PathFormatType ProductUrlFormatType { get ; set; }
+    public PathFormatType ProductUrlFormatType { get; set; }
     public PathFormatType CategoryUrlFormatType { get; set; }
 }

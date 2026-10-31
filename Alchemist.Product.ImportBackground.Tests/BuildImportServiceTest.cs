@@ -1,8 +1,8 @@
 ﻿using Alchemist.Common;
 using Alchemist.DataService.Interfaces;
-using Alchemist.Import.Category.Interfaces;
-using Alchemist.Import.Interfaces;
-using Alchemist.Import.Products.Interfaces;
+using Import.Catalog.Category.Interfaces;
+using Import.Interfaces;
+using Import.Catalog.Product.Interfaces;
 using Alchemist.Import.Settings.Interfaces;
 using Alchemist.Import.Settings.Model;
 using Alchemist.Product.Import.Background;

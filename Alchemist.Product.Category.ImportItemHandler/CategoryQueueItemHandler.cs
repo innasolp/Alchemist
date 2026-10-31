@@ -1,26 +1,27 @@
 ﻿using Alchemist.BackgroundQueueItemHandler;
-using Alchemist.Import.Category.Interfaces;
+using Import.Catalog.Category.Interfaces;
 using Alchemist.Product.CategoryData;
 using Alchemist.Product.Entities;
 using BackgroundTaskQueue;
 using Message.Interfaces;
+using Import.TreeItem;
 
 namespace Alchemist.Product.Category.ImportItemHandler;
 
-public class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName) 
-    : QueueItemHandler<IImportCategory, ImportShopCategoryCommand>(backgroundTaskQueue, messageSender, methodName), ICategoryItemHandler
+internal class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName) 
+    : QueueItemHandler<IImportCategory<Category>, ImportShopCategoryCommand>(backgroundTaskQueue, messageSender, methodName), ICategoryItemHandler<Category>
 {
-    protected override async Task<ImportShopCategoryCommand> ConvertToImportEntity(IImportCategory item)
+    protected override async Task<ImportShopCategoryCommand> ConvertToImportEntity(IImportCategory<Category> item)
     {
         return new ImportShopCategoryCommand(ConvertToImportCategoryItem(item.Category, item.SourceName, item.SourceUrl));
     }
 
-    protected override string GetUrl(IImportCategory item)
+    protected override string GetUrl(IImportCategory<Category> item)
     {
         return item.Category.Url;
     }
      
-    private static CategoryData.CategoryData ConvertToImportCategoryItem(ICategory categoryItem, string shopName, string shopUrl)
+    private static CategoryData.CategoryData ConvertToImportCategoryItem(ITreeItem categoryItem, string shopName, string shopUrl)
     {
         return new CategoryData.CategoryData
         {

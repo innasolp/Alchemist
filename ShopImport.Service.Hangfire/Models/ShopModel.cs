@@ -1,6 +1,5 @@
-﻿using Alchemist.Import.Products.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
 using Import.Settings.Interfaces;
-using Shop.Interfaces;
 using ShopImport.Service.Hangfire.Infrastructure;
 using System.ComponentModel;
 
@@ -12,19 +11,19 @@ enum ShopModelType
     Category = 2
 }
 
-interface IShopModel : 
+interface IShopModel :
     IImportSource,
-    ISplittableSource,
-    ISplittableSource<IShopModel>,
-    IIdentificableSource ,
-    ISourceItemCollection<IShopModel, IProductShopCategory>
+    ISplittableImportSource,
+    ISplittableImportSource<IShopModel>,
+    IIdentificableSource,
+    ISourceItemCollection<IShopModel, IProductCatalogCategory>
 {
-    IList<IProductShopCategory> RootCategories { get; }
+    IList<IProductCatalogCategory> RootCategories { get; }
 
     ShopModelType Type { get; }
 }
 
-internal abstract class ShopModel : IShopModel, IShop
+internal abstract class ShopModel : IShopModel //, IShop
 {
     public override string ToString()
     {
@@ -37,9 +36,9 @@ internal abstract class ShopModel : IShopModel, IShop
     public string Url { get; set; }
     public string? Caption { get; set; }
 
-    public List<IProductShopCategory> RootCategories { get; } = [];    
+    public List<IProductCatalogCategory> RootCategories { get; } = [];
 
-    IList<IProductShopCategory> IShopModel.RootCategories => RootCategories;
+    IList<IProductCatalogCategory> IShopModel.RootCategories => RootCategories;
 
     protected abstract ShopModelType Type { get; }
 
@@ -53,19 +52,19 @@ internal abstract class ShopModel : IShopModel, IShop
 
     protected abstract IEnumerable<IShopModel> Split();
 
-    protected abstract IShopModel AddSourceItem(IProductShopCategory item);
+    protected abstract IShopModel AddSourceItem(IProductCatalogCategory item);
 
-    IShopModel ISourceItemCollection<IShopModel, IProductShopCategory>.AddSourceItem(IProductShopCategory item)
+    IShopModel ISourceItemCollection<IShopModel, IProductCatalogCategory>.AddSourceItem(IProductCatalogCategory item)
     {
-        return AddSourceItem(item); 
+        return AddSourceItem(item);
     }
 
-    IEnumerable<IImportSource> ISplittableSource.Split()
+    IEnumerable<IImportSource> ISplittableImportSource.Split()
     {
         return Split();
     }
 
-    IEnumerable<IShopModel> ISplittableSource<IShopModel>.Split()
+    IEnumerable<IShopModel> ISplittableImportSource<IShopModel>.Split()
     {
         return Split();
     }

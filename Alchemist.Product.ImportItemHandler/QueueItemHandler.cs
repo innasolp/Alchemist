@@ -8,9 +8,9 @@ namespace Alchemist.BackgroundQueueItemHandler;
 public abstract class QueueItemHandler<T, TDataItem>(IBackgroundTaskQueue backgroundTaskQueue, 
     IMessageSender messageSender, 
     string processMethodName) 
-    : Import.IItemHandler<T, ResultStatus>
+    : IItemHandler<T, ResultStatus>
 {
-    public event Import.AsyncEventHandler<Import.ItemProcessEventArgs<T, ResultStatus>> ItemProcessed;
+    public event AsyncEventHandler<ItemProcessEventArgs<T, ResultStatus>> ItemProcessed;
 
     private readonly IBackgroundTaskQueue _backgroundTaskQueue = backgroundTaskQueue;
 
@@ -51,7 +51,7 @@ public abstract class QueueItemHandler<T, TDataItem>(IBackgroundTaskQueue backgr
 
     private async Task InvokeItemProcessedAsync(T item, ResultStatus itemProcessStatus, CancellationToken cancellationToken = default)
     {
-        var task = ItemProcessed?.Invoke(this, new Import.ItemProcessEventArgs<T, ResultStatus>(item, itemProcessStatus, cancellationToken));
+        var task = ItemProcessed?.Invoke(this, new ItemProcessEventArgs<T, ResultStatus>(item, itemProcessStatus, null));
         if (task != null) await task;
     }
 
