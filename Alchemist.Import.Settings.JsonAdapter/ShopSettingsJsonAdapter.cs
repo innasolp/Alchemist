@@ -1,15 +1,16 @@
 ﻿using Alchemist.Common;
+using Import.Settings.Interfaces;
 
 namespace Alchemist.Import.Settings.JsonAdapter;
 
-public class ShopSettingsJsonAdapter<TShopImportSettings>(string jsonFilePath) : ISettingsAdapter
-    where TShopImportSettings : class, IShopImportSettings
+public class ShopSettingsJsonAdapter<TImportSettings>(string jsonFilePath) : ISettingsAdapter
+    where TImportSettings : class, IImportSettings
 {
     private readonly string _jsonFilePath = jsonFilePath;
 
-    public async Task<IShopImportSettings?> GetShopImportSettings(string shopSettingsName, CancellationToken cancellationToken = default)
+    public async Task<IImportSettings?> GetShopImportSettings(string shopSettingsName, CancellationToken cancellationToken = default)
     {
-        var shopImportSettings = (await _jsonFilePath.ReadFromJsonFileAsync<Dictionary<string,TShopImportSettings>>(cancellationToken : cancellationToken))
+        var shopImportSettings = (await _jsonFilePath.ReadFromJsonFileAsync<Dictionary<string, TImportSettings>>(cancellationToken: cancellationToken))
             ?.FirstOrDefault(s => s.Key == shopSettingsName).Value;
 
         if (shopImportSettings != null)
@@ -18,14 +19,14 @@ public class ShopSettingsJsonAdapter<TShopImportSettings>(string jsonFilePath) :
         return null;
     }
 
-    public async Task<Dictionary<string, TShopImportSettings>> GetAllShopImportSettings(CancellationToken cancellationToken = default)
+    public async Task<Dictionary<string, TImportSettings>> GetAllShopImportSettings(CancellationToken cancellationToken = default)
     {
-        return await _jsonFilePath.ReadFromJsonFileAsync<Dictionary<string, TShopImportSettings>>(cancellationToken: cancellationToken);
+        return await _jsonFilePath.ReadFromJsonFileAsync<Dictionary<string, TImportSettings>>(cancellationToken: cancellationToken);
     }
 
-    async Task<Dictionary<string, IShopImportSettings>> ISettingsAdapter.GetAllShopImportSettings(CancellationToken cancellationToken = default)
+    async Task<Dictionary<string, IImportSettings>> ISettingsAdapter.GetAllShopImportSettings(CancellationToken cancellationToken = default)
     {
         var allShopImportSettings = await GetAllShopImportSettings(cancellationToken);
-        return allShopImportSettings.ToDictionary(s => s.Key, s => s.Value as IShopImportSettings);
+        return allShopImportSettings.ToDictionary(s => s.Key, s => s.Value as IImportSettings);
     }
 }

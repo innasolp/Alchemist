@@ -14,6 +14,8 @@
     <PackageReference Include="Hangfire.Redis.StackExchange" Version="1.12.0" />
 	<PackageReference Include="Hangfire.AspNetCore" Version="1.8.23" />
     <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.6" />
+    <PackageReference Include="Import.Factory.Logging" Version="1.0.0.6" />
+    <PackageReference Include="Import.Factory.Service" Version="1.0.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.5" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Serilog.ContextFileSink" Version="1.0.0.1" />
@@ -26,6 +28,10 @@
 	  <PackageReference Include="FaceIT.Hangfire.Tags" Version="1.9.0" />
     <PackageReference Include="FaceIT.Hangfire.Tags.Redis.StackExchange" Version="1.9.2" />
     <PackageReference Include="Import.Service" Version="1.0.0.5" />
+    <PackageReference Include="Import.Catalog.Category.Service.Factory" Version="1.0.0" />
+    <PackageReference Include="Import.KeyHash.XxHash64" Version="1.0.0" />
+    <PackageReference Include="Import.ServiceState.InMemory" Version="1.0.0" />
+    <PackageReference Include="Import.Settings.Json" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,19 +47,13 @@
     <ProjectReference Include="..\Shop.API.Client\Shop.API.Client.csproj" />
     <ProjectReference Include="..\Alchemist.Settings.RestAPIClient\Alchemist.Settings.RestAPIClient.csproj" />
     <ProjectReference Include="..\ShopImport.Service.Hangfire\ShopImport.Service.Hangfire.csproj" />
-  </ItemGroup>
+    <ProjectReference Include="..\Alchemist.Import.Products.Json\ShopImport.Catalog.Products.csproj" />
+    </ItemGroup>
 
   <ItemGroup>
     <Content Update="ImportSettings\Ozon.categories.requestheaders.Firefox.Standart.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>  
-
-  <!--<Target Name="CopyDIDir" AfterTargets="Build">
-    <ItemGroup>
-      <DIFiles Include="$(PkgDependencyInjection_AssemblyExtensions)\dependencies\*.dll"></DIFiles>
-    </ItemGroup>
-    <Copy SourceFiles="@(DIFiles)" DestinationFolder="$(OutDir)"></Copy>
-  </Target>-->
+  </ItemGroup>
 
 </Project>

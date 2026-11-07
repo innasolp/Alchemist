@@ -1,6 +1,7 @@
-﻿using Import.Catalog.Product.Interfaces;
+using Import.Catalog.Product.Interfaces;
+using Import.Service.Infrastructure;
 using Import.Settings.Interfaces;
-using ShopImport.Service.Hangfire.Infrastructure;
+using Shop.Interfaces;
 using System.ComponentModel;
 
 namespace ShopImport.Service.Hangfire.Models;
@@ -12,10 +13,9 @@ enum ShopModelType
 }
 
 interface IShopModel :
-    IImportSource,
+    IImportIdentificableSource,
     ISplittableImportSource,
     ISplittableImportSource<IShopModel>,
-    IIdentificableSource,
     ISourceItemCollection<IShopModel, IProductCatalogCategory>
 {
     IList<IProductCatalogCategory> RootCategories { get; }
@@ -23,7 +23,7 @@ interface IShopModel :
     ShopModelType Type { get; }
 }
 
-internal abstract class ShopModel : IShopModel //, IShop
+internal abstract class ShopModel : IShopModel, IShop
 {
     public override string ToString()
     {

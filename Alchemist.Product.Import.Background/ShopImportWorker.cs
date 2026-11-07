@@ -1,11 +1,19 @@
+using System.Collections.Concurrent;
 using Alchemist.Import.Settings;
+using Alchemist.Import.Settings.Extensions;
 using Alchemist.Product.Entities;
+using Alchemist.Product.Import.Background.Settings;
 using Db.Infrastructure;
+using Import.Catalog.Product.Interfaces;
 using Import.Service.Infrastructure;
+using Import.Settings.Interfaces;
 using Message.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Shop.Interfaces;
+using ShopImport.Service.Hangfire.Models;
+using ShopSettings.Interfaces;
 
 namespace Alchemist.Product.Import.Background;
 
@@ -16,29 +24,36 @@ public class ShopImportWorker : BackgroundService
     private readonly IAcknowlegefulMessageReceiver _ackEventMessageReceiver;
     private readonly IMessageSender _eventMessageSender;
     private readonly IEnumerable<ISettingsAdapter> _initSettingsAdapters;
-
     private readonly ICommandHandler<StartServiceCommand> _startServiceCommandHandler;
     private readonly ICommandHandler<StopServiceCommand> _stopServiceCommandHandler;
-    private readonly ICommandHandler<QueueShopCategoryToServicesCommand> _queueShopCategoryToServicesCommandHandler;
-    private readonly ICommandHandler<AddImportServiceFromSettingsCommand, Guid> _addShopImportServiceFromShopSettingsCommandHandler;
+    private readonly ICommandHandler<QueueSourceItemToServiceCommand, (Guid ParentGuid, Guid ServiceGuid)> _queueShopCategoryToServicesCommandHandler;
     private readonly ICommandHandler<AddImportServiceCommand, Guid> _addImportServiceCommandHandler;
     private readonly ICommandHandler<StopAllServicesCommand> _stopAllServicesCommandHandler;
 
     private readonly SemaphoreSlim _shopCategorySemaphore = new(1, 1);
 
+    private List<IShopModel> ShopModels { get; } = [];
+
+    private readonly ConcurrentDictionary<string, IShopImportSettings> _settingsDictionary = [];
+
+    private readonly List<ShopCategory> _pendingShopCategories = [];
+
+    private readonly IShopDataService _shopDataService;
+
     public ShopImportWorker(ILogger<ShopImportWorker> logger,
+        IShopDataService shopDataService,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageReceiverKey)] IMessageReceiver eventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.AckEventMessageReceiverKey)] IAcknowlegefulMessageReceiver ackEventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageSenderKey)] IMessageSender eventMessageSender,
         [FromKeyedServices(ShopImportWorkerKeys.InitImportSettings)] IEnumerable<ISettingsAdapter> initSettingsAdapters,
         ICommandHandler<StartServiceCommand> startServiceCommandHandler,
         ICommandHandler<StopServiceCommand> stopServiceCommandHandler,
-        ICommandHandler<QueueShopCategoryToServicesCommand> queueShopCategoryToServicesCommandHandler,
-        ICommandHandler<AddImportServiceFromSettingsCommand, Guid> addShopImportServiceFromShopSettingsCommandHandler,
+        ICommandHandler<QueueSourceItemToServiceCommand, (Guid ParentGuid, Guid ServiceGuid)> queueShopCategoryToServicesCommandHandler,
         ICommandHandler<StopAllServicesCommand> stopAllServicesCommandHandler,
         ICommandHandler<AddImportServiceCommand, Guid> addImportServiceCommandHandler)
     {
         _logger = logger;
+        _shopDataService = shopDataService;
         _eventMessageReceiver = eventMessageReceiver;
         _ackEventMessageReceiver = ackEventMessageReceiver;
         _eventMessageSender = eventMessageSender;
@@ -54,7 +69,6 @@ public class ShopImportWorker : BackgroundService
         _startServiceCommandHandler = startServiceCommandHandler;
         _stopServiceCommandHandler = stopServiceCommandHandler;
         _queueShopCategoryToServicesCommandHandler = queueShopCategoryToServicesCommandHandler;
-        _addShopImportServiceFromShopSettingsCommandHandler = addShopImportServiceFromShopSettingsCommandHandler;
         _stopAllServicesCommandHandler = stopAllServicesCommandHandler;
         _addImportServiceCommandHandler = addImportServiceCommandHandler;
     }
@@ -142,7 +156,32 @@ public class ShopImportWorker : BackgroundService
                 return;
             }
 
-            await _queueShopCategoryToServicesCommandHandler.Handle(new QueueShopCategoryToServicesCommand(shopCategory));
+            var shop = ShopModels.OfType<IProductShopModel>().FirstOrDefault(s => s.Id == shopCategory.ShopId);
+            if (shop == null)
+            {
+                _pendingShopCategories.Add(shopCategory);
+                return;
+            }
+
+            if (shop.RootCategories.Any() && !await CheckForRootCategoryInAncestor(shopCategory.Id, shop.RootCategories))
+            {
+                _pendingShopCategories.Add(shopCategory);
+                return;
+            }
+
+            var shopImportSettingsItem = _settingsDictionary.FirstOrDefault(s => s.Value is IShopSettings shopSettings
+               && shopSettings?.ShopId == shopCategory.ShopId);
+            if (shopImportSettingsItem.Value == null)
+            {
+                _pendingShopCategories.Add(shopCategory);
+                return;
+            }
+
+            var productShopCategory = shopCategory.ToProductShopCategoryModel();
+            var sourceItem = shop.AddSourceItem(productShopCategory);
+
+            await _queueShopCategoryToServicesCommandHandler.Handle(
+                new QueueSourceItemToServiceCommand(shopImportSettingsItem.Key, sourceItem, shopImportSettingsItem.Value));
         }
         catch (Exception ex)
         {
@@ -155,13 +194,45 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
+    private async Task<bool> CheckForRootCategoryInAncestor(int id, IEnumerable<IProductCatalogCategory> rootCategories, CancellationToken cancellationToken = default)
+    {
+        var hasAncestorInRootCategories = false;
+
+        foreach (var rootCategory in rootCategories)
+        {
+            if ((await _shopDataService.CheckCategoryForItemAncestor(id, rootCategory.ItemId, cancellationToken)) == true)
+            {
+                hasAncestorInRootCategories = true;
+                break;
+            }
+        }
+
+        return hasAncestorInRootCategories;
+    }
+
     private async Task OnShopSettingsCreatedAsync(string msgId, Settings.ShopSettings newShopSettings)
     {
+        if (newShopSettings.Type == ShopSettings.Interfaces.ShopSettingType.Service)
+        {
+            _logger.LogWarning($"Settings type of id={newShopSettings.Id} is Service.");
+            return;
+        }
+
         _logger.LogInformation("Handling of settings {Name} for shop id={ShopId} started.", newShopSettings.Name, newShopSettings.ShopId);
 
         try
         {
-            var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(new AddImportServiceFromSettingsCommand(newShopSettings));
+            var shopImportSettings = newShopSettings.Type == ShopSettings.Interfaces.ShopSettingType.Product
+             ? (ShopImportSettings)newShopSettings.ToShopImportSettings<ProductShopImportSettings>()
+             : newShopSettings.ToShopImportSettings<CategoryShopImportSettings>();
+
+            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings);
+
+            // var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(
+            //     new AddImportServiceFromSettingsCommand(shopImportSettings));
+
+            var guid = await _addImportServiceCommandHandler.Handle(
+                new AddImportServiceCommand(shopImportSettings.Name, shopImportSettings, shopModel));
 
             _logger.LogInformation("New service {Name} with id {Guid} added", newShopSettings.Name, guid);
         }
@@ -171,13 +242,41 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
+    private async Task<IShopModel> AddShopModelAsync(IShopModel shopModel, CancellationToken cancellationToken)
+    {
+        //var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken);
+
+        if (!ShopModels.Any(s => s.Name == shopModel.Name && s.Type == shopModel.Type))
+        {
+            ShopModels.Add(shopModel);
+
+            var pendingCategories = _pendingShopCategories.Where(x => x.ShopId == shopModel.Id).ToList();
+            pendingCategories.ForEach(x =>
+            {
+                if (!shopModel.RootCategories.Any(c => c.ItemId == x.ItemId))
+                    shopModel.RootCategories.Add(x.ToProductShopCategoryModel());
+
+                _pendingShopCategories.Remove(x);
+            });
+        }
+
+        return shopModel;
+    }
+
     private async Task StartNewService(string name, IShopImportSettings shopImportSettings, CancellationToken cancellationToken)
     {
         Guid serviceGuid;
 
         try
         {
-            serviceGuid = await _addImportServiceCommandHandler.Handle(new AddImportServiceCommand(name, shopImportSettings), cancellationToken);
+            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
+               ?? await _shopDataService.CreateShopModelAsync(shopImportSettings, cancellationToken);
+
+            await AddShopModelAsync(shopModel!, cancellationToken);
+
+            serviceGuid = await _addImportServiceCommandHandler.Handle(
+                new AddImportServiceCommand(name, shopImportSettings, shopModel),
+                 cancellationToken);
         }
         catch (Exception e)
         {
@@ -205,8 +304,10 @@ public class ShopImportWorker : BackgroundService
         try
         {
             var allShopImportSettings = await GetAllShopImportSettingsAsync(stoppingToken);
+            foreach (var item in allShopImportSettings)
+                _settingsDictionary.TryAdd(item.Key, item.Value);
 
-            await Parallel.ForEachAsync(allShopImportSettings, stoppingToken, async (kvp, token) =>
+            await Parallel.ForEachAsync(_settingsDictionary, stoppingToken, async (kvp, token) =>
             {
                 await StartNewService(kvp.Key, kvp.Value, token);
             });

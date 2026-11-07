@@ -1,31 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Autofac" Version="9.0.0" />
-		<PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
-		<PackageReference Include="FaceIT.Hangfire.Tags" Version="1.9.0" />
-		<PackageReference Include="Import.Interfaces" Version="1.0.0.4" />
-		<PackageReference Include="Polly" Version="8.6.6" />
-	</ItemGroup>
-
+  <ItemGroup>
+    <PackageReference Include="Autofac" Version="9.0.0" />
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="FaceIT.Hangfire.Tags" Version="1.9.0" />
+    <PackageReference Include="Polly" Version="8.6.6" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
     <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0" />
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\Alchemist.Import.Settings.Category\Alchemist.Import.Settings.Category.csproj" />
-    <ProjectReference Include="..\Alchemist.Import.Settings.Product\Alchemist.Import.Settings.Product.csproj" />
     <ProjectReference Include="..\Db.Infrastructure.Messages\Db.Infrastructure.Messages.csproj" />
     <ProjectReference Include="..\Hangfire.AggregateJobs\Hangfire.AggregateJobs.csproj" />
-    <ProjectReference Include="..\Import.Service.Infrastructure\Import.Service.Infrastructure.csproj" />
     <ProjectReference Include="..\Import.Catalog.Service.Infrastructure\Import.Catalog.Service.Infrastructure.csproj" />
   </ItemGroup>
-
 </Project>

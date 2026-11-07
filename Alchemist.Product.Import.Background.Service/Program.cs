@@ -13,7 +13,6 @@ using Alchemist.Settings.RestAPIClient;
 using BackgroundTaskQueue;
 using CustomConfigurationProvider;
 using CustomJsonConfigurationProvider;
-using DependencyInjection.AssemblyExtensions;
 using Hangfire;
 using Hangfire.AggregateJobs;
 using Hangfire.Console;
@@ -21,7 +20,6 @@ using Hangfire.Dashboard;
 using Hangfire.Redis.StackExchange;
 using Hangfire.Tags;
 using Hangfire.Tags.Redis.StackExchange;
-using Import.Factory.Logging;
 using Import.Service;
 using Import.Settings.Interfaces;
 using Message.RabbitMQ.DependencyInjection;
@@ -36,6 +34,16 @@ using Import.Service.Infrastructure;
 using ShopImport.Service.Hangfire;
 using ShopSettings.Interfaces;
 using StackExchange.Redis;
+using ShopImport.Catalog.Products;
+using Import.Catalog.Category.Service.Factory;
+using Import.KeyHash.XxHash64;
+using Import.KeyHash;
+using Import.ServiceState.InMemory;
+using Import.ServiceState;
+using Import.Factory.Logging;
+using Import.Factory.Service;
+using Import.Settings.Json;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,7 +63,7 @@ AddShopSettingsAPIService(builder, out var settingsAPIHost);
 var hangfireOptions = builder.Configuration.GetSection("HangfireJobExecuteOptions").Get<AggregateServerSettings>();
 builder.Host.AddHangfireServiceManagementInfrastructure(
     context => context.Configuration.GetConnectionString("ServicesStoreRedis"),
-    (config, connectionString)=>
+    (config, connectionString) =>
     {
         //ClearRedisDataBase(connectionString);
         config.UseRedisStorage(connectionString, new RedisStorageOptions
@@ -67,13 +75,13 @@ builder.Host.AddHangfireServiceManagementInfrastructure(
 
         config.UseTagsWithRedis(new TagsOptions { TagColor = "#1e8700" });
     },
-    (options)=> options.UseNpgsql(builder.Configuration.GetConnectionString("ChildJobStoragePostgres")),
+    (options) => options.UseNpgsql(builder.Configuration.GetConnectionString("ChildJobStoragePostgres")),
     hangfireOptions,
     (config) =>
     {
         if (DashboardRoutes.Routes.FindDispatcher("/console/1234567890a_suffix")?.Item1 == null)
             config.UseConsole();
-        
+
         config.AddAggregateConsoleContextFilter();
     });
 
@@ -114,7 +122,7 @@ app.UseDefaultFiles();
 await app.RunAsync();
 
 static void AddMessages(WebApplicationBuilder builder)
-{    
+{
     builder.Services.AddSignalRMessageSender(builder.Configuration, "SignalREventsUrl", ShopImportWorkerKeys.EventMessageSenderKey);
     builder.Services.AddShopImportDataReceiver(builder.Configuration, "SignalREventsUrl", ShopImportWorkerKeys.EventMessageReceiverKey);
     builder.Services.AddShopImportDataAckReceiver(builder.Configuration, "SignalREventsUrl", ShopImportWorkerKeys.AckEventMessageReceiverKey);
@@ -122,7 +130,7 @@ static void AddMessages(WebApplicationBuilder builder)
 
 static void AddSettingsAdapters(WebApplicationBuilder builder)
 {
-    builder.Services.AddSettingsDataAdapterToCollection<ProductShopImportSettings, ImportServiceSettings>(ShopSettingType.Product, 
+    builder.Services.AddSettingsDataAdapterToCollection<ProductShopImportSettings, ImportServiceSettings>(ShopSettingType.Product,
         ShopImportWorkerKeys.ProcessedImportSettings);
     builder.Services.AddSettingsDataAdapterToCollection<CategoryShopImportSettings, ImportServiceSettings>(ShopSettingType.Category,
         ShopImportWorkerKeys.ProcessedImportSettings);
@@ -163,19 +171,22 @@ static void ClearRedisDataBase(string hangfireConnectionString)
 
 static void AddShopImporters(IServiceCollection services, IConfiguration configuration)
 {
-    services.RegisterServiceImplementationsFromPathDILoad($"{Utils.GetAppPath()}\\{configuration.GetSection("ShopImportServiceStatePath").Value}");
-    services.AddMemoryCache();
-    services.RegisterServiceImplementationsFromPathDILoad($"{Utils.GetAppPath()}\\{configuration.GetSection("ShopProductImportPath").Value}");
-
-    var categoryServicesPath = $"{Utils.GetAppPath()}\\{configuration.GetSection("ShopCategoryImportPath").Value}";
-    var categoryLoadersPath = $"{Utils.GetAppPath()}\\{configuration.GetSection("ShopCategoryLoadersPath").Value}";
-    services.AddImportCategoryInfrastructure(categoryServicesPath, categoryLoadersPath);
-
     services.AddImportServiceLogFactory((logger, name, shopModel, settings) =>
             GetHangfireConsoleLogger(GetShopImportServiceCoreLogger(logger, name, settings)));
+
+    services.AddProductJsonStatefulService();
+    services.AddProductJsonPagingStatefulService();
+    services.AddCategoryTimerService();
+    services.AddImportServiceFactory();
+    services.AddAggregateServiceFactory();
+
+    services.AddScoped<IImportSettingsProvider, ImportSettingsProvider>();
+    services.AddScoped<IKeyHasher, XxHash64KeyHasher>();
+    services.AddMemoryCache();
+    services.AddSingleton<IServiceStateRepositoryFactory, ServiceStateInMemoryRepositoryFactory>();
 }
 
-static Microsoft.Extensions.Logging.ILogger GetShopImportServiceCoreLogger(Microsoft.Extensions.Logging.ILogger logger,  string name, IImportSettings settings)
+static Microsoft.Extensions.Logging.ILogger GetShopImportServiceCoreLogger(Microsoft.Extensions.Logging.ILogger logger, string name, IImportSettings settings)
 {
     var shopSettingsType = settings is IShopSettings shopSettings && shopSettings != null ? shopSettings.Type : ShopSettingType.Service;
 
@@ -189,8 +200,8 @@ static Microsoft.Extensions.Logging.ILogger GetHangfireConsoleLogger(Microsoft.E
     return new SerilogAssemblyResourcePropertyLogger(logger,
             new Dictionary<string, System.Reflection.Assembly>()
             {
-                { "Import.Service.LogMessages", typeof(ImportService).Assembly }, 
-                { "Import.Service.AggregateLogMessages", typeof(ImportService).Assembly }, 
+                { "Import.Service.LogMessages", typeof(ImportService).Assembly },
+                { "Import.Service.AggregateLogMessages", typeof(ImportService).Assembly },
             },
             new Dictionary<string, Dictionary<string, object>>
             {
@@ -203,9 +214,9 @@ static void AddShopImportItemHandlers(IServiceCollection services, IConfiguratio
 {
     var rabbitMQOptions = configuration.GetRabbitMQOptions("RabbitMqServiceOptions", "RabbitMqQueueOptions", "RabbitMqExchangeOptions");
     services.AddRabbitMQMessageSender("importqueue", rabbitMQOptions);
-    
-    services.AddImportProductMessageSender((s, key)=>s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
-    services.AddImportCategoryMessageSender((s, key)=>s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
+
+    services.AddImportProductMessageSender((s, key) => s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
+    services.AddImportCategoryMessageSender((s, key) => s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
 
     services.AddKeyedUnboundedBackgroundQueue("ImportBackgroundTaskQueue");
     services.AddProductQueueItemHandlerFactory("importqueue");
@@ -237,14 +248,14 @@ static void AddHangfireLogging(LoggerConfiguration loggerConfiguration)
     "ShopImportService");
 }
 
-static void AddLogging(IConfiguration configuration, ILoggingBuilder loggingBuilder, IWebHostEnvironment environment,  string? restApiHost, string? settingsAPIHost)
+static void AddLogging(IConfiguration configuration, ILoggingBuilder loggingBuilder, IWebHostEnvironment environment, string? restApiHost, string? settingsAPIHost)
 {
     var logPath = $"{Utils.GetAppPath()}/Logs";
     var logContextFile = "log.property.json";
     var loggerConfiguration = new LoggerConfiguration().ReadFrom.Configuration(configuration);
 
     AddShopImportLogging(logPath, environment, loggerConfiguration);
-    
+
     loggerConfiguration.AddServiceBaseConfigs(logContextFile, logPath, typeof(ShopImportWorker).Name);
     loggerConfiguration.AddServiceBaseConfigs(logContextFile, logPath, typeof(EventBackgroundTaskQueueHostedService).Name);
     loggerConfiguration.AddServiceBaseConfigs(logContextFile, logPath, typeof(ImportBackgroundTaskQueueHostedService).Name);

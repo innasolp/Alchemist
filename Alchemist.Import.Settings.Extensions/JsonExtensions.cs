@@ -4,7 +4,7 @@ using Import.Settings.Interfaces;
 namespace Alchemist.Import.Settings.Extensions;
 
 public static class JsonExtensions
-{  
+{
     public static void DeserializeValueIfNeed(this IJsonNodeValue jsonValue)
     {
         if (jsonValue.ValueObj == null) return;

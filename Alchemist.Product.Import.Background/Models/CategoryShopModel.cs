@@ -1,4 +1,4 @@
-﻿using Import.Catalog.Product.Interfaces;
+using Import.Catalog.Product.Interfaces;
 using Import.Settings.Interfaces;
 
 namespace ShopImport.Service.Hangfire.Models;

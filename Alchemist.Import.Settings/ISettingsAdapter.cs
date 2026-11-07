@@ -1,8 +1,10 @@
-﻿namespace Alchemist.Import.Settings;
+﻿using Import.Settings.Interfaces;
+
+namespace Alchemist.Import.Settings;
 
 public interface ISettingsAdapter
 {
-    Task<IShopImportSettings?> GetShopImportSettings(string shopSettingsName, CancellationToken cancellationToken = default);
+    Task<IImportSettings?> GetShopImportSettings(string shopSettingsName, CancellationToken cancellationToken = default);
 
-    Task<Dictionary<string, IShopImportSettings>> GetAllShopImportSettings(CancellationToken cancellationToken = default);
+    Task<Dictionary<string, IImportSettings>> GetAllShopImportSettings(CancellationToken cancellationToken = default);
 }

@@ -53,8 +53,8 @@ public static class AutofacExtensions
             .AsImplementedInterfaces()
             .InstancePerLifetimeScope();
 
-            builder.Register(c => c.Resolve(typeof(IShopImportServiceJobManager))).As(typeof(IShopImportServiceManager)).SingleInstance();
             builder.Register(c => c.Resolve(typeof(IShopImportServiceJobManager))).As(typeof(IServiceManager)).SingleInstance();
+            builder.Register(c => c.Resolve(typeof(IShopImportServiceJobManager))).As(typeof(IAggregateServiceManager)).SingleInstance();
             builder.Register(c => c.Resolve(typeof(IShopImportServiceJobManager))).As(typeof(IHagfireServiceJobManager)).SingleInstance();
 
             builder.Register(c => c.ResolveKeyed<IBackgroundTaskQueue>(ServiceKeys.EventBackgroundTaskQueue)).As<IBackgroundTaskQueue>();

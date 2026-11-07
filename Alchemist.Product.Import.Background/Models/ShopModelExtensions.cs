@@ -1,4 +1,4 @@
-﻿using Import.Catalog.Product.Interfaces;
+using Import.Catalog.Product.Interfaces;
 using Alchemist.Import.Settings;
 using Alchemist.Import.Settings.Category;
 using Alchemist.Import.Settings.Product;
@@ -14,7 +14,7 @@ public static class ShopModelExtensions
         return new ProductShopCategoryModel { Category = c.Category, ItemId = c.ItemId, Path = c.Url };
     }
 
-    internal static async Task<IShopModel> GetShopModelAsync(this IShopDataService shopDataService,
+    internal static async Task<IShopModel?> GetShopModelAsync(this IShopDataService shopDataService,
         IShopImportSettings shopImportSettings,
         CancellationToken cancellationToken = default)
     {
@@ -22,14 +22,27 @@ public static class ShopModelExtensions
             ? await shopDataService.GetProductShopModelAsync(productShopImportSettings, cancellationToken: cancellationToken)
             : shopImportSettings is ICategoryShopImportSettings categoryShopImportSettings
              ? await shopDataService.GetCategoryShopModelAsync(categoryShopImportSettings, cancellationToken: cancellationToken)
-             :  throw new InvalidOperationException($"Invalid shop settings type {shopImportSettings.GetType().Name}");
+             : throw new InvalidOperationException($"Invalid shop settings type {shopImportSettings.GetType().Name}");
     }
 
-    private static async Task<IProductShopModel> GetProductShopModelAsync(this IShopDataService shopDataService,
-        IProductShopImportSettings shopImportSettings, 
+    internal static async Task<IShopModel> CreateShopModelAsync(this IShopDataService shopDataService,
+        IShopImportSettings shopImportSettings,
+        CancellationToken cancellationToken = default)
+    {
+        return shopImportSettings is IProductShopImportSettings productShopImportSettings
+            ? await shopDataService.CreateProductShopModelAsync(productShopImportSettings, cancellationToken: cancellationToken)
+            : shopImportSettings is ICategoryShopImportSettings categoryShopImportSettings
+             ? await shopDataService.CreateCategoryShopModelAsync(categoryShopImportSettings, cancellationToken: cancellationToken)
+             : throw new InvalidOperationException($"Invalid shop settings type {shopImportSettings.GetType().Name}");
+    }
+
+    private static async Task<IProductShopModel?> GetProductShopModelAsync(this IShopDataService shopDataService,
+        IProductShopImportSettings shopImportSettings,
         CancellationToken cancellationToken = default)
     {
         var productShopModel = await shopDataService.GetShopModelCoreAsync<ProductShopModel>(shopImportSettings, cancellationToken);
+
+        if (productShopModel == null) return null;
 
         productShopModel.ProductUrl = shopImportSettings.ProductUrlFormat;
         productShopModel.CategoryUrl = shopImportSettings.CategoryUrlFormat;
@@ -60,7 +73,7 @@ public static class ShopModelExtensions
                     shopCategories?.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
                 //todo
                 else
-                   shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.Item, Path = c.Url }));
+                    shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.Item, Path = c.Url }));
             }
             else
             {
@@ -76,7 +89,14 @@ public static class ShopModelExtensions
         return productShopModel;
     }
 
-    private static async Task<T> GetShopModelCoreAsync<T>(this IShopDataService shopDataService, 
+    private static async Task<IProductShopModel> CreateProductShopModelAsync(this IShopDataService shopDataService,
+        IProductShopImportSettings shopImportSettings,
+        CancellationToken cancellationToken = default)
+    {
+        return await shopDataService.CreateShopModelCoreAsync<ProductShopModel>(shopImportSettings, cancellationToken);
+    }
+
+    private static async Task<T?> GetShopModelCoreAsync<T>(this IShopDataService shopDataService,
         IShopImportSettings shopImportSettings,
         CancellationToken cancellationToken = default)
         where T : ShopModel, new()
@@ -86,27 +106,58 @@ public static class ShopModelExtensions
         var shop = shopId > 0
                 ? await shopDataService.GetShop(shopId, cancellationToken)
                 : await shopDataService.GetShopByName(shopImportSettings.ShopName, cancellationToken)
-                ?? await shopDataService.GetShopByUrl(shopImportSettings.ShopUrl, cancellationToken)
-                ?? await shopDataService.CreateShop(new T { Name = shopImportSettings.ShopName, Url = shopImportSettings.ShopUrl }, cancellationToken);
+                ?? await shopDataService.GetShopByUrl(shopImportSettings.ShopUrl, cancellationToken);
+
+        if (shop == null) return null;
 
         var shopModel = new T
         {
-            Name = shop?.Name ?? shopImportSettings.ShopName,
-            Url = shop?.Url ?? shopImportSettings.ShopUrl,
-            Id = shop?.Id ?? 0
+            Name = shop.Name,
+            Url = shop.Url,
+            Id = shop.Id
         };
 
         return await Task.FromResult(shopModel);
     }
 
-    private static async Task<ICategoryShopModel> GetCategoryShopModelAsync(this IShopDataService shopDataService,
+    private static async Task<T> CreateShopModelCoreAsync<T>(this IShopDataService shopDataService,
+        IShopImportSettings shopImportSettings,
+        CancellationToken cancellationToken = default)
+        where T : ShopModel, new()
+    {
+        var shop = await shopDataService.CreateShop(new T { Name = shopImportSettings.ShopName, Url = shopImportSettings.ShopUrl },
+         cancellationToken);
+
+        var shopModel = new T
+        {
+            Name = shop.Name,
+            Url = shop.Url,
+            Id = shop.Id
+        };
+
+        return await Task.FromResult(shopModel);
+    }
+
+    private static async Task<ICategoryShopModel?> GetCategoryShopModelAsync(this IShopDataService shopDataService,
         ICategoryShopImportSettings shopImportSettings,
         CancellationToken cancellationToken = default)
     {
         var categoryShopModel = await shopDataService.GetShopModelCoreAsync<CategoryShopModel>(shopImportSettings, cancellationToken);
 
+        if (categoryShopModel == null) return null;
         categoryShopModel.CategorySourceUrl = shopImportSettings.CategorySourceUrl;
 
         return categoryShopModel;
-    }    
+    }
+
+    private static async Task<ICategoryShopModel> CreateCategoryShopModelAsync(this IShopDataService shopDataService,
+        ICategoryShopImportSettings shopImportSettings,
+        CancellationToken cancellationToken = default)
+    {
+        var categoryShopModel = await shopDataService.CreateShopModelCoreAsync<CategoryShopModel>(shopImportSettings, cancellationToken);
+
+        categoryShopModel.CategorySourceUrl = shopImportSettings.CategorySourceUrl;
+
+        return categoryShopModel;
+    }
 }

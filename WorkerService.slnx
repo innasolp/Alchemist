@@ -33,11 +33,11 @@
   <Folder Name="/WorkerServices/Import.Service.Infrastructure/">
     <Project Path="Hangfire.AggregateJobs/Hangfire.AggregateJobs.csproj" />
     <Project Path="ShopImport.Service.Hangfire/ShopImport.Service.Hangfire.csproj" />
-    <Project Path="Import.Service.Infrastructure/Import.Service.Infrastructure.csproj" />
+    <Project Path="Import.Service.Infrastructure/Import.Service.Infrastructure.csproj" />     
+    <Project Path="Import.Service.Hangfire/Import.Service.Hangfire.csproj" /> 
   </Folder>
   <Folder Name="/WorkerServices/Catalog/">
     <Project Path="Alchemist.Import.Products.Json/ShopImport.Catalog.Products.csproj" />
-    <Project Path="ShopImport.Catalog.Category/ShopImport.Catalog.Category.csproj" />
     <Project Path="Alchemist.Import.Product.JsonPathHandlers/ShopImport.Catalog.Product.JsonPathHandlers.csproj" />
   </Folder>
   <Folder Name="/WorkerServices/ItemHandler/Product/">
@@ -132,7 +132,5 @@
   <Project Path="Alchemist.Exceptions/Alchemist.Exceptions.csproj" />
   <Project Path="Alchemist.Messages.Common/Alchemist.Messages.Common.csproj" />
   <Project Path="Alchemist.WebApp.Api.Common/Alchemist.WebApp.Api.Common.csproj" />
-  <Project Path="Import.Catalog.Service.Infrastructure/Import.Catalog.Service.Infrastructure.csproj" />
-  <Project Path="Import.Service.Hangfire/Import.Service.Hangfire.csproj" />
   
 </Solution>

@@ -4,7 +4,7 @@ using Import.Interfaces;
 
 namespace ShopImport.Service.Hangfire.Infrastructure;
 
-internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListenerJob<IService>, IDisposable
+internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListenerJob<IImportServiceJob>, IDisposable
 {
     private readonly Dictionary<Guid, IImportServiceJob> _importServiceJobs = [];
 
@@ -102,14 +102,14 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
             childJob.Value.ImportService.ConnectedAsync -= ChildServiceConnectedAsync;
     }
 
-    IImportServiceJob ISourceItemListenerJob<IService>.AddSource(IService message)
+    IImportServiceJob ISourceItemListenerJob<IImportServiceJob>.AddSource(IImportServiceJob message)
     {
-        return AddNewImportServiceJob(source);
+        return AddNewImportServiceJob(message);
     }
 
-    private IImportServiceJob AddNewImportServiceJob(IService service)//TImportSource source)
+    private IImportServiceJob AddNewImportServiceJob(IImportServiceJob importServiceJob)//TImportSource source)
     {
-        var importServiceJob = new SingleImportServiceJob(service);
+        //var importServiceJob = new SingleImportServiceJob(service);
 
         _importServiceJobs.Add(importServiceJob.Id, importServiceJob);
 

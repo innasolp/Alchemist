@@ -11,7 +11,7 @@ internal class ShopImportServiceJobFactory()
          JobExecuteOptions? jobExecuteOptions = null,
          Guid? parentId = null)
     {
-        var obj = new { Name = importService.Name };
+        var obj = new { importService.Name, sourceId };
         var id = GuidGenerator.ToDeterministicGuid(obj);
 
         if (importService is IAggregateImportService aggregateService)

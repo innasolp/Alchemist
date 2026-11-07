@@ -1,4 +1,4 @@
-﻿using Import.Catalog.Product.Interfaces;
+using Import.Catalog.Product.Interfaces;
 using Import.Settings.Interfaces;
 using System.Collections.Concurrent;
 
@@ -12,15 +12,15 @@ interface IProductShopSource : IImportSource
 interface IProductShopModel : IShopModel, IProductShopSource { }
 
 internal class ProductShopModel : ShopModel, IProductShopModel
-{    
-    public string ProductUrl{ get; set; }
-    
-    public string CategoryUrl{ get; set; }
+{
+    public string ProductUrl { get; set; }
+
+    public string CategoryUrl { get; set; }
 
     public BlockingCollection<IProductCatalogCategory> Categories { get; } = [];
 
     public int? PageProductCount { get; set; }
-    
+
     IEnumerable<IProductCatalogCategory> IProductShopSource.Categories => Categories;
 
     protected override ShopModelType Type => ShopModelType.Product;
@@ -43,7 +43,7 @@ internal class ProductShopModel : ShopModel, IProductShopModel
     {
         foreach (var shopCategory in Categories)
         {
-             yield return CreateByCategory(shopCategory);
+            yield return CreateByCategory(shopCategory);
         }
     }
 

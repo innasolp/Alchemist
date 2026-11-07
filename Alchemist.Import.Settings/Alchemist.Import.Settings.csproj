@@ -1,17 +1,15 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Import.Settings.Interfaces" Version="1.0.0.4" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
-	</ItemGroup>
-
+  <ItemGroup>
+    <PackageReference Include="Import.Settings.Interfaces" Version="1.0.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Alchemist.Common\Alchemist.Common.csproj" />
+    <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
+    <ProjectReference Include="..\ShopSettings.Interfaces\ShopSettings.Interfaces.csproj" />
+  </ItemGroup>
 </Project>

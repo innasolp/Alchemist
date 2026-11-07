@@ -12,6 +12,8 @@ public class LoadSettingsFromDB
 
     private readonly Mock<IShopSettingsDataService> _shopSettingsDataServiceMock = new();
 
+    private readonly TestJsonSerializerOptionsFactory _testJsonSerializerOptionsFactory = new();
+
     private readonly List<IShopSettings> _shopSettings =
     [
             new ShopSettings { Id = 1, ShopId = 1, Type = ShopSettingType.Product, Name="shop1Products" },
@@ -35,13 +37,15 @@ public class LoadSettingsFromDB
         _adapters.Add(ShopSettingType.Product, new SettingsDataAdapter<TestProductShopImportSettings, TestImportServiceSettings>
             (
             _shopSettingsDataServiceMock.Object,
-            ShopSettingType.Product
+            ShopSettingType.Product,
+            _testJsonSerializerOptionsFactory
             ));
 
         _adapters.Add(ShopSettingType.Category, new SettingsDataAdapter<TestCategoryShopImportSettings, TestImportServiceSettings>
             (
             _shopSettingsDataServiceMock.Object,
-            ShopSettingType.Category
+            ShopSettingType.Category,
+            _testJsonSerializerOptionsFactory
             ));
 
         InitializeSettings();
@@ -64,8 +68,8 @@ public class LoadSettingsFromDB
         {
             var importSettings = new TestProductShopImportSettings() { ShopUrl = $"https://url{shopSetting.Id}" };
             shopSetting.JsonValue = JsonSerializer.Serialize(importSettings);
-        }        
-        
+        }
+
         foreach (var shopSetting in _shopSettings.Where(s => s.Type == ShopSettingType.Category))
         {
             var importSettings = new TestCategoryShopImportSettings() { ShopUrl = $"https://url{shopSetting.Id}" };
@@ -118,7 +122,7 @@ public class LoadSettingsFromDB
     [Fact]
     public async Task LoadProductSettingsByShopIdAndSettingsType()
     {
-        var productShopSettings = _shopSettings.Where(s => s.Type == ShopSettingType.Product 
+        var productShopSettings = _shopSettings.Where(s => s.Type == ShopSettingType.Product
             && _shopSettings.Count(s1 => s1.Type == ShopSettingType.Service && s1.ParentSettingsId == s.Id) > 0).ToArray();
         var shopSettings = productShopSettings[new Random().Next(0, productShopSettings.Length)];
         var services = _shopSettings.Where(s => s.Type == ShopSettingType.Service && s.ParentSettingsId == shopSettings.Id);
@@ -129,11 +133,11 @@ public class LoadSettingsFromDB
         Assert.Equal(services.Count(), shopImportSettings.Services.Count);
 
         AssertService.PrimaryServicesExist(services, shopImportSettings);
-        
-        Assert.Equal($"ServiceType_ImportService_{shopImportSettings.Id}", 
+
+        Assert.Equal($"ServiceType_ImportService_{shopImportSettings.Id}",
             shopImportSettings.GetImportService<TestImportServiceSettings>()?.ServiceTypeName);
 
-        Assert.Equal($"ServiceImplementation_ImportService_{shopImportSettings.Id}", 
+        Assert.Equal($"ServiceImplementation_ImportService_{shopImportSettings.Id}",
             shopImportSettings.GetImportService<TestImportServiceSettings>()?.ImplementationTypeName);
     }
 
@@ -150,11 +154,11 @@ public class LoadSettingsFromDB
         Assert.NotNull(shopImportSettings);
         Assert.NotEmpty(shopImportSettings.Services);
         AssertService.PrimaryServicesExist(services, shopImportSettings);
-       
+
         Assert.Equal($"ServiceType_ImportService_{shopImportSettings.Id}",
             shopImportSettings.GetImportService<TestImportServiceSettings>()?.ServiceTypeName);
 
-        Assert.Equal($"ServiceImplementation_ImportService_{shopImportSettings.Id}", 
+        Assert.Equal($"ServiceImplementation_ImportService_{shopImportSettings.Id}",
             shopImportSettings.GetImportService<TestImportServiceSettings>()?.ImplementationTypeName);
     }
 
@@ -162,11 +166,11 @@ public class LoadSettingsFromDB
     public async Task LoadSettingsByName()
     {
         var allServices = _shopSettings.Where(s => s.Type == ShopSettingType.Service);
-        var allShopSettingsWithServices = _shopSettings.Where(s => s.Type != ShopSettingType.Service && allServices.Any(ss=>ss.ParentSettingsId == s.Id)).ToArray();
+        var allShopSettingsWithServices = _shopSettings.Where(s => s.Type != ShopSettingType.Service && allServices.Any(ss => ss.ParentSettingsId == s.Id)).ToArray();
         var shopSettings = allShopSettingsWithServices[new Random().Next(0, allShopSettingsWithServices.Length)];
         var services = _shopSettings.Where(s => s.Type == ShopSettingType.Service && s.ParentSettingsId == shopSettings.Id);
 
-        var shopImportSettings = (await _adapters[shopSettings.Type].GetShopImportSettings(shopSettings.Name)) as TestShopImportSettings ;
+        var shopImportSettings = (await _adapters[shopSettings.Type].GetShopImportSettings(shopSettings.Name)) as TestShopImportSettings;
 
         Assert.NotNull(shopImportSettings);
 
@@ -185,7 +189,7 @@ public class LoadSettingsFromDB
 
         var allSettings = await _adapters[ShopSettingType.Product].GetAllShopImportSettings();
         Assert.Equal(allNotServiceSettings.Length, allSettings.Count);
-        Assert.Equal(_shopSettings.Count - allNotServiceSettings.Length, 
-            allSettings.SelectMany(s => s.Value.Services.OfType<KeyValuePair<string,TestImportServiceSettings>>()).Count());
+        Assert.Equal(_shopSettings.Count - allNotServiceSettings.Length,
+            allSettings.SelectMany(s => s.Value.Services.OfType<KeyValuePair<string, TestImportServiceSettings>>()).Count());
     }
 }

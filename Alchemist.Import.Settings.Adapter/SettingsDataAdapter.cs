@@ -5,16 +5,20 @@ using ShopSettings.Interfaces;
 
 namespace Alchemist.Import.Settings.DataAdapter;
 
-public class SettingsDataAdapter<TShopImportSettings, TImportServiceSettings>(IShopSettingsDataService shopSettingsDataService, ShopSettingType shopSettingType)
+public class SettingsDataAdapter<TImportSettings, TImportServiceSettings>(
+    IShopSettingsDataService shopSettingsDataService,
+ShopSettingType shopSettingType,
+IJsonSerializerOptionsFactory jsonSerializerOptionsFactory)
     : ISettingsDataAdapter
-    where TShopImportSettings : class, IShopImportSettings, IShopSettings, new()
+    where TImportSettings : class, IImportSettings, IShopSettings, new()
     where TImportServiceSettings : class, IServiceSettings, IShopSettings, new()
 {
     private readonly IShopSettingsDataService _shopSettingsDataService = shopSettingsDataService;
 
     private readonly ShopSettingType _shopSettingType = shopSettingType;
+    private readonly IJsonSerializerOptionsFactory _jsonSerializerOptionsFactory = jsonSerializerOptionsFactory;
 
-    public async Task<IShopImportSettings?> GetShopImportSettings(int shopId, CancellationToken cancellationToken = default)
+    public async Task<IImportSettings?> GetShopImportSettings(int shopId, CancellationToken cancellationToken = default)
     {
         var shopSettings = await _shopSettingsDataService.GetShopSettings(shopId, _shopSettingType, cancellationToken);
         if (shopSettings == null) return null;
@@ -22,7 +26,7 @@ public class SettingsDataAdapter<TShopImportSettings, TImportServiceSettings>(IS
         return GetShopImportSettings(shopSettings, services);
     }
 
-    public async Task<IShopImportSettings?> GetShopImportSettings(string shopSettingsName, CancellationToken cancellationToken = default)
+    public async Task<IImportSettings?> GetShopImportSettings(string shopSettingsName, CancellationToken cancellationToken = default)
     {
         var shopSettings = await _shopSettingsDataService.GetShopSettings(shopSettingsName, cancellationToken);
         if (shopSettings == null) return null;
@@ -30,16 +34,16 @@ public class SettingsDataAdapter<TShopImportSettings, TImportServiceSettings>(IS
         return GetShopImportSettings(shopSettings, services);
     }
 
-    private static TShopImportSettings GetShopImportSettings(IShopSettings shopSettings, IEnumerable<IShopSettings> services)
+    private TImportSettings GetShopImportSettings(IShopSettings shopSettings, IEnumerable<IShopSettings> services)
     {
-        var shopSettingsModel = shopSettings.ToShopImportSettings<TShopImportSettings>();
+        var shopSettingsModel = shopSettings.ToImportSettings<TImportSettings>(_jsonSerializerOptionsFactory);
         SetShopSettings(shopSettingsModel, shopSettings);
         //todo ShouldSerialize =>(..,..) => false not working
         shopSettingsModel.Services.Clear();
 
         var serviceModels = services.ToDictionary(s => s.Name, s =>
         {
-            var service = s.ToImportServiceSettings<TImportServiceSettings>();
+            var service = s.ToImportServiceSettings<TImportServiceSettings>(_jsonSerializerOptionsFactory);
             SetShopSettings(service, s);
             return service;
         })
@@ -60,48 +64,48 @@ public class SettingsDataAdapter<TShopImportSettings, TImportServiceSettings>(IS
         target.Name = source.Name;
     }
 
-    public async Task<TShopImportSettings> Save(TShopImportSettings shopSettingsModel, CancellationToken cancellationToken = default)
+    public async Task<TImportSettings> Save(TImportSettings shopSettingsModel, CancellationToken cancellationToken = default)
     {
-        var shopSettings = shopSettingsModel.To<TShopImportSettings>() as IShopSettings;
+        var shopSettings = shopSettingsModel.To<TImportSettings>() as IShopSettings;
         shopSettings.JsonValue = JsonSerializer.Serialize(shopSettingsModel,
-            EntityExtensions.GetDefaultImportSettingsSerializationOptions<TShopImportSettings>());
+            _jsonSerializerOptionsFactory.GetDefaultImportSettingsSerializationOptions<TImportSettings>());
 
         var services = new List<IShopSettings>();
         foreach (var (serviceModel, service) in from serviceModel in shopSettingsModel.Services.OfType<KeyValuePair<string, TImportServiceSettings>>()
-                                                let service = serviceModel.Value.ToShopSettings()
+                                                let service = serviceModel.Value.ToShopSettings(_jsonSerializerOptionsFactory)
                                                 select (serviceModel, service))
         {
             service.JsonValue = JsonSerializer.Serialize(serviceModel.Value);
-            if(string.IsNullOrEmpty(service.Name)) service.Name = serviceModel.Key;
+            if (string.IsNullOrEmpty(service.Name)) service.Name = serviceModel.Key;
             services.Add(service);
         }
 
-        var result = await _shopSettingsDataService.SaveShopSettings(shopSettings, services,cancellationToken);
-        
+        var result = await _shopSettingsDataService.SaveShopSettings(shopSettings, services, cancellationToken);
+
         var savedShopImportSettings = GetShopImportSettings(result.ShopSettings, result.Services);
-        
+
         return savedShopImportSettings;
     }
 
-    public async Task<Dictionary<string,IShopImportSettings>> GetAllShopImportSettings(CancellationToken cancellationToken = default)
+    public async Task<Dictionary<string, IImportSettings>> GetAllShopImportSettings(CancellationToken cancellationToken = default)
     {
         var allParents = await _shopSettingsDataService.GetAllParentShopSettings(cancellationToken);
-        var allShopImportSettings = new Dictionary<string,IShopImportSettings>();
+        var allShopImportSettings = new Dictionary<string, IImportSettings>();
         foreach (var shopSettings in allParents)
         {
             var services = await _shopSettingsDataService.GetChildSettings(shopSettings.Id, cancellationToken);
             var shopImportSettings = GetShopImportSettings(shopSettings, services);
-            
-            if(shopImportSettings != null)
+
+            if (shopImportSettings != null)
                 allShopImportSettings.Add(shopSettings.Name, shopImportSettings);
         }
         return allShopImportSettings;
     }
 
-    async Task<IShopImportSettings> ISettingsDataAdapter.Save(IShopImportSettings shopSettingsModel, CancellationToken cancellationToken)
+    async Task<IImportSettings> ISettingsDataAdapter.Save(IImportSettings shopSettingsModel, CancellationToken cancellationToken)
     {
-        if (shopSettingsModel is not TShopImportSettings shopImportSettings)
-            throw new InvalidOperationException($"Shop settings type {shopSettingsModel.GetType().Name} not implement {typeof(TShopImportSettings).Name}.");
+        if (shopSettingsModel is not TImportSettings shopImportSettings)
+            throw new InvalidOperationException($"Shop settings type {shopSettingsModel.GetType().Name} not implement {typeof(TImportSettings).Name}.");
 
         return await Save(shopImportSettings, cancellationToken);
     }
