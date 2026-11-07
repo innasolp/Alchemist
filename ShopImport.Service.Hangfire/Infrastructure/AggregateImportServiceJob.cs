@@ -109,8 +109,6 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
 
     private IImportServiceJob AddNewImportServiceJob(IImportServiceJob importServiceJob)//TImportSource source)
     {
-        //var importServiceJob = new SingleImportServiceJob(service);
-
         _importServiceJobs.Add(importServiceJob.Id, importServiceJob);
 
         _aggregateImportService.Enqueue(importServiceJob.ImportService);

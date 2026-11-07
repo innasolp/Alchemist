@@ -8,7 +8,6 @@ using Alchemist.Product.BeautyAndHealth.ImportItemHandler;
 using Alchemist.Product.Category.ImportItemHandler;
 using Alchemist.Product.Import.Background;
 using Alchemist.Product.Import.Background.Service;
-using Alchemist.Product.Import.Background.Settings;
 using Alchemist.Settings.RestAPIClient;
 using BackgroundTaskQueue;
 using CustomConfigurationProvider;
@@ -30,7 +29,6 @@ using Serilog.HangfireConsoleContextSink;
 using Serilog.Loggers;
 using Shop.API.Client;
 using Shop.Interfaces;
-using Import.Service.Infrastructure;
 using ShopImport.Service.Hangfire;
 using ShopSettings.Interfaces;
 using StackExchange.Redis;
@@ -43,6 +41,11 @@ using Import.ServiceState;
 using Import.Factory.Logging;
 using Import.Factory.Service;
 using Import.Settings.Json;
+using System.Text.Json.Nodes;
+using WebLoader.Playwright.ChromiumPatchright;
+using Import.TreeItem;
+using Import.TreeItem.Json;
+using Import.TreeItem.Html;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -130,18 +133,18 @@ static void AddMessages(WebApplicationBuilder builder)
 
 static void AddSettingsAdapters(WebApplicationBuilder builder)
 {
-    builder.Services.AddSettingsDataAdapterToCollection<ProductShopImportSettings, ImportServiceSettings>(ShopSettingType.Product,
+    builder.Services.AddSettingsDataAdapterToCollection(ShopSettingType.Product,
         ShopImportWorkerKeys.ProcessedImportSettings);
-    builder.Services.AddSettingsDataAdapterToCollection<CategoryShopImportSettings, ImportServiceSettings>(ShopSettingType.Category,
+    builder.Services.AddSettingsDataAdapterToCollection(ShopSettingType.Category,
         ShopImportWorkerKeys.ProcessedImportSettings);
-    builder.Services.AddKeyedSettingsJsonAdapter<ProductShopImportSettings>("ImportSettings/shopProducts.json", ShopImportWorkerKeys.InitImportSettings);
-    builder.Services.AddKeyedSettingsJsonAdapter<CategoryShopImportSettings>("ImportSettings/shopCategories.json", ShopImportWorkerKeys.InitImportSettings);
+    builder.Services.AddKeyedSettingsJsonAdapter("ImportSettings/shopProducts.json", ShopImportWorkerKeys.InitImportSettings);
+    builder.Services.AddKeyedSettingsJsonAdapter("ImportSettings/shopCategories.json", ShopImportWorkerKeys.InitImportSettings);
 }
 
 static void AddLoaderService(WebApplicationBuilder builder)
 {
     var browserApiHost = builder.Configuration.GetSection("BrowserServiceHost").Get<string>();
-    builder.Services.AddBrowserServiceClientFactory(browserApiHost);
+    builder.Services.AddBrowserServiceClientFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", browserApiHost);
 }
 
 static void AddShopAPIService(WebApplicationBuilder builder, out string restApiHost)
@@ -177,10 +180,14 @@ static void AddShopImporters(IServiceCollection services, IConfiguration configu
     services.AddProductJsonStatefulService();
     services.AddProductJsonPagingStatefulService();
     services.AddCategoryTimerService();
+    services.AddCategoryService();
     services.AddImportServiceFactory();
     services.AddAggregateServiceFactory();
 
+    services.AddScoped<ITreeItemLoaderFactory<CategoryTreeItem>, JsonTreeItemLoaderFactory>();
+    services.AddScoped<ITreeItemLoaderFactory<CategoryTreeItem>, TreeItemJsonFromHtmlLoaderFactory>();
     services.AddScoped<IImportSettingsProvider, ImportSettingsProvider>();
+    services.AddKeyedScoped<ISettingsLoader<JsonObject>, JsonSettingsLoader>(ShopImportWorkerKeys.InitImportSettings);
     services.AddScoped<IKeyHasher, XxHash64KeyHasher>();
     services.AddMemoryCache();
     services.AddSingleton<IServiceStateRepositoryFactory, ServiceStateInMemoryRepositoryFactory>();
@@ -219,8 +226,8 @@ static void AddShopImportItemHandlers(IServiceCollection services, IConfiguratio
     services.AddImportCategoryMessageSender((s, key) => s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
 
     services.AddKeyedUnboundedBackgroundQueue("ImportBackgroundTaskQueue");
-    services.AddProductQueueItemHandlerFactory("importqueue");
-    services.AddCategoryQueueItemHandler("importqueue");
+    services.AddProductQueueItemHandlerFactory("importqueue", configuration.GetSection("RabbitMQProductEvent").Get<string>());
+    services.AddCategoryQueueItemHandler("importqueue", configuration.GetSection("RabbitMQCategoryEvent").Get<string>());
 }
 
 static void AddShopImportLogging(string logPath, IWebHostEnvironment environment, LoggerConfiguration loggerConfiguration)
@@ -250,7 +257,7 @@ static void AddHangfireLogging(LoggerConfiguration loggerConfiguration)
 
 static void AddLogging(IConfiguration configuration, ILoggingBuilder loggingBuilder, IWebHostEnvironment environment, string? restApiHost, string? settingsAPIHost)
 {
-    var logPath = $"{Utils.GetAppPath()}/Logs";
+    var logPath = $"{Alchemist.Common.Utils.GetAppPath()}/Logs";
     var logContextFile = "log.property.json";
     var loggerConfiguration = new LoggerConfiguration().ReadFrom.Configuration(configuration);
 
@@ -263,6 +270,14 @@ static void AddLogging(IConfiguration configuration, ILoggingBuilder loggingBuil
     AddHangfireLogging(loggerConfiguration);
 
     loggerConfiguration.SetSerilog(loggingBuilder);
+}
+
+public class JsonTreeItemLoaderFactory : JsonTreeItemLoaderFactory<CategoryTreeItem>
+{
+}
+
+public class TreeItemJsonFromHtmlLoaderFactory : TreeItemJsonFromHtmlLoaderFactory<CategoryTreeItem>
+{
 }
 
 public class ImportBackgroundServiceProgram

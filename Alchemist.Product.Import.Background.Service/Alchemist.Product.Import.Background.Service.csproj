@@ -31,7 +31,10 @@
     <PackageReference Include="Import.Catalog.Category.Service.Factory" Version="1.0.0" />
     <PackageReference Include="Import.KeyHash.XxHash64" Version="1.0.0" />
     <PackageReference Include="Import.ServiceState.InMemory" Version="1.0.0" />
-    <PackageReference Include="Import.Settings.Json" Version="1.0.0" />
+    <PackageReference Include="Import.Settings.Json" Version="1.0.0" />    
+    <PackageReference Include="Import.TreeItem.Json" Version="1.0.0" />    
+    <PackageReference Include="Import.TreeItem.Html" Version="1.0.0" />
+	  <PackageReference Include="WebLoader.Playwright.ChromiumPatchright" Version="1.0.0.6"/>
   </ItemGroup>
 
   <ItemGroup>

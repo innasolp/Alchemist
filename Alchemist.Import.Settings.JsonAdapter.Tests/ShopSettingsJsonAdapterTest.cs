@@ -1,5 +1,9 @@
-﻿using Alchemist.Import.Settings.Extensions;
+﻿using System.Text.Json;
+using System.Text.Json.Nodes;
+using Alchemist.Import.Settings.Extensions;
 using Alchemist.Import.Settings.Test.Model;
+using Import.Settings.Interfaces;
+using Moq;
 using ShopSettings.Interfaces;
 
 namespace Alchemist.Import.Settings.JsonAdapter.Tests;
@@ -9,15 +13,22 @@ public class ShopSettingsJsonAdapterTest
     private readonly ISettingsAdapter _productShopSettingsJsonAdapter;
     private readonly ISettingsAdapter _categoryShopSettingsJsonAdapter;
 
+    private readonly Mock<ISettingsLoader<JsonObject>> _settingsLoaderMock = new();
+
     public ShopSettingsJsonAdapterTest()
     {
-        _productShopSettingsJsonAdapter = new ShopSettingsJsonAdapter<TestProductShopImportSettings>("shopProducts.json");
-        _categoryShopSettingsJsonAdapter = new ShopSettingsJsonAdapter<TestCategoryShopImportSettings>("shopCategories.json");
+        _productShopSettingsJsonAdapter = new ShopSettingsJsonAdapter("shopProducts.json", _settingsLoaderMock.Object);
+        _categoryShopSettingsJsonAdapter = new ShopSettingsJsonAdapter("shopCategories.json", _settingsLoaderMock.Object);
     }
 
     [Fact]
     public async Task GetAllProductShopImportSettingsSuccessWhenJsonFileIsValid()
     {
+        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
+        {
+            return JsonSerializer.Deserialize<TestProductShopImportSettings>(json.ToString());
+        });
+
         var shopSettings = (await _productShopSettingsJsonAdapter.GetAllShopImportSettings()).ToDictionary(s => s.Key, s => s.Value as TestShopImportSettings);
         Assert.NotNull(shopSettings);
         Assert.Equal(2, shopSettings.Count());
@@ -41,6 +52,11 @@ public class ShopSettingsJsonAdapterTest
     [Fact]
     public async Task GetAllCategoryShopImportSettingsSuccessWhenJsonFileIsValid()
     {
+        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
+        {
+            return JsonSerializer.Deserialize<TestCategoryShopImportSettings>(json.ToString());
+        });
+
         var allShopImportSettings = await _categoryShopSettingsJsonAdapter.GetAllShopImportSettings();
         var shopSettings = allShopImportSettings.ToDictionary(s => s.Key, s => s.Value as TestShopImportSettings);
         Assert.NotNull(shopSettings);
@@ -65,6 +81,11 @@ public class ShopSettingsJsonAdapterTest
     [Fact]
     public async Task GetShopImportSettingsProductsSuccessWhenLoadingFromJsonByValidNames()
     {
+        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
+        {
+            return JsonSerializer.Deserialize<TestProductShopImportSettings>(json.ToString());
+        });
+
         var shopSettings = await _productShopSettingsJsonAdapter.GetShopImportSettings("Ozon");
         Assert.NotNull(shopSettings);
         var prdouctShopSettings = Assert.IsType<TestProductShopImportSettings>(shopSettings);
@@ -74,6 +95,10 @@ public class ShopSettingsJsonAdapterTest
     [Fact]
     public async Task GetShopImportSettingsCategoriessSuccessWhenLoadingFromJsonByValidNames()
     {
+        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
+        {
+            return JsonSerializer.Deserialize<TestCategoryShopImportSettings>(json.ToString());
+        });
         var shopSettings = await _categoryShopSettingsJsonAdapter.GetShopImportSettings("GoldAppleCategories");
         Assert.NotNull(shopSettings);
         var categoryShopSettings = Assert.IsType<TestCategoryShopImportSettings>(shopSettings);

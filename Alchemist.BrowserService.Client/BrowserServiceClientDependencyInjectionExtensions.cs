@@ -1,16 +1,17 @@
 ﻿using Import.Factory.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using WebLoader.Interfaces;
-using WebLoader.Playwright.ChromiumPatchright;
 
 namespace Alchemist.BrowserService.Client;
 
 public static class BrowserServiceClientDependencyInjectionExtensions
 {
-    public static IServiceCollection AddBrowserServiceClientFactory(this IServiceCollection services, string apiHost)
+    public static IServiceCollection AddBrowserServiceClientFactory<TWebLoaderFactory>(this IServiceCollection services, string hostKey, string apiHost)
+    where TWebLoaderFactory : class, IWebLoaderFactory
     {
-        if (!services.OfType<ServiceDescriptor>().Any(sd => sd.ServiceType == typeof(IWebLoaderFactory)))        
-            services.AddSingleton<IWebLoaderFactory, ChromiumPatchrightWebLoaderFactory>();        
+        if (!services.OfType<ServiceDescriptor>().Any(sd => sd.ServiceType == typeof(IWebLoaderFactory)
+                && sd.ImplementationType == typeof(TWebLoaderFactory)))
+            services.AddSingleton<IWebLoaderFactory, TWebLoaderFactory>();
 
         if (!services.OfType<ServiceDescriptor>().Any(sd => sd.ServiceType == typeof(IRateLimiterWebLoaderHostFactory)))
             services.AddSingleton<IRateLimiterWebLoaderHostFactory, RateLimiterWebLoaderHostFactory>();
@@ -19,7 +20,7 @@ public static class BrowserServiceClientDependencyInjectionExtensions
         {
             var httpClientFactory = serviceProvider.GetRequiredService<IHttpClientFactory>();
             var webloaderHostFactory = serviceProvider.GetRequiredService<IRateLimiterWebLoaderHostFactory>();
-            return new BrowserServiceClientFactory(httpClientFactory, webloaderHostFactory, apiHost);
+            return new BrowserServiceClientFactory(httpClientFactory, webloaderHostFactory, hostKey, apiHost);
         });
     }
 }

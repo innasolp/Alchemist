@@ -1,11 +1,8 @@
-﻿using Import.Catalog.Product.Interfaces;
-using Hangfire;
+﻿using Hangfire;
 using Hangfire.AggregateJobs;
 using Hangfire.AggregateJobs.ChildJobStorages;
 using Hangfire.Server;
-using Import.Factory.Interfaces;
 using Import.Interfaces;
-using Import.Service.Infrastructure;
 using Import.Settings.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Polly;

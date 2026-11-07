@@ -1,5 +1,4 @@
-﻿using Alchemist.Import.Settings.Extensions;
-using Import.Factory.Interfaces;
+﻿using Import.Factory.Interfaces;
 using Import.Interfaces;
 using Import.Settings.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,11 +13,27 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
 
     private readonly IRateLimiterWebLoaderHostFactory _webLoaderHostFactory;
 
+    private readonly string _hostKey;
+
+    public const string WebLoader = "WebLoader";
+
+    public const string RequestHeaders = "RequestHeaders";
+
+    public const string HostRequestOptions = "HostRequestOptions";
+
+    public const string RateLimiterOptions = "RateLimiterOptions";
+
+    public const string BrowserDataLoader = "BrowserDataLoader";
+
+    public const string BrowserLauncher = "BrowserLauncher";
+
     public BrowserServiceClientFactory(IHttpClientFactory httpClientFactory,
         IRateLimiterWebLoaderHostFactory webLoaderHostFactory,
+        string hostKey,
         [FromKeyedServices(nameof(BrowserServiceClientFactory))] string apiHost)
     {
         _webLoaderHostFactory = webLoaderHostFactory;
+        _hostKey = hostKey;
         _httpClient = httpClientFactory.CreateClient(apiHost);
         _httpClient.BaseAddress = new Uri(apiHost);
         _httpClient.DefaultRequestHeaders.Accept.Clear();
@@ -26,33 +41,36 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
             new MediaTypeWithQualityHeaderValue("application/json"));
     }
 
-    public ILoaderService Create(string name, IImportSettings importSettings)
+    public ILoaderService Create(string name, IImportSettingsProvider importSettingsProvider, IImportSettings importSettings)
     {
-        if (importSettings is not IHostSettings hostSettings)
-            throw new InvalidDataException($"invalid settings type {importSettings.GetType().Name}.");
+        if (!importSettingsProvider.TryGet<string>(importSettings, _hostKey, out var host)
+        || string.IsNullOrEmpty(host))
+            throw new InvalidDataException($"host settings for key {_hostKey} for service {name} not found.");
 
-        if (string.IsNullOrWhiteSpace(hostSettings.Host) || !Uri.TryCreate(hostSettings.Host, UriKind.Absolute, out _))
+        if (!Uri.TryCreate(host, UriKind.Absolute, out _))
             throw new InvalidDataException($"Invalid host value for settings {name}.");
 
-        var webLoaderSettings = importSettings.GetWebLoader<IServiceSettings>() ??
-            throw new InvalidDataException($"Webloader in settings {name} not exists.");
+        if (!importSettingsProvider.TryGetServiceSettings(importSettings, WebLoader, out var webLoaderSettings)
+            || webLoaderSettings == null)
+            throw new InvalidDataException($"{WebLoader} in settings {name} not exists.");
 
-        var requestHeadersService = importSettings.GetRequestHeaders<IServiceSettings>();
-        var requestHeaders = requestHeadersService?.GetServiceValue<RequestHeaders>();
+        importSettingsProvider.TryGetService<RequestHeaders>(importSettings, RequestHeaders, out var requestHeaders);
+        importSettingsProvider.TryGetService<RequestOptions>(importSettings, HostRequestOptions, out var hostRequestOptions);
+        importSettingsProvider.TryGetService<RateLimiterOptions>(importSettings, RateLimiterOptions, out var rateLimiterOptions);
 
-        var hostRequestOptions = importSettings.GetService("HostRequestOptions")?.GetServiceValue<RequestOptions>();
+        importSettingsProvider.TryGetServiceSettings(importSettings, BrowserDataLoader, out var browserDataLoader);
+        importSettingsProvider.TryGetServiceSettings(importSettings, BrowserLauncher, out var browserLauncher);
 
-        var rateLimiterOptions = importSettings.GetService("RateLimiterOptions")?.GetServiceValue<RateLimiterOptions>();
-        var webLoader = _webLoaderHostFactory.GetRateLimiterWebLoader(webLoaderSettings, hostSettings.Host, rateLimiterOptions);
+        var webLoader = _webLoaderHostFactory.GetRateLimiterWebLoader(webLoaderSettings, host, rateLimiterOptions);
 
         return new BrowserServiceClient(
             _httpClient,
             name,
-            hostSettings.Host,
+            host,
             webLoader,
             hostRequestOptions,
-            importSettings.GetBrowserDataLoader<IServiceSettings>()?.ImplementationTypeName,
-            importSettings.GetBrowserLauncher<IServiceSettings>()?.ImplementationTypeName,
+            browserDataLoader?.ImplementationTypeName,
+            browserLauncher?.ImplementationTypeName,
             requestHeaders);
     }
 

@@ -1,85 +1,77 @@
-﻿using Import.Settings.Interfaces;
+﻿using System.Text.Json.Nodes;
+using Import.Settings.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using ShopSettings.Interfaces;
 
 using SettingsDataAdapterFactory = System.Collections.Generic.IDictionary<ShopSettings.Interfaces.ShopSettingType,
     System.Func<ShopSettings.Interfaces.ShopSettingType,
         ShopSettings.Interfaces.IShopSettingsDataService,
-        Alchemist.Import.Settings.IJsonSerializerOptionsFactory,
+        Import.Settings.Interfaces.ISettingsLoader<System.Text.Json.Nodes.JsonObject>,
         Alchemist.Import.Settings.DataAdapter.ISettingsDataAdapter>>;
 
 using SettingsDataAdapterFactoryImpl = System.Collections.Generic.Dictionary<ShopSettings.Interfaces.ShopSettingType,
     System.Func<ShopSettings.Interfaces.ShopSettingType,
         ShopSettings.Interfaces.IShopSettingsDataService,
-        Alchemist.Import.Settings.IJsonSerializerOptionsFactory,
+        Import.Settings.Interfaces.ISettingsLoader<System.Text.Json.Nodes.JsonObject>,
         Alchemist.Import.Settings.DataAdapter.ISettingsDataAdapter>>;
 
 namespace Alchemist.Import.Settings.DataAdapter;
 
 public static class DependencyInjectionExtensions
 {
-    public static IServiceCollection AddSettingsDataAdapter<TImportSettings, TImportServiceSettings>
+    public static IServiceCollection AddSettingsDataAdapter
         (this IServiceCollection services, ShopSettingType shopSettingType)
-        where TImportSettings : class, IImportSettings, IShopSettings, new()
-    where TImportServiceSettings : class, IServiceSettings, IShopSettings, new()
     {
-        return services.AddSingleton<ISettingsAdapter, SettingsDataAdapter<TImportSettings, TImportServiceSettings>>(
+        return services.AddSingleton<ISettingsAdapter, SettingsDataAdapter>(
             serviceProvider =>
         {
             var dataService = serviceProvider.GetRequiredService<IShopSettingsDataService>();
-            var jsonSerializerOptionsFactory = serviceProvider.GetRequiredService<IJsonSerializerOptionsFactory>();
-            return new SettingsDataAdapter<TImportSettings, TImportServiceSettings>(dataService, shopSettingType, jsonSerializerOptionsFactory);
+            var settingsLoader = serviceProvider.GetRequiredService<ISettingsLoader<JsonObject>>();
+            return new SettingsDataAdapter(dataService, settingsLoader, shopSettingType);
         });
     }
 
-    public static IServiceCollection AddKeyedSettingsDataAdapter<TImportSettings, TImportServiceSettings>
+    public static IServiceCollection AddKeyedSettingsDataAdapter
         (this IServiceCollection services, ShopSettingType shopSettingType, object key)
-        where TImportSettings : class, IImportSettings, IShopSettings, new()
-    where TImportServiceSettings : class, IServiceSettings, IShopSettings, new()
     {
-        return services.AddKeyedSingleton<ISettingsAdapter, SettingsDataAdapter<TImportSettings, TImportServiceSettings>>(
+        return services.AddKeyedSingleton<ISettingsAdapter, SettingsDataAdapter>(
             key,
             (serviceProvider, key) =>
             {
                 var dataService = serviceProvider.GetRequiredService<IShopSettingsDataService>();
-                var jsonSerializerOptionsFactory = serviceProvider.GetRequiredService<IJsonSerializerOptionsFactory>();
-                return new SettingsDataAdapter<TImportSettings, TImportServiceSettings>(dataService, shopSettingType, jsonSerializerOptionsFactory);
+                var settingsLoader = serviceProvider.GetRequiredService<ISettingsLoader<JsonObject>>();
+                return new SettingsDataAdapter(dataService, settingsLoader, shopSettingType);
             });
     }
 
-    public static IServiceCollection AddTypedSettingsDataAdapter<TImportSettings, TImportServiceSettings>
+    public static IServiceCollection AddTypedSettingsDataAdapter
         (this IServiceCollection services, ShopSettingType shopSettingType)
-        where TImportSettings : class, IImportSettings, IShopSettings, new()
-    where TImportServiceSettings : class, IServiceSettings, IShopSettings, new()
     {
-        return services.AddSingleton<ISettingsDataAdapter, SettingsDataAdapter<TImportSettings, TImportServiceSettings>>(
+        return services.AddSingleton<ISettingsDataAdapter, SettingsDataAdapter>(
             serviceProvider =>
             {
                 var dataService = serviceProvider.GetRequiredService<IShopSettingsDataService>();
-                var jsonSerializerOptionsFactory = serviceProvider.GetRequiredService<IJsonSerializerOptionsFactory>();
-                return new SettingsDataAdapter<TImportSettings, TImportServiceSettings>(dataService, shopSettingType, jsonSerializerOptionsFactory);
+                var settingsLoader = serviceProvider.GetRequiredService<ISettingsLoader<JsonObject>>();
+                return new SettingsDataAdapter(dataService, settingsLoader, shopSettingType);
             });
     }
 
-    public static IServiceCollection AddKeyedTypedSettingsDataAdapter<TImportSettings, TImportServiceSettings>
+    public static IServiceCollection AddKeyedTypedSettingsDataAdapter
         (this IServiceCollection services, ShopSettingType shopSettingType, object key)
-        where TImportSettings : class, IShopImportSettings, IShopSettings, new()
-    where TImportServiceSettings : class, IServiceSettings, IShopSettings, new()
     {
-        return services.AddKeyedSingleton<ISettingsDataAdapter, SettingsDataAdapter<TImportSettings, TImportServiceSettings>>(
+        return services.AddKeyedSingleton<ISettingsDataAdapter, SettingsDataAdapter>(
             key,
             (serviceProvider, key) =>
             {
                 var dataService = serviceProvider.GetRequiredService<IShopSettingsDataService>();
-                var jsonSerializerOptionsFactory = serviceProvider.GetRequiredService<IJsonSerializerOptionsFactory>();
-                return new SettingsDataAdapter<TImportSettings, TImportServiceSettings>(dataService, shopSettingType, jsonSerializerOptionsFactory);
+                var settingsLoader = serviceProvider.GetKeyedService<ISettingsLoader<JsonObject>>(key)
+                    ?? serviceProvider.GetRequiredService<ISettingsLoader<JsonObject>>();
+                return new SettingsDataAdapter(dataService, settingsLoader, shopSettingType);
             });
     }
 
-    public static IServiceCollection AddSettingsDataAdapterToCollection<TShopImportSettings, TImportServiceSettings>(this IServiceCollection services,
+    public static IServiceCollection AddSettingsDataAdapterToCollection(this IServiceCollection services,
         ShopSettingType shopSettingType, object key)
-        where TShopImportSettings : class, IShopImportSettings, IShopSettings, new()
-        where TImportServiceSettings : class, IServiceSettings, IShopSettings, new()
     {
         var factoryDictionaryDescriptor = services.FirstOrDefault(sd => sd.IsKeyedService && sd.ServiceKey == key
             && sd.ServiceType == typeof(SettingsDataAdapterFactory));
@@ -88,8 +80,8 @@ public static class DependencyInjectionExtensions
         if (factoryDictionaryDescriptor == null)
             services.AddKeyedSingleton(key, factories);
 
-        factories.Add(shopSettingType, (shopSettingType, settingsDataService, jsonSerializerOptionsFactory) =>
-                        new SettingsDataAdapter<TShopImportSettings, TImportServiceSettings>(settingsDataService, shopSettingType, jsonSerializerOptionsFactory));
+        factories.Add(shopSettingType, (shopSettingType, settingsDataService, settingsLoader) =>
+                        new SettingsDataAdapter(settingsDataService, settingsLoader, shopSettingType));
 
         var adapterDictionaryDescriptor = services.FirstOrDefault(sd => sd.IsKeyedService && sd.ServiceKey == key
             && sd.ServiceType == typeof(IDictionary<ShopSettingType, ISettingsDataAdapter>));
@@ -97,12 +89,13 @@ public static class DependencyInjectionExtensions
             services.AddKeyedSingleton<IDictionary<ShopSettingType, ISettingsDataAdapter>>(key, (serviceProvider, key) =>
             {
                 var settingsDataService = serviceProvider.GetRequiredService<IShopSettingsDataService>();
-                var jsonSerializerOptionsFactory = serviceProvider.GetRequiredService<IJsonSerializerOptionsFactory>();
+                var settingsLoader = serviceProvider.GetKeyedService<ISettingsLoader<JsonObject>>(key)
+                    ?? serviceProvider.GetRequiredService<ISettingsLoader<JsonObject>>();
                 var implFactories = serviceProvider.GetRequiredKeyedService<SettingsDataAdapterFactory>(key);
                 var dictionary = new Dictionary<ShopSettingType, ISettingsDataAdapter>();
                 foreach (var implFactory in implFactories)
                 {
-                    dictionary.Add(implFactory.Key, implFactory.Value(implFactory.Key, settingsDataService, jsonSerializerOptionsFactory));
+                    dictionary.Add(implFactory.Key, implFactory.Value(implFactory.Key, settingsDataService, settingsLoader));
                 }
                 return dictionary;
             });

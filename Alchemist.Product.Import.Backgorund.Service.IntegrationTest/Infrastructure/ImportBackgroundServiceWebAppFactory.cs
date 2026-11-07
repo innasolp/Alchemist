@@ -24,6 +24,7 @@ using Shop.Interfaces;
 using ShopSettings.Interfaces;
 using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
+using WebLoader.Playwright.ChromiumPatchright;
 
 namespace Alchemist.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
 
@@ -47,7 +48,7 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
     private readonly SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext> _signalRApplicationFactory;
 
     private readonly TestWebAppKestrelFactory<BrowserServiceProgramm> _browserServiceFactory;
-    
+
     private readonly IMessageTestHost _importItemsHost = new RabbitMQTestHost();
 
     private readonly DbConfigurationContainerWebAppInterceptor<AggregateJobDbContext, PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbHelper> _childJobDbInterceptor;
@@ -88,7 +89,7 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         RedisTestDbContainer redisTestDbContainer,
         string dataBaseSection,
         int shopAPIHttpPort, int shopAPIHttpsPort,
-        int settingsAPIHttpPort, int settingsAPIHttpsPort, 
+        int settingsAPIHttpPort, int settingsAPIHttpsPort,
         int browserServiceHttpPort, int browserServiceHttpsPort,
         int defaultRedisIndex = 1,
         string childjobstorage = "childjobstorage") : base()
@@ -109,11 +110,11 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         _dataBase = settings.GetSection(dataBaseSection).Get<string>() ?? "test_ci_db";
 
         _signalRApplicationFactory = new SignalRLogContextWebAppFactory<FixtureLoggerFactoryContext>();
-        _signalRApplicationFactory.CreateClient();        
+        _signalRApplicationFactory.CreateClient();
 
         _browserServiceFactory = new TestWebAppKestrelFactory<BrowserServiceProgramm>(browserServiceHttpPort, browserServiceHttpsPort);
 
-        _shopAPIWebAppFactory = new ShopApiConfigurationWebAppFactory<PostgresqlTestDbContainer,PostgresDbRespawner, PostgresDbHelper>
+        _shopAPIWebAppFactory = new ShopApiConfigurationWebAppFactory<PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbHelper>
             ("ConnectionStrings:DbContext2", _dataBase, 5432, "postgres", "P@ssw0rd", _shopAPIHttpPort, _shopAPIHttpsPort, _signalRApplicationFactory.Server, _postgresTestDbContainer);
 
         _settingsAPIWebAppFactory = new SettingsApiConfigurationWebAppFactory<PostgresqlTestDbContainer, PostgresDbRespawner, PostgresDbHelper>
@@ -150,9 +151,9 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         services.InterceptImplementation<IShopSettingsDataService, SettingsAPIClient>(new SettingsAPIClient(ShopSettingsApiClient));
 
         services.InterceptImplementation<ILoaderServiceFactory, BrowserServiceClientFactory>
-            ((services) => services.AddBrowserServiceClientFactory(_browserServiceFactory.ServerAddress));
+            ((services) => services.AddBrowserServiceClientFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", _browserServiceFactory.ServerAddress));
 
-        services.RemoveImplementations<ISettingsAdapter>(typeof(SettingsDataAdapter<,>));
+        services.RemoveImplementations<ISettingsAdapter>(typeof(SettingsDataAdapter));
 
         var joinableTaskFactory = new Microsoft.VisualStudio.Threading.JoinableTaskFactory(new Microsoft.VisualStudio.Threading.JoinableTaskContext());
         joinableTaskFactory.Run(async () =>
@@ -174,7 +175,7 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
     public async Task InitializeAsync()
     {
         await _shopAPIWebAppFactory.InitializeAsync();
-        
+
         await _settingsAPIWebAppFactory.InitializeAsync();
 
         await _childJobDbInterceptor.InitializeAsync();

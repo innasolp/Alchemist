@@ -12,18 +12,18 @@ public static class DependencyInjectionExtensions
         return action(services, ServiceKeys.ImportProductMessageSenderKey);
     }
 
-    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services, object messageSenderKey)
+    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services, object messageSenderKey, string methodName)
     {
         return services.AddSingleton<IProductItemHandlerFactory>((serviceProvider) =>
         {
             var messageSender = serviceProvider.GetRequiredKeyedService<IMessageSender>(messageSenderKey);
             var taskQueue = serviceProvider.GetRequiredService<IBackgroundTaskQueue>();
-            return new BeautyAndHealthProductItemHandlerFactory(taskQueue, messageSender);
+            return new BeautyAndHealthProductItemHandlerFactory(taskQueue, messageSender, methodName);
         });
     }
 
-    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services)
+    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services, string methodName)
     {
-        return services.AddProductQueueItemHandlerFactory(ServiceKeys.ImportProductMessageSenderKey);
+        return services.AddProductQueueItemHandlerFactory(ServiceKeys.ImportProductMessageSenderKey, methodName);
     }
 }

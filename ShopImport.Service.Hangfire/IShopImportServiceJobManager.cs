@@ -1,6 +1,4 @@
-﻿using Import.Catalog.Service.Infrastructure;
-using Import.Service.Infrastructure;
-using Import.Settings.Interfaces;
+﻿using Import.Service.Infrastructure;
 
 namespace ShopImport.Service.Hangfire;
 

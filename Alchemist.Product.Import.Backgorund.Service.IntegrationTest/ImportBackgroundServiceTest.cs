@@ -4,11 +4,15 @@ using Alchemist.Test.Server.Fixtures;
 using Alchemist.Test.SettingsAPIFactory;
 using Alchemist.Test.SignalRWebAppFactory;
 using Microsoft.VisualStudio.Threading;
+using System;
 using System.Net;
 using System.Net.Http.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Test.DbContainer.Abstractions;
 using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
+using Xunit;
 using Xunit.Abstractions;
 namespace Alchemist.Product.Import.Backgorund.Service.IntegrationTest;
 
@@ -76,13 +80,13 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
 
         await importReceiver.Start();
         importReceiver.On("product", onHandleProductMessage, typeof(BeautyAndHealthProductData));
-        importReceiver.On("category", onHandleCategoryMessage, typeof(CategoryData.CategoryData));        
-        
+        importReceiver.On("category", onHandleCategoryMessage, typeof(CategoryData.CategoryData));
+
         var httpClient = webAppFactory.CreateClient();
 
         var tokenSource = new CancellationTokenSource();
         tokenSource.CancelAfter(120000);
-        
+
         try
         {
             await asyncAutoResetEvent.WaitAsync(tokenSource.Token);
@@ -94,7 +98,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
             OutputErrors();
             OutputWarnings();
 
-            throw;            
+            throw;
         }
         finally
         {
@@ -113,7 +117,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
         AsyncAutoResetEvent asyncAutoResetEvent = new();
         async Task onShopSettingsCreatedAsync(string msgId, Data.ShopSettings settings)
         {
-            if(settings.Name == shopSettingsName)
+            if (settings.Name == shopSettingsName)
                 asyncAutoResetEvent.Set();
 
             await Task.FromResult(true);
@@ -129,7 +133,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
 
         var shopTokenSource = new CancellationTokenSource();
         shopTokenSource.CancelAfter(10000);
-        
+
         var shop = await CreateNewShopAsync(webAppFactory, shopTokenSource.Token) ?? throw new InvalidOperationException("Shop creation returned null");
 
         var shopSettings = await CreateNewShopSettingsAsync(webAppFactory, shop.Id, shopSettingsName, shopTokenSource.Token) ?? throw new InvalidOperationException("ShopSettings creation returned null");
@@ -141,7 +145,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
         {
             await task.WaitAsync(TimeSpan.FromMilliseconds(120000), token);
 
-            Assert.Contains(LogMessages, m =>m.Message.Contains($"Handling of settings {shopSettings.Name} for shop id={shopSettings.ShopId} started"));
+            Assert.Contains(LogMessages, m => m.Message.Contains($"Handling of settings {shopSettings.Name} for shop id={shopSettings.ShopId} started"));
 
             OutputHelper.WriteLine("Event set");
         }
@@ -166,13 +170,13 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
         return await response.Content.ReadFromJsonAsync<Data.Shop>(cancellationToken);
     }
 
-    private static async Task<Infrastructure.ShopSettings?> CreateNewShopSettingsAsync(ImportBackgroundServiceWebAppFactory webAppFactory, 
+    private static async Task<Infrastructure.ShopSettings?> CreateNewShopSettingsAsync(ImportBackgroundServiceWebAppFactory webAppFactory,
         int shopId, string name, CancellationToken cancellationToken = default)
-    {      
+    {
 
         var shopSettings = SettingsTestRepository.CreateProductShopSettings(shopId, name);
         var services = SettingsTestRepository.CreateShopSettingsServicesTestData(shopSettings);
-        var settingsData = new  { ShopSettings = shopSettings, Services = services.ToArray() };
+        var settingsData = new { ShopSettings = shopSettings, Services = services.ToArray() };
         var settingsPutResponse = await webAppFactory.ShopSettingsApiClient.PostAsJsonAsync("api/Settings/save", settingsData, cancellationToken);
         settingsPutResponse.EnsureSuccessStatusCode();
 

@@ -18,22 +18,22 @@ public abstract class ShopImportSettings : IShopImportSettings, IShopSettings, I
 
     [JsonIgnore]
     public int ShopId { get; set; }
-    
-    public Dictionary<string,ImportServiceSettings> Services { get; set; } = [];
+
+    public Dictionary<string, object> Services { get; set; } = [];
 
     IDictionary IImportSettings.Services => Services;
 
-    int? IShopSettings.ParentSettingsId 
-    { 
+    int? IShopSettings.ParentSettingsId
+    {
         get { return null; }
         set {; }
     }
 
-    public abstract ShopSettingType ShopSettingType { get; }   
+    public abstract ShopSettingType ShopSettingType { get; }
 
     public string ShopName { get; set; }
     public string ShopUrl { get; set; }
-    bool? IShopSettings.IsActual { get ; set; }
+    bool? IShopSettings.IsActual { get; set; }
     string IShopSettings.JsonValue { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     ShopSettingType IShopSettings.Type { get => ShopSettingType; set => throw new InvalidOperationException(); }
     string IHostSettings.Host { get => ShopUrl; set => ShopUrl = value; }

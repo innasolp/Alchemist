@@ -60,35 +60,6 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
             keyHasher,
             serviceStateRepository);
     }
-    //public override IService Create(string name, IImportSource importSource, IImportSettings importSettings)
-    //{
-    //    var (serviceLogger,
-    //    loader,
-    //    productServiceOptions,
-    //     productItemHandler,
-    //     categoryPaging,
-    //     categorySerializer,
-    //     catalogCategories,
-    //     productPathFormat,
-    //     categoryPathFormat) = GetProductServiceParameters(name, importSource, importSettings);
-
-    //    var (keyHasher, serviceStateRepository) = GetProductStatefulServiceParameters(name, importSettings);
-    //    return new ShopProductsJsonPagingStatefulService(
-    //        serviceLogger,
-    //        name,
-    //        loader,
-    //        importSource.Url,
-    //        catalogCategories,
-    //        productItemHandler,
-    //        productPathFormat,
-    //        categoryPathFormat,
-    //        importSource.Name,
-    //        categoryPaging,
-    //        categorySerializer,
-    //        productServiceOptions,
-    //        keyHasher,
-    //        serviceStateRepository);
-    //}
 
     public override Type GetServiceType() => typeof(ShopProductsJsonPagingStatefulService);
 }

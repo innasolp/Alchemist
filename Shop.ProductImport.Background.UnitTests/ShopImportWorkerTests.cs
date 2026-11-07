@@ -1,8 +1,9 @@
 ﻿using Alchemist.Import.Settings;
-using Alchemist.Import.Settings.Product;
 using Alchemist.Product.Import.Background;
+using Alchemist.Product.Import.Background.Settings;
 using Db.Infrastructure;
 using Import.Service.Infrastructure;
+using Import.Settings.Interfaces;
 using Message.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -41,13 +42,15 @@ public class ShopImportWorkerTests
 
     private readonly Mock<IShopDataService> _shopDataServiceMock = new();
 
+    private readonly Mock<IImportSettingsProvider> _importSettingsProviderMock = new();
+
     public ShopImportWorkerTests(ITestOutputHelper output)
     {
         _output = output;
 
         _settingsAdapterMock
             .Setup(a => a.GetAllShopImportSettings(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<string, IShopImportSettings>());
+            .ReturnsAsync(new Dictionary<string, IImportSettings>());
 
         _loggerMock.Setup(l => l.Log(It.Is<LogLevel>(logLevel => logLevel == LogLevel.Error),
         It.IsAny<EventId>(),
@@ -66,6 +69,7 @@ public class ShopImportWorkerTests
         return new ShopImportWorker(
             _loggerMock.Object,
             _shopDataServiceMock.Object,
+            _importSettingsProviderMock.Object,
             _eventMessageReceiverMock.Object,
             _ackReceiverMock.Object,
             _senderMock.Object,
@@ -81,14 +85,18 @@ public class ShopImportWorkerTests
     private void OutputError(ErrorLogMessage errorLogMessage)
     {
         _output.WriteLine(errorLogMessage.Message);
-        _output.WriteLine(errorLogMessage.Exception.Message);
-        _output.WriteLine(errorLogMessage.Exception.StackTrace);
+        if (errorLogMessage.Exception != null)
+        {
+            _output.WriteLine(errorLogMessage.Exception.Message);
+            _output.WriteLine(errorLogMessage.Exception.StackTrace);
+        }
         _output.WriteLine(string.Empty);
     }
 
     [Fact]
     public async Task ExecuteAsync_StartsReceiver_RegistersServiceStartHandler_And_LogsConnection()
     {
+        // Arrange
         Func<Guid, Task>? startHandler = null;
         _eventMessageReceiverMock
             .Setup(r => r.On<Guid>(It.IsAny<string>(), It.IsAny<Func<Guid, Task>>()))
@@ -109,13 +117,18 @@ public class ShopImportWorkerTests
 
         try
         {
+            // Act
             await worker.StartAsync(CancellationToken.None);
 
-            await Task.Delay(500);
+            // Wait for ExecuteAsync to complete its initialization
+            if (worker.ExecuteTask != null)
+                await worker.ExecuteTask;
 
             // Assert
             _eventMessageReceiverMock.Verify(r => r.Start(It.IsAny<CancellationToken>()), Times.Once);
-            _eventMessageReceiverMock.Verify(r => r.On(It.IsAny<string>(), It.IsAny<Func<ServiceMessage, Task>>()));
+            _eventMessageReceiverMock.Verify(r => r.On<Guid>(
+                Alchemist.Messages.Common.Messages.ServiceStart,
+                It.IsAny<Func<Guid, Task>>()));
 
             // logger should have been called with "Import service connected to messaging host."
             _loggerMock.Verify(l => l.Log(
@@ -139,24 +152,43 @@ public class ShopImportWorkerTests
     }
 
     [Fact]
-    public async Task StartHandler_InvokesStartServiceCommand_And_Logs()
+    public async Task ExecuteAsync_WithSettings_CreatesService_And_StartsIt()
     {
-        Func<ServiceMessage, Task>? startHandler = null;
-        _eventMessageReceiverMock
-            .Setup(r => r.On<ServiceMessage>(It.Is<string>(s => s == Alchemist.Messages.Common.Messages.ServiceStarting), It.IsAny<Func<ServiceMessage, Task>>()))
-            .Callback<string, Func<ServiceMessage, Task>>((_, h) => startHandler = h);
-
+        // Arrange
         var serviceGuid = Guid.NewGuid();
         var startServiceName = "Service_" + serviceGuid.ToString();
 
-        var shopImportSettingsMock = new Mock<IProductShopImportSettings>();
-        shopImportSettingsMock.Setup(s => s.ShopName).Returns(startServiceName);
-        shopImportSettingsMock.Setup(s => s.ShopUrl).Returns("http://test.local");
-        shopImportSettingsMock.Setup(s => s.IsAggregate).Returns(false);
+        var shopImportSettings = new ProductShopImportSettings
+        {
+            ShopName = startServiceName,
+            ShopUrl = "http://test.local",
+            ProductUrlFormat = "http://test.local/api/products",
+            IsAggregate = false
+        };
 
         _settingsAdapterMock
             .Setup(a => a.GetAllShopImportSettings(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<string, IShopImportSettings>() { { startServiceName, shopImportSettingsMock.Object } });
+            .ReturnsAsync(new Dictionary<string, IImportSettings> { { startServiceName, shopImportSettings } });
+
+        _importSettingsProviderMock
+            .Setup(p => p.TryGet<ProductShopImportSettings>(
+                It.IsAny<IImportSettings>(),
+                out It.Ref<ProductShopImportSettings>.IsAny,
+                out It.Ref<Exception>.IsAny))
+            .Returns((IImportSettings settings, out ProductShopImportSettings? value, out Exception? exception) =>
+            {
+                value = settings as ProductShopImportSettings;
+                exception = null;
+                return value != null;
+            });
+
+        _importSettingsProviderMock
+            .Setup(p => p.TryGet<bool>(It.IsAny<IImportSettings>(), "IsAggregate", out It.Ref<bool>.IsAny))
+            .Returns((IImportSettings settings, string key, out bool value) =>
+            {
+                value = false;
+                return true;
+            });
 
         var shopMock = new Mock<IShop>();
         shopMock.Setup(s => s.Id).Returns(1);
@@ -164,52 +196,59 @@ public class ShopImportWorkerTests
         shopMock.Setup(s => s.Url).Returns("http://test.local");
 
         _shopDataServiceMock
+            .Setup(d => d.GetShopByName(startServiceName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IShop?)null);
+
+        _shopDataServiceMock
             .Setup(d => d.CreateShop(It.IsAny<IShop>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(shopMock.Object);
 
-        _eventMessageReceiverMock
-            .Setup(r => r.Start(It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
         _addImportServiceCommandHandlerMock
-            .Setup(r => r.Handle(It.Is<AddImportServiceCommand>(c => c.Name == startServiceName), It.IsAny<CancellationToken>()))
+            .Setup(r => r.Handle(It.IsAny<AddImportServiceCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(serviceGuid);
 
         _startServiceCommandHandlerMock
             .Setup(r => r.Handle(It.IsAny<StartServiceCommand>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
+        _eventMessageReceiverMock
+            .Setup(r => r.Start(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        _ackReceiverMock
+            .Setup(r => r.Start(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
         var worker = CreateShopImportWorker();
 
         try
         {
-            // Ensure ExecuteAsync registers the handler
+            // Act
             await worker.StartAsync(CancellationToken.None);
 
             if (worker.ExecuteTask != null)
                 await worker.ExecuteTask;
 
-            Assert.NotNull(startHandler);
+            // Assert - CreateShop should be called during model creation
+            _shopDataServiceMock.Verify(d => d.CreateShop(
+                It.Is<IShop>(s => s.Name == startServiceName && s.Url == "http://test.local"),
+                It.IsAny<CancellationToken>()), Times.Once);
 
-            _addImportServiceCommandHandlerMock.Verify(m => m.Handle(It.Is<AddImportServiceCommand>(c => c.Name == startServiceName), It.IsAny<CancellationToken>()), Times.Once);
+            // Assert - AddImportServiceCommandHandler should be called with correct name
+            _addImportServiceCommandHandlerMock.Verify(m => m.Handle(
+                It.Is<AddImportServiceCommand>(c => c.Name == startServiceName),
+                It.IsAny<CancellationToken>()), Times.Once);
 
-            // Assert mediator got StartServiceCommand with the same guid
-            _startServiceCommandHandlerMock.Verify(m => m.Handle(It.Is<StartServiceCommand>(c => c.Guid == serviceGuid), It.IsAny<CancellationToken>()), Times.Once);
+            // Assert - StartServiceCommandHandler should be called with the returned guid
+            _startServiceCommandHandlerMock.Verify(m => m.Handle(
+                It.Is<StartServiceCommand>(c => c.Guid == serviceGuid),
+                It.IsAny<CancellationToken>()), Times.Once);
 
             // Verify logger logged starting message
             _loggerMock.Verify(l => l.Log(
                 LogLevel.Information,
                 It.IsAny<EventId>(),
                 It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("Starting service with guid")),
-                null,
-                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-                Times.AtLeastOnce);
-
-            // Verify logger logged that service started (or attempted)
-            _loggerMock.Verify(l => l.Log(
-                LogLevel.Information,
-                It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("Service {Guid} started.") || v.ToString().Contains("Service")),
                 null,
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.AtLeastOnce);
@@ -225,6 +264,7 @@ public class ShopImportWorkerTests
     [Fact]
     public async Task StopAsync_StopsReceiverAndSender_And_RequestsStopAllServices()
     {
+        // Arrange
         _eventMessageReceiverMock
             .Setup(r => r.Stop(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -265,6 +305,7 @@ public class ShopImportWorkerTests
     [Fact]
     public async Task StopAsync_WhenReceiverThrows_LogsWarning_And_StillAttemptsToStopSender()
     {
+        // Arrange
         _eventMessageReceiverMock
             .Setup(r => r.Stop(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("receiver failure"));

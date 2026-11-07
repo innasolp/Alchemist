@@ -32,16 +32,18 @@ public class ShopImportWorker : BackgroundService
 
     private readonly SemaphoreSlim _shopCategorySemaphore = new(1, 1);
 
-    private List<IShopModel> ShopModels { get; } = [];
+    private BlockingCollection<IShopModel> ShopModels { get; } = [];
 
-    private readonly ConcurrentDictionary<string, IShopImportSettings> _settingsDictionary = [];
+    private readonly ConcurrentDictionary<string, IImportSettings> _settingsDictionary = [];
 
     private readonly List<ShopCategory> _pendingShopCategories = [];
 
     private readonly IShopDataService _shopDataService;
+    private readonly IImportSettingsProvider _importSettingsProvider;
 
     public ShopImportWorker(ILogger<ShopImportWorker> logger,
         IShopDataService shopDataService,
+        IImportSettingsProvider importSettingsProvider,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageReceiverKey)] IMessageReceiver eventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.AckEventMessageReceiverKey)] IAcknowlegefulMessageReceiver ackEventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageSenderKey)] IMessageSender eventMessageSender,
@@ -54,6 +56,7 @@ public class ShopImportWorker : BackgroundService
     {
         _logger = logger;
         _shopDataService = shopDataService;
+        _importSettingsProvider = importSettingsProvider;
         _eventMessageReceiver = eventMessageReceiver;
         _ackEventMessageReceiver = ackEventMessageReceiver;
         _eventMessageSender = eventMessageSender;
@@ -212,7 +215,7 @@ public class ShopImportWorker : BackgroundService
 
     private async Task OnShopSettingsCreatedAsync(string msgId, Settings.ShopSettings newShopSettings)
     {
-        if (newShopSettings.Type == ShopSettings.Interfaces.ShopSettingType.Service)
+        if (newShopSettings.Type == ShopSettingType.Service)
         {
             _logger.LogWarning($"Settings type of id={newShopSettings.Id} is Service.");
             return;
@@ -226,7 +229,7 @@ public class ShopImportWorker : BackgroundService
              ? (ShopImportSettings)newShopSettings.ToShopImportSettings<ProductShopImportSettings>()
              : newShopSettings.ToShopImportSettings<CategoryShopImportSettings>();
 
-            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings);
+            var shopModel = await _shopDataService.GetShopModelAsync(_importSettingsProvider, shopImportSettings);
 
             // var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(
             //     new AddImportServiceFromSettingsCommand(shopImportSettings));
@@ -242,10 +245,8 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
-    private async Task<IShopModel> AddShopModelAsync(IShopModel shopModel, CancellationToken cancellationToken)
+    private IShopModel AddShopModel(IShopModel shopModel)
     {
-        //var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken);
-
         if (!ShopModels.Any(s => s.Name == shopModel.Name && s.Type == shopModel.Type))
         {
             ShopModels.Add(shopModel);
@@ -263,16 +264,16 @@ public class ShopImportWorker : BackgroundService
         return shopModel;
     }
 
-    private async Task StartNewService(string name, IShopImportSettings shopImportSettings, CancellationToken cancellationToken)
+    private async Task StartNewService(string name, IImportSettings shopImportSettings, CancellationToken cancellationToken)
     {
         Guid serviceGuid;
 
         try
         {
-            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
-               ?? await _shopDataService.CreateShopModelAsync(shopImportSettings, cancellationToken);
+            var shopModel = await _shopDataService.GetShopModelAsync(_importSettingsProvider, shopImportSettings, cancellationToken)
+               ?? await _shopDataService.CreateShopModelAsync(_importSettingsProvider, shopImportSettings, cancellationToken);
 
-            await AddShopModelAsync(shopModel!, cancellationToken);
+            AddShopModel(shopModel);
 
             serviceGuid = await _addImportServiceCommandHandler.Handle(
                 new AddImportServiceCommand(name, shopImportSettings, shopModel),
@@ -336,9 +337,9 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
-    private async Task<Dictionary<string, IShopImportSettings>> GetAllShopImportSettingsAsync(CancellationToken cancellationToken = default)
+    private async Task<Dictionary<string, IImportSettings>> GetAllShopImportSettingsAsync(CancellationToken cancellationToken = default)
     {
-        var allShopImportSettings = new Dictionary<string, IShopImportSettings>(StringComparer.OrdinalIgnoreCase);
+        var allShopImportSettings = new Dictionary<string, IImportSettings>(StringComparer.OrdinalIgnoreCase);
         foreach (var adapter in _initSettingsAdapters)
         {
             var shopImportSettings = await adapter.GetAllShopImportSettings(cancellationToken);

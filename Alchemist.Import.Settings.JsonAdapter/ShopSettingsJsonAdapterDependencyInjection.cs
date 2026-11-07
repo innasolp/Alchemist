@@ -1,20 +1,28 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Text.Json.Nodes;
+using Import.Settings.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Alchemist.Import.Settings.JsonAdapter;
 
 public static class ShopSettingsJsonAdapterDependencyInjection
 {
-    public static IServiceCollection AddSettingsJsonAdapter<TShopImportSettings>
+    public static IServiceCollection AddSettingsJsonAdapter
         (this IServiceCollection services, string jsonFilePath)
-        where TShopImportSettings : class, IShopImportSettings
     {
-        return services.AddSingleton<ISettingsAdapter>(new ShopSettingsJsonAdapter<TShopImportSettings>(jsonFilePath));
+        return services.AddSingleton<ISettingsAdapter>(sd =>
+        {
+            var settingsLoader = sd.GetRequiredService<ISettingsLoader<JsonObject>>();
+            return new ShopSettingsJsonAdapter(jsonFilePath, settingsLoader);
+        });
     }
 
-    public static IServiceCollection AddKeyedSettingsJsonAdapter<TShopImportSettings>
+    public static IServiceCollection AddKeyedSettingsJsonAdapter
         (this IServiceCollection services, string jsonFilePath, object key)
-        where TShopImportSettings : class, IShopImportSettings
     {
-        return services.AddKeyedSingleton<ISettingsAdapter>(key, new ShopSettingsJsonAdapter<TShopImportSettings>(jsonFilePath));
+        return services.AddKeyedSingleton<ISettingsAdapter>(key, (sd, key) =>
+        {
+            var settingsLoader = sd.GetRequiredKeyedService<ISettingsLoader<JsonObject>>(key);
+            return new ShopSettingsJsonAdapter(jsonFilePath, settingsLoader);
+        });
     }
 }

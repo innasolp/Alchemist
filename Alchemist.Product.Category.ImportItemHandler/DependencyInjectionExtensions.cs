@@ -1,5 +1,4 @@
 ﻿using Import.Catalog.Category.Factory.Interfaces;
-using Import.Catalog.Category.Interfaces;
 using BackgroundTaskQueue;
 using Message.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,13 +12,13 @@ public static class DependencyInjectionExtensions
         return action(services, ServiceKeys.ImportCategoryMessageSenderKey);
     }
 
-    public static IServiceCollection AddCategoryQueueItemHandler(this IServiceCollection services, object messageSenderKey)
+    public static IServiceCollection AddCategoryQueueItemHandler(this IServiceCollection services, object messageSenderKey, string methodName)
     {
-        return services.AddSingleton<ICategoryItemHandlerFactory<Category>>((serviceProvider) =>
+        return services.AddSingleton<ICategoryItemHandlerFactory<Import.Catalog.Category.Interfaces.Category>>((serviceProvider) =>
         {
             var messageSender = serviceProvider.GetRequiredKeyedService<IMessageSender>(messageSenderKey);
             var taskQueue = serviceProvider.GetRequiredService<IBackgroundTaskQueue>();
-            return new CategoryQueueItemHandlerFactory(taskQueue, messageSender);
+            return new CategoryQueueItemHandlerFactory(taskQueue, messageSender, methodName);
         });
     }
 }
