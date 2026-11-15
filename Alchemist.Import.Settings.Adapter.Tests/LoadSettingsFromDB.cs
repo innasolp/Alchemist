@@ -1,6 +1,5 @@
 using Moq;
 using System.Text.Json;
-using Alchemist.Import.Settings.Extensions;
 using Alchemist.Import.Settings.Test.Model;
 using ShopSettings.Interfaces;
 using Import.Settings.Interfaces;
@@ -22,15 +21,15 @@ public class LoadSettingsFromDB
             new ShopSettings { Id = 2, ShopId = 2, Type = ShopSettingType.Product, Name="Shop2Products" },
             new ShopSettings { Id = 3, ShopId = 1, Type = ShopSettingType.Category, Name= "shop1Category" },
             new ShopSettings { Id = 4, ShopId = 2, Type = ShopSettingType.Category, Name="shop2Category" },
-            new ShopSettings { Id = 5, ShopId = 1, ParentSettingsId = 1, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.ImportService) },
-            new ShopSettings { Id = 6, ShopId = 1, ParentSettingsId = 1, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.WebLoader) },
-            new ShopSettings { Id = 7, ShopId = 1, ParentSettingsId = 2, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.ImportService) },
-            new ShopSettings { Id = 8, ShopId = 1, ParentSettingsId = 2, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.BrowserDataLoader) },
-            new ShopSettings { Id = 9, ShopId = 2, ParentSettingsId = 3, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.ImportService) },
-            new ShopSettings { Id = 10, ShopId = 2, ParentSettingsId = 3, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.RequestHeaders) },
-            new ShopSettings{ Id = 11, ShopId = 2, ParentSettingsId = 4, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.ImportService) },
-            new ShopSettings { Id = 12, ShopId = 2, ParentSettingsId = 4, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.WebLoader) },
-            new ShopSettings { Id = 14, ShopId = 2, ParentSettingsId = 4, Type = ShopSettingType.Service, Name = nameof(PrimaryServiceName.BrowserLauncher) },
+            new ShopSettings { Id = 5, ShopId = 1, ParentSettingsId = 1, Type = ShopSettingType.Service, Name = "ImportService" },
+            new ShopSettings { Id = 6, ShopId = 1, ParentSettingsId = 1, Type = ShopSettingType.Service, Name = "WebLoader" },
+            new ShopSettings { Id = 7, ShopId = 1, ParentSettingsId = 2, Type = ShopSettingType.Service, Name = "ImportService" },
+            new ShopSettings { Id = 8, ShopId = 1, ParentSettingsId = 2, Type = ShopSettingType.Service, Name = "BrowserDataLoader" },
+            new ShopSettings { Id = 9, ShopId = 2, ParentSettingsId = 3, Type = ShopSettingType.Service, Name = "ImportService" },
+            new ShopSettings { Id = 10, ShopId = 2, ParentSettingsId = 3, Type = ShopSettingType.Service, Name = "RequestHeaders" },
+            new ShopSettings{ Id = 11, ShopId = 2, ParentSettingsId = 4, Type = ShopSettingType.Service, Name = "ImportService" },
+            new ShopSettings { Id = 12, ShopId = 2, ParentSettingsId = 4, Type = ShopSettingType.Service, Name = "WebLoader" },
+            new ShopSettings { Id = 14, ShopId = 2, ParentSettingsId = 4, Type = ShopSettingType.Service, Name = "BrowserLauncher" },
             new ShopSettings{ Id = 13, ShopId = 3, Type = ShopSettingType.Product,  Name="shop3Products" },
         ];
 

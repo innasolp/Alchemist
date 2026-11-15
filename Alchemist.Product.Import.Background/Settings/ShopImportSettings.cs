@@ -1,13 +1,11 @@
 ﻿using Import.Settings.Interfaces;
 using System.Collections;
 using System.Text.Json.Serialization;
-using Alchemist.Import.Settings;
 using ShopSettings.Interfaces;
-using ShopImport.LoaderSettings;
 
 namespace Alchemist.Product.Import.Background.Settings;
 
-public abstract class ShopImportSettings : IShopImportSettings, IShopSettings, IHostSettings
+public abstract class ShopImportSettings : IShopImportSettings, IShopSettings
 {
     public bool IsAggregate { get; set; } = false;
 
@@ -36,5 +34,4 @@ public abstract class ShopImportSettings : IShopImportSettings, IShopSettings, I
     bool? IShopSettings.IsActual { get; set; }
     string IShopSettings.JsonValue { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     ShopSettingType IShopSettings.Type { get => ShopSettingType; set => throw new InvalidOperationException(); }
-    string IHostSettings.Host { get => ShopUrl; set => ShopUrl = value; }
 }

@@ -9,7 +9,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Alchemist.Common\Alchemist.Common.csproj" />
-    <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
     <ProjectReference Include="..\ShopSettings.Interfaces\ShopSettings.Interfaces.csproj" />
   </ItemGroup>
 </Project>

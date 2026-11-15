@@ -17,7 +17,6 @@
     <ProjectReference Include="..\Alchemist.BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
     <ProjectReference Include="..\Alchemist.Exceptions\Alchemist.Exceptions.csproj" />
     <ProjectReference Include="..\Alchemist.Messages.Common\Alchemist.Messages.Common.csproj" />
-    <ProjectReference Include="..\ShopImport.LoaderSettings\ShopImport.LoaderSettings.csproj" />
-  </ItemGroup>
+    </ItemGroup>
 
 </Project>

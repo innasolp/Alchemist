@@ -1,6 +1,6 @@
-﻿using Import.Settings.Interfaces;
+using Import.Settings.Interfaces;
 
-namespace Alchemist.Import.Settings;
+namespace Alchemist.Product.Import.Background.Settings;
 
 public interface IShopImportSettings : IImportSettings
 {

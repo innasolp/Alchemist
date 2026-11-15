@@ -1,7 +1,6 @@
 ﻿using Moq;
-using ShopImport.LoaderSettings;
 using WebLoader.Interfaces;
-using RequestOptions = ShopImport.LoaderSettings.RequestOptions;
+using RequestOptions = Alchemist.BrowserService.Client.RequestOptions;
 
 namespace Alchemist.BrowserService.Client.UnitTest;
 
@@ -40,9 +39,9 @@ internal static class Helper
         await client.Start(CancellationToken.None);
 
         return await client.Load(url, data, cancellationToken);
-    }    
+    }
 
-    public static async Task<Stream> LoadHostAsync(Mock<IWebLoader> webLoaderMock, string hostUrl, 
+    public static async Task<Stream> LoadHostAsync(Mock<IWebLoader> webLoaderMock, string hostUrl,
         RequestOptions? hostRequestOptions = null,
         RateLimiterOptions? rateLimiterOptions = null,
         CancellationToken cancellationToken = default)

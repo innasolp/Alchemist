@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Alchemist.Import.Settings;
-using Alchemist.Import.Settings.Extensions;
 using Alchemist.Product.Entities;
+using Alchemist.Product.Import.Background.Models;
 using Alchemist.Product.Import.Background.Settings;
 using Db.Infrastructure;
 using Import.Catalog.Product.Interfaces;
@@ -12,7 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Shop.Interfaces;
-using ShopImport.Service.Hangfire.Models;
 using ShopSettings.Interfaces;
 
 namespace Alchemist.Product.Import.Background;
@@ -225,14 +224,11 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
-            var shopImportSettings = newShopSettings.Type == ShopSettings.Interfaces.ShopSettingType.Product
-             ? (ShopImportSettings)newShopSettings.ToShopImportSettings<ProductShopImportSettings>()
-             : newShopSettings.ToShopImportSettings<CategoryShopImportSettings>();
+            var shopImportSettings = newShopSettings.Type == ShopSettingType.Product
+             ? (ShopImportSettings)newShopSettings.ToImportSettings<ProductShopImportSettings>()
+             : newShopSettings.ToImportSettings<CategoryShopImportSettings>();
 
             var shopModel = await _shopDataService.GetShopModelAsync(_importSettingsProvider, shopImportSettings);
-
-            // var guid = await _addShopImportServiceFromShopSettingsCommandHandler.Handle(
-            //     new AddImportServiceFromSettingsCommand(shopImportSettings));
 
             var guid = await _addImportServiceCommandHandler.Handle(
                 new AddImportServiceCommand(shopImportSettings.Name, shopImportSettings, shopModel));

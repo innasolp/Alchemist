@@ -1,7 +1,6 @@
-﻿using Import.Catalog.Product.Interfaces;
-using Import.Settings.Interfaces;
+using Import.Catalog.Product.Interfaces;
 
-namespace Alchemist.Import.Settings.Product;
+namespace Alchemist.Product.Import.Background.Settings;
 
 public interface ICategoryUrl
 {

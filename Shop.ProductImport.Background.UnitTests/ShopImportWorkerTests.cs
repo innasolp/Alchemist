@@ -157,11 +157,12 @@ public class ShopImportWorkerTests
         // Arrange
         var serviceGuid = Guid.NewGuid();
         var startServiceName = "Service_" + serviceGuid.ToString();
+        var shopUrl = "http://test.local";
 
         var shopImportSettings = new ProductShopImportSettings
         {
             ShopName = startServiceName,
-            ShopUrl = "http://test.local",
+            ShopUrl = shopUrl,
             ProductUrlFormat = "http://test.local/api/products",
             IsAggregate = false
         };
@@ -175,12 +176,11 @@ public class ShopImportWorkerTests
                 It.IsAny<IImportSettings>(),
                 out It.Ref<ProductShopImportSettings>.IsAny,
                 out It.Ref<Exception>.IsAny))
-            .Returns((IImportSettings settings, out ProductShopImportSettings? value, out Exception? exception) =>
-            {
-                value = settings as ProductShopImportSettings;
-                exception = null;
-                return value != null;
-            });
+          .Callback((IImportSettings settings, out ProductShopImportSettings outVal, out Exception? outException) =>
+        {
+            outVal = shopImportSettings;
+            outException = null;
+        }).Returns(true);
 
         _importSettingsProviderMock
             .Setup(p => p.TryGet<bool>(It.IsAny<IImportSettings>(), "IsAggregate", out It.Ref<bool>.IsAny))
@@ -193,10 +193,18 @@ public class ShopImportWorkerTests
         var shopMock = new Mock<IShop>();
         shopMock.Setup(s => s.Id).Returns(1);
         shopMock.Setup(s => s.Name).Returns(startServiceName);
-        shopMock.Setup(s => s.Url).Returns("http://test.local");
+        shopMock.Setup(s => s.Url).Returns(shopUrl);
+
+        _shopDataServiceMock
+            .Setup(d => d.GetShop(shopMock.Object.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IShop?)null);
 
         _shopDataServiceMock
             .Setup(d => d.GetShopByName(startServiceName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IShop?)null);
+
+        _shopDataServiceMock
+            .Setup(d => d.GetShopByUrl(shopUrl, It.IsAny<CancellationToken>()))
             .ReturnsAsync((IShop?)null);
 
         _shopDataServiceMock

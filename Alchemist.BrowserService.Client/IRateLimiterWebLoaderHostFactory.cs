@@ -1,5 +1,4 @@
 ﻿using Import.Settings.Interfaces;
-using ShopImport.LoaderSettings;
 
 namespace Alchemist.BrowserService.Client;
 

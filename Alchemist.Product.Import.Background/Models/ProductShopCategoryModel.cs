@@ -1,10 +1,10 @@
 using Import.Catalog.Product.Interfaces;
 
-namespace ShopImport.Service.Hangfire.Models;
+namespace Alchemist.Product.Import.Background.Models;
 
 internal class ProductShopCategoryModel : IProductCatalogCategory
 {
-    public string Category { get ; set; }
+    public string Category { get; set; }
 
     public int ItemId { get; set; }
 

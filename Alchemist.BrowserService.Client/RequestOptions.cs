@@ -1,6 +1,6 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
-namespace ShopImport.LoaderSettings;
+namespace Alchemist.BrowserService.Client;
 
 public enum LoadingType
 {

@@ -1,16 +1,11 @@
-﻿using Import.Settings.Interfaces;
+using Import.Settings.Interfaces;
+using ShopSettings.Interfaces;
 using System.Text.Json;
 
-namespace Alchemist.Import.Settings.Extensions;
+namespace Alchemist.Import.Settings.Test.Model;
 
 public static class ServiceExtensions
-{   
-    public static bool IsPrimaryServiceName(this string serviceName)
-    {
-        var primaryServiceNames = Common.GetPrimaryServiceNames();
-        return primaryServiceNames.Any(n => serviceName == n);
-    }
-
+{
     public static TService? GetService<TService>(this IImportSettings importSettings, string name)
         where TService : class, IServiceSettings
     {
@@ -19,6 +14,16 @@ public static class ServiceExtensions
             return service;
 
         return importSettings.Services.Values.OfType<TService>().FirstOrDefault(v => v.ServiceTypeName == name);
+    }
+
+    public static TService? GetServiceValue<TService>(this IImportSettings importSettings, string name)
+    where TService : class
+    {
+        var key = importSettings.Services.Keys.OfType<string>().FirstOrDefault(k => k == name);
+        if (key != null && importSettings.Services[key] is TService service)
+            return service;
+
+        return importSettings.Services[name] as TService;
     }
 
     public static TService GetRequiredService<TService>(this IImportSettings importSettings, string name)
@@ -34,12 +39,12 @@ public static class ServiceExtensions
             throw new InvalidOperationException($"Service with name {name} not found.");
     }
 
-    public static IServiceSettings? GetService(this IImportSettings importSettings, string name)    
+    public static IServiceSettings? GetService(this IImportSettings importSettings, string name)
     {
         return importSettings.GetService<IServiceSettings>(name);
     }
 
-    public static IServiceSettings GetRequiredService(this IImportSettings importSettings, string name)    
+    public static IServiceSettings GetRequiredService(this IImportSettings importSettings, string name)
     {
         return importSettings.GetRequiredService<IServiceSettings>(name);
     }
@@ -47,58 +52,53 @@ public static class ServiceExtensions
     public static TService? GetImportService<TService>(this IImportSettings importSettings)
         where TService : class, IServiceSettings
     {
-        return importSettings.GetService<TService>(nameof(PrimaryServiceName.ImportService));
-    }   
+        return importSettings.GetService<TService>("ImportService");
+    }
 
-    public static IServiceSettings? GetImportService(this IImportSettings importSettings)      
+    public static IServiceSettings? GetImportService(this IImportSettings importSettings)
     {
-        return importSettings.GetService(nameof(PrimaryServiceName.ImportService));
-    }   
+        return importSettings.GetService("ImportService");
+    }
 
     public static TService? GetBrowserDataLoader<TService>(this IImportSettings importSettings)
         where TService : class, IServiceSettings
     {
-        return importSettings.GetService<TService>(nameof(PrimaryServiceName.BrowserDataLoader));
+        return importSettings.GetService<TService>("BrowserDataLoader");
     }
 
     public static IServiceSettings? GetBrowserDataLoader(this IImportSettings importSettings)
     {
-        return importSettings.GetService(nameof(PrimaryServiceName.BrowserDataLoader));
+        return importSettings.GetService("BrowserDataLoader");
     }
 
     public static TService? GetBrowserLauncher<TService>(this IImportSettings importSettings)
         where TService : class, IServiceSettings
     {
-        return importSettings.GetService<TService>(nameof(PrimaryServiceName.BrowserLauncher));
+        return importSettings.GetService<TService>("BrowserLauncher");
     }
 
-    public static IServiceSettings? GetBrowserLauncher(this IImportSettings importSettings)    
+    public static IServiceSettings? GetBrowserLauncher(this IImportSettings importSettings)
     {
-        return importSettings.GetService(nameof(PrimaryServiceName.BrowserLauncher));
+        return importSettings.GetService("BrowserLauncher");
     }
 
     public static TService? GetRequestHeaders<TService>(this IImportSettings importSettings)
-        where TService : class, IServiceSettings
+        where TService : class
     {
-        return importSettings.GetService<TService>(nameof(PrimaryServiceName.RequestHeaders));
-    }
-
-    public static IServiceSettings? GetRequestHeaders(this IImportSettings importSettings)
-    {
-        return importSettings.GetService(nameof(PrimaryServiceName.RequestHeaders));
+        return importSettings.GetServiceValue<TService>("RequestHeaders");
     }
 
     public static TService? GetWebLoader<TService>(this IImportSettings importSettings)
         where TService : class, IServiceSettings
     {
-        return importSettings.GetService<TService>(nameof(PrimaryServiceName.WebLoader));
+        return importSettings.GetService<TService>("WebLoader");
     }
 
-    public static IServiceSettings? GetWebLoader(this IImportSettings importSettings)    
+    public static IServiceSettings? GetWebLoader(this IImportSettings importSettings)
     {
-        return importSettings.GetService(nameof(PrimaryServiceName.WebLoader));
+        return importSettings.GetService("WebLoader");
     }
-    
+
 
     public static bool TryGetServiceStringValue(this IImportSettings importSettings, string serviceName, out string? value)
     {
@@ -114,19 +114,28 @@ public static class ServiceExtensions
 
     public static T? GetServiceValue<T>(this IServiceSettings service)
     {
-        if(!string.IsNullOrEmpty(service.Value))
+        if (!string.IsNullOrEmpty(service.Value))
             return JsonSerializer.Deserialize<T>(service.Value);
 
-        var filePath = !string.IsNullOrEmpty(service.AssemblyPath) 
-            ? service.AssemblyPath 
+        var filePath = !string.IsNullOrEmpty(service.AssemblyPath)
+            ? service.AssemblyPath
             : service.ServiceProviderPath;
-        
-        if(!string.IsNullOrEmpty(filePath))
+
+        if (!string.IsNullOrEmpty(filePath))
         {
             var text = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<T>(text);
         }
 
         return default;
+    }
+
+    public static T? ToImportServiceSettings<T>(this IShopSettings shopSettings)
+        where T : IServiceSettings
+    {
+        var model = shopSettings.JsonValue != null
+            ? JsonSerializer.Deserialize<T>(shopSettings.JsonValue.ToString())
+            : default;
+        return model;
     }
 }

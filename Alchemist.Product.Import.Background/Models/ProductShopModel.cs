@@ -2,7 +2,7 @@ using Import.Catalog.Product.Interfaces;
 using Import.Settings.Interfaces;
 using System.Collections.Concurrent;
 
-namespace ShopImport.Service.Hangfire.Models;
+namespace Alchemist.Product.Import.Background.Models;
 
 interface IProductShopSource : IImportSource
 {

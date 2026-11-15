@@ -1,5 +1,4 @@
 ﻿using Import.Settings.Interfaces;
-using ShopImport.LoaderSettings;
 using System.Collections.Concurrent;
 using WebLoader.Interfaces;
 

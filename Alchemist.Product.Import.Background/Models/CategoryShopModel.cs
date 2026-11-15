@@ -1,13 +1,13 @@
 using Import.Catalog.Product.Interfaces;
 using Import.Settings.Interfaces;
 
-namespace ShopImport.Service.Hangfire.Models;
+namespace Alchemist.Product.Import.Background.Models;
 
 interface ICategoryShopSource : IImportSource
 {
 }
 
-interface ICategoryShopModel: IShopModel, ICategoryShopSource { }
+interface ICategoryShopModel : IShopModel, ICategoryShopSource { }
 
 internal class CategoryShopModel : ShopModel, ICategoryShopModel
 {
@@ -28,10 +28,10 @@ internal class CategoryShopModel : ShopModel, ICategoryShopModel
     }
     protected override IEnumerable<IShopModel> Split()
     {
-        foreach (var rootCategory in RootCategories)        
+        foreach (var rootCategory in RootCategories)
             yield return CreateByCategory(rootCategory);
     }
-    
+
     protected override IShopModel AddSourceItem(IProductCatalogCategory shopCategory)
     {
         RootCategories.Add(shopCategory);

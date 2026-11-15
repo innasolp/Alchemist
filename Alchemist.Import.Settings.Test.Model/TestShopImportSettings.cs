@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Alchemist.Import.Settings.Test.Model;
 
-public abstract class TestShopImportSettings : IShopImportSettings, IShopSettings
+public abstract class TestShopImportSettings : IImportSettings, IShopSettings
 {
     [JsonIgnore]
     public int Id { get; set; }
@@ -15,7 +15,7 @@ public abstract class TestShopImportSettings : IShopImportSettings, IShopSetting
     [JsonIgnore]
     public int ShopId { get; set; }
 
-    public Dictionary<string, TestImportServiceSettings> Services { get; set; } = [];    
+    public Dictionary<string, TestImportServiceSettings> Services { get; set; } = [];
 
     IDictionary IImportSettings.Services => Services;
 
@@ -33,5 +33,5 @@ public abstract class TestShopImportSettings : IShopImportSettings, IShopSetting
     string IShopSettings.JsonValue { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     ShopSettingType IShopSettings.Type { get => Type; set {; } }
 
-    public bool IsAggregate { get ; set; }
+    public bool IsAggregate { get; set; }
 }

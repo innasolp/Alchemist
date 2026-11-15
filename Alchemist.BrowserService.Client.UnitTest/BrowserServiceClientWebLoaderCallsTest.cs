@@ -1,10 +1,9 @@
 ﻿using BrowserDataLoader.Interfaces;
 using Import.Interfaces.Exceptions;
-using ShopImport.LoaderSettings;
 using Moq;
 using System.Text;
 using WebLoader.Interfaces;
-using RequestOptions = ShopImport.LoaderSettings.RequestOptions;
+using RequestOptions = Alchemist.BrowserService.Client.RequestOptions;
 
 namespace Alchemist.BrowserService.Client.UnitTest;
 
@@ -42,7 +41,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
-            It.IsAny<WebLoader.Interfaces.RequestOptions?>(), 
+            It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
             It.IsAny<CancellationToken>()))
             .ReturnsAsync((true, expectedStream));
 
@@ -67,7 +66,7 @@ public class BrowserServiceClientWebLoaderCallsTest
 
         var url = "http://example";
         var routeUrl = "http://example/api";
-        var invalidRouteUrl = $"{Guid.NewGuid()}";        
+        var invalidRouteUrl = $"{Guid.NewGuid()}";
 
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
@@ -134,7 +133,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
-            It.IsAny<WebLoader.Interfaces.RequestOptions?>(), 
+            It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
             It.IsAny<CancellationToken>()))
             .ReturnsAsync((true, expectedStream));
 
@@ -170,10 +169,10 @@ public class BrowserServiceClientWebLoaderCallsTest
         var loaderOptions = new RequestOptions { RouteUrlFormat = routeUrl };
 
         await Assert.ThrowsAnyAsync<LoaderServiceException>
-            (()=>Helper.LoadHostAsync(webLoaderMock, url, hostRequestOptions: loaderOptions, cancellationToken: CancellationToken.None));
+            (() => Helper.LoadHostAsync(webLoaderMock, url, hostRequestOptions: loaderOptions, cancellationToken: CancellationToken.None));
 
         webLoaderMock.Verify(w => w.Start(), Times.Once);
-        webLoaderMock.Verify(w => w.TryLoadFromRoute(url, 
+        webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
             It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
             It.IsAny<CancellationToken>()), Times.Once);

@@ -1,5 +1,5 @@
 ﻿
-namespace Import.Service.Infrastructure;
+namespace Alchemist.Product.Import.Background.Models;
 
 internal interface ISourceItemCollection<Tsource, TSourceItem>
 {

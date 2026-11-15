@@ -2,12 +2,11 @@
 using Import.Interfaces;
 using Import.Interfaces.Exceptions;
 using Polly.RateLimiting;
-using ShopImport.LoaderSettings;
 using System.Collections;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Web;
-using ImportRequestOptions = ShopImport.LoaderSettings.RequestOptions;
+using ImportRequestOptions = Alchemist.BrowserService.Client.RequestOptions;
 using WebLoaderRequestOptions = WebLoader.Interfaces.RequestOptions;
 
 namespace Alchemist.BrowserService.Client;

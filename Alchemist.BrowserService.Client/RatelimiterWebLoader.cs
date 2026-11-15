@@ -1,7 +1,6 @@
 ﻿using Polly;
 using Polly.RateLimiting;
 using Polly.Retry;
-using ShopImport.LoaderSettings;
 using System.Threading.RateLimiting;
 using WebLoader.Interfaces;
 

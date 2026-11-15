@@ -8,8 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>    
-    <ProjectReference Include="..\Alchemist.Import.Settings.Extensions\Alchemist.Import.Settings.Extensions.csproj" />
-    <ProjectReference Include="..\Alchemist.Import.Settings\Alchemist.Import.Settings.csproj" />
+<ProjectReference Include="..\Alchemist.Import.Settings\Alchemist.Import.Settings.csproj" />
     <ProjectReference Include="..\ShopSettings.Interfaces\ShopSettings.Interfaces.csproj" />
   </ItemGroup>
 

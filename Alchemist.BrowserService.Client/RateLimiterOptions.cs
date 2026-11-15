@@ -1,4 +1,4 @@
-﻿namespace ShopImport.LoaderSettings;
+namespace Alchemist.BrowserService.Client;
 
 public class RateLimiterOptions
 {

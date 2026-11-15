@@ -4,7 +4,7 @@ using Import.Settings.Interfaces;
 using Shop.Interfaces;
 using System.ComponentModel;
 
-namespace ShopImport.Service.Hangfire.Models;
+namespace Alchemist.Product.Import.Background.Models;
 
 enum ShopModelType
 {

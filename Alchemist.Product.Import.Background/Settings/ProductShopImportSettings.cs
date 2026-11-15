@@ -1,5 +1,4 @@
 ﻿using Import.Catalog.Product.Interfaces;
-using Alchemist.Import.Settings.Product;
 using ShopSettings.Interfaces;
 
 namespace Alchemist.Product.Import.Background.Settings;
@@ -11,7 +10,7 @@ public class CategoryUrl : ICategoryUrl
 }
 
 public class ProductShopImportSettings : ShopImportSettings, IProductShopImportSettings
-{   
+{
     public string? ProductUrlFormat { get; set; }
 
     public string? CategoryUrlFormat { get; set; }

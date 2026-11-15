@@ -2,7 +2,6 @@
 using Import.Interfaces;
 using Import.Settings.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
-using ShopImport.LoaderSettings;
 using System.Net.Http.Headers;
 
 namespace Alchemist.BrowserService.Client;

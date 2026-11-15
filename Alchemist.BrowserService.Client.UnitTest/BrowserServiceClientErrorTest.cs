@@ -4,7 +4,7 @@ using System.Net;
 using System.Text;
 using WebLoader.Common;
 using WebLoader.Interfaces;
-using RequestOptions = ShopImport.LoaderSettings.RequestOptions;
+using RequestOptions = Alchemist.BrowserService.Client.RequestOptions;
 
 namespace Alchemist.BrowserService.Client.UnitTest;
 
@@ -22,8 +22,8 @@ public class BrowserServiceClientErrorTest
             .Setup(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
             .ReturnsAsync(expectedStream);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(async ()=> 
-                await Helper.LoadAsync(webLoaderMock, "http://example", new object(), cancellationToken : CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                await Helper.LoadAsync(webLoaderMock, "http://example", new object(), cancellationToken: CancellationToken.None));
 
         webLoaderMock.Verify(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Never);
         Assert.Contains("Invalid type", exception.Message);
@@ -42,10 +42,10 @@ public class BrowserServiceClientErrorTest
 
         webLoaderMock
             .Setup(w => w.LoadFromUrl(url, It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
-            .Throws(httpRequestException);       
+            .Throws(httpRequestException);
 
         var errorMessage = $"Request error {httpRequestException.HttpRequestError}, status code {httpRequestException.StatusCode}. {httpRequestException.Message}";
-        var resultException = await Assert.ThrowsAnyAsync<LoaderServiceException>(async ()=>
+        var resultException = await Assert.ThrowsAnyAsync<LoaderServiceException>(async () =>
                 await Helper.LoadAsync(webLoaderMock, url, Array.Empty<object>(), cancellationToken: CancellationToken.None));
 
         webLoaderMock.Verify(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Once);
@@ -99,7 +99,7 @@ public class BrowserServiceClientErrorTest
 
         webLoaderMock.Verify(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Once);
         Assert.Contains(webloaderException.Message, resultException.Message);
-        Assert.Equal(LoaderServiceAction.Reset,  resultException.NeedsAction);
+        Assert.Equal(LoaderServiceAction.Reset, resultException.NeedsAction);
     }
 
     [Fact]
@@ -113,23 +113,23 @@ public class BrowserServiceClientErrorTest
 
         var url = "http://example";
         var routeUrl = "http://example/api";
-        
+
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url, It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
-                    It.IsAny<WebLoader.Interfaces.RequestOptions?>(), 
+                    It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
                     It.IsAny<CancellationToken>()))
-            .ReturnsAsync((false, expectedStream));        
+            .ReturnsAsync((false, expectedStream));
 
         var loaderOptions = new RequestOptions { RouteUrlFormat = routeUrl };
 
-        var ex = await Assert.ThrowsAnyAsync<LoaderServiceException>(async () => 
+        var ex = await Assert.ThrowsAnyAsync<LoaderServiceException>(async () =>
                 await Helper.LoadAsync(webLoaderMock, url, new object[] { loaderOptions }, cancellationToken: CancellationToken.None));
 
         Assert.Contains($"Route {routeUrl} on page {url} failed. {errorMessage}", ex.Message);
 
-        webLoaderMock.Verify(w => w.TryLoadFromRoute(url, 
-            It.Is<Func<string, bool>>(f=>f.Invoke(routeUrl)),
-            It.IsAny<WebLoader.Interfaces.RequestOptions?>(), 
+        webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
+            It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
+            It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 }
