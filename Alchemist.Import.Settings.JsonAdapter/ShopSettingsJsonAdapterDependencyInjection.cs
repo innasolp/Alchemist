@@ -19,9 +19,9 @@ public static class ShopSettingsJsonAdapterDependencyInjection
     public static IServiceCollection AddKeyedSettingsJsonAdapter
         (this IServiceCollection services, string jsonFilePath, object key)
     {
-        return services.AddKeyedSingleton<ISettingsAdapter>(key, (sd, key) =>
+        return services.AddKeyedSingleton<ISettingsAdapter>(key, (sd, serviceKey) =>
         {
-            var settingsLoader = sd.GetRequiredKeyedService<ISettingsLoader<JsonObject>>(key);
+            var settingsLoader = sd.GetRequiredKeyedService<ISettingsLoader<JsonObject>>(serviceKey);
             return new ShopSettingsJsonAdapter(jsonFilePath, settingsLoader);
         });
     }

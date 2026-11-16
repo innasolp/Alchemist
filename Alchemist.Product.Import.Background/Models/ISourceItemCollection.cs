@@ -1,7 +1,7 @@
 ﻿
 namespace Alchemist.Product.Import.Background.Models;
 
-internal interface ISourceItemCollection<Tsource, TSourceItem>
+internal interface ISourceItemCollection<TSource, TSourceItem>
 {
-    Tsource AddSourceItem(TSourceItem item);
+    TSource AddSourceItem(TSourceItem item);
 }

@@ -9,7 +9,7 @@ using Http.ErrorHandling;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Configure MVC controllers and authentication.
 builder.Services.AddControllers();
 builder.Services.AddAuthentication("https");
 

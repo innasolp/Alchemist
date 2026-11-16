@@ -7,8 +7,8 @@
     <Configurations>Debug;Release;</Configurations>
   </PropertyGroup>
 
-  <ItemGroup>    
-<ProjectReference Include="..\Alchemist.Import.Settings\Alchemist.Import.Settings.csproj" />
+  <ItemGroup>
+    <ProjectReference Include="..\Alchemist.Import.Settings\Alchemist.Import.Settings.csproj" />
     <ProjectReference Include="..\ShopSettings.Interfaces\ShopSettings.Interfaces.csproj" />
   </ItemGroup>
 

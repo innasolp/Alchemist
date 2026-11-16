@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-    <ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Import.Settings.Interfaces" Version="1.0.0.4" />
   </ItemGroup>
   <ItemGroup>

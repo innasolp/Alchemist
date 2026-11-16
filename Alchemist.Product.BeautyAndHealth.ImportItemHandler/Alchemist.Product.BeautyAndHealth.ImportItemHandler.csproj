@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-<ProjectReference Include="..\Alchemist.Product.BeautyAndHealth\Alchemist.Product.BeautyAndHealth.csproj" />
+    <ProjectReference Include="..\Alchemist.Product.BeautyAndHealth\Alchemist.Product.BeautyAndHealth.csproj" />
     <ProjectReference Include="..\Alchemist.Product.Entities\Alchemist.Product.Entities.csproj" />
     <ProjectReference Include="..\Alchemist.Product.ImportItemHandler\Alchemist.BackgroundQueueItemHandler.csproj" />
     <ProjectReference Include="..\Shop.Entities\Shop.Interfaces.csproj" />

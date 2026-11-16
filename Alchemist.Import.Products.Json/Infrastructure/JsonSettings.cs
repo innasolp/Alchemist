@@ -2,7 +2,7 @@
 
 namespace ShopImport.Catalog.Products.Infrastructure;
 
-public class JsonSettings() : IJsonSettings
+public class JsonSettings : IJsonSettings
 {
     public Dictionary<string, string[]> PropertyNodePathes { get; set; }
 

@@ -9,7 +9,7 @@ public interface IJsonSerializerOptionsFactory
   JsonSerializerOptions GetDefaultServiceSerializationOptions<T>()
     where T : IServiceSettings;
 
-  JsonSerializerOptions GetDefaultShopSettingsServiceSerializationOptions<T>()
+  JsonSerializerOptions GetDefaultShopSettingsSerializationOptions<T>()
   where T : IShopSettings;
 
   JsonSerializerOptions GetDefaultImportSettingsSerializationOptions<T>()

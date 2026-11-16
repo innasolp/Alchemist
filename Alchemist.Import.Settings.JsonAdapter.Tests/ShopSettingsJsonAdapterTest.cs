@@ -20,13 +20,14 @@ public class ShopSettingsJsonAdapterTest
         _categoryShopSettingsJsonAdapter = new ShopSettingsJsonAdapter("shopCategories.json", _settingsLoaderMock.Object);
     }
 
+    private void SetupLoad<T>() where T : IImportSettings
+        => _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>()))
+            .Returns((JsonObject json) => JsonSerializer.Deserialize<T>(json.ToString()));
+
     [Fact]
     public async Task GetAllProductShopImportSettingsSuccessWhenJsonFileIsValid()
     {
-        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
-        {
-            return JsonSerializer.Deserialize<TestProductShopImportSettings>(json.ToString());
-        });
+        SetupLoad<TestProductShopImportSettings>();
 
         var shopSettings = (await _productShopSettingsJsonAdapter.GetAllShopImportSettings()).ToDictionary(s => s.Key, s => s.Value as TestShopImportSettings);
         Assert.NotNull(shopSettings);
@@ -34,22 +35,19 @@ public class ShopSettingsJsonAdapterTest
         Assert.Equal(2, shopSettings.Count(s => s.Value.Type == ShopSettingType.Product));
         Assert.Equal(0, shopSettings.Count(s => s.Value.Type == ShopSettingType.Category));
 
-        var ozonProducts = shopSettings.Where(s => s.Value.Type == ShopSettingType.Product && s.Value.ShopUrl.Contains("ozon", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
-        Assert.NotNull(ozonProducts.Value);
-        ShopSettingsAsserts.AssertBrowserWebLoaderShopSettings<TestImportServiceSettings>(ozonProducts.Value);
-        var goldAppleProducts = shopSettings.Where(s => s.Value.Type == ShopSettingType.Product
+        var ozonProduct = shopSettings.Where(s => s.Value.Type == ShopSettingType.Product && s.Value.ShopUrl.Contains("ozon", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+        Assert.NotNull(ozonProduct.Value);
+        ShopSettingsAsserts.AssertBrowserWebLoaderShopSettings<TestImportServiceSettings>(ozonProduct.Value);
+        var goldAppleProduct = shopSettings.Where(s => s.Value.Type == ShopSettingType.Product
             && s.Value.ShopUrl.Contains("goldapple", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
-        Assert.NotNull(goldAppleProducts.Value);
-        ShopSettingsAsserts.AssertHttpRequestLoaderShopSettings<TestImportServiceSettings>(goldAppleProducts.Value);
+        Assert.NotNull(goldAppleProduct.Value);
+        ShopSettingsAsserts.AssertHttpRequestLoaderShopSettings<TestImportServiceSettings>(goldAppleProduct.Value);
     }
 
     [Fact]
     public async Task GetAllCategoryShopImportSettingsSuccessWhenJsonFileIsValid()
     {
-        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
-        {
-            return JsonSerializer.Deserialize<TestCategoryShopImportSettings>(json.ToString());
-        });
+        SetupLoad<TestCategoryShopImportSettings>();
 
         var allShopImportSettings = await _categoryShopSettingsJsonAdapter.GetAllShopImportSettings();
         var shopSettings = allShopImportSettings.ToDictionary(s => s.Key, s => s.Value as TestShopImportSettings);
@@ -71,24 +69,18 @@ public class ShopSettingsJsonAdapterTest
     [Fact]
     public async Task GetShopImportSettingsProductsSuccessWhenLoadingFromJsonByValidNames()
     {
-        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
-        {
-            return JsonSerializer.Deserialize<TestProductShopImportSettings>(json.ToString());
-        });
+        SetupLoad<TestProductShopImportSettings>();
 
         var shopSettings = await _productShopSettingsJsonAdapter.GetShopImportSettings("Ozon");
         Assert.NotNull(shopSettings);
-        var prdouctShopSettings = Assert.IsType<TestProductShopImportSettings>(shopSettings);
-        Assert.Contains("ozon", prdouctShopSettings.ShopUrl);
+        var productShopSettings = Assert.IsType<TestProductShopImportSettings>(shopSettings);
+        Assert.Contains("ozon", productShopSettings.ShopUrl);
     }
 
     [Fact]
     public async Task GetShopImportSettingsCategoriessSuccessWhenLoadingFromJsonByValidNames()
     {
-        _settingsLoaderMock.Setup(l => l.Load(It.IsAny<JsonObject>())).Returns((JsonObject json) =>
-        {
-            return JsonSerializer.Deserialize<TestCategoryShopImportSettings>(json.ToString());
-        });
+        SetupLoad<TestCategoryShopImportSettings>();
         var shopSettings = await _categoryShopSettingsJsonAdapter.GetShopImportSettings("GoldAppleCategories");
         Assert.NotNull(shopSettings);
         var categoryShopSettings = Assert.IsType<TestCategoryShopImportSettings>(shopSettings);

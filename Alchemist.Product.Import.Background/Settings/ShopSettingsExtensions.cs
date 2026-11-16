@@ -8,14 +8,21 @@ public static class ShopImportSettingExtension
 {
     public static IShopImportSettings ToShopImportSettings(this IImportSettings shopImportSettings, IImportSettingsProvider importSettingsProvider)
     {
-        return importSettingsProvider.TryGet<ProductShopImportSettings>(shopImportSettings, out var productShopImportSettings, out var productShopImportSettingsException)
-          && !string.IsNullOrEmpty(productShopImportSettings?.ProductUrlFormat)
-          ? productShopImportSettings
-          : importSettingsProvider.TryGet<CategoryShopImportSettings>(shopImportSettings, out var categoryShopImportSettings, out var categoryShopImportSettingsException)
-          && !string.IsNullOrEmpty(categoryShopImportSettings?.CategorySourceUrl)
-            ? categoryShopImportSettings
-            : throw new InvalidOperationException($"Invalid shop settings type {shopImportSettings.GetType().Name}"
-                        , GetAggregateException([productShopImportSettingsException, categoryShopImportSettingsException]));
+        if (importSettingsProvider.TryGet<ProductShopImportSettings>(shopImportSettings, out var productShopImportSettings, out var productShopImportSettingsException)
+            && !string.IsNullOrEmpty(productShopImportSettings?.ProductUrlFormat))
+        {
+            return productShopImportSettings;
+        }
+
+        if (importSettingsProvider.TryGet<CategoryShopImportSettings>(shopImportSettings, out var categoryShopImportSettings, out var categoryShopImportSettingsException)
+            && !string.IsNullOrEmpty(categoryShopImportSettings?.CategorySourceUrl))
+        {
+            return categoryShopImportSettings;
+        }
+
+        throw new InvalidOperationException(
+            $"No valid shop import settings found for type {shopImportSettings.GetType().Name}",
+            GetAggregateException([productShopImportSettingsException, categoryShopImportSettingsException]));
     }
 
     internal static T? ToShopImportSettings<T>(this IShopSettings shopSettings)

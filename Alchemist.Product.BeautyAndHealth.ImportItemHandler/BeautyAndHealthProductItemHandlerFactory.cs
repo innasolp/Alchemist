@@ -15,7 +15,7 @@ internal class BeautyAndHealthProductItemHandlerFactory(IBackgroundTaskQueue bac
     {
         if (!importSettingsProvider.TryGetService<JsonSettings>(importSettings, ProductJsonSettings, out var productJsonSettings)
             || productJsonSettings is null)
-            throw new Exception();
+            throw new InvalidOperationException($"{ProductJsonSettings} not found or invalid.");
 
         return new BeautyAndHealthProductQueueItemHandler(backgroundTaskQueue, messageSender, methodName, productJsonSettings);
     }

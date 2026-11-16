@@ -7,6 +7,7 @@
     "csharp.debug.symbolOptions.searchNuGetOrgSymbolServer": true,
     "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true,
     "csharp.debug.symbolOptions.moduleFilter.mode": "loadOnlyIncluded",
+    // Only load symbols for these specific assemblies. Update this list when adding new modules.
     "csharp.debug.symbolOptions.moduleFilter.includedModules": [
         "BrowserDataLoader.Interfaces.dll",
         "BrowserDataLoader.Firefox.Windows.dll",

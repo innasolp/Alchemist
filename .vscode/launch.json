@@ -14,7 +14,7 @@
             "name": "C#: Alchemist.BrowserService.Client.UnitTest",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.BrowserService.Client.UnitTest\\Alchemist.BrowserService.Client.UnitTest.csproj",
+            "projectPath": "${workspaceFolder}/Alchemist.BrowserService.Client.UnitTest/Alchemist.BrowserService.Client.UnitTest.csproj",
             "launchProfileName": "Alchemist.BrowserService.Client.UnitTest",
             "launchConfigurationId": "Alchemist.BrowserService.Client.UnitTest",
             "justMyCode": false

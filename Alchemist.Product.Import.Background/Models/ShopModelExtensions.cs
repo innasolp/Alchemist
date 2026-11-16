@@ -16,11 +16,12 @@ internal static class ShopModelExtensions
         IShopImportSettings shopImportSettings,
         CancellationToken cancellationToken = default)
     {
-        return shopImportSettings is IProductShopImportSettings productShopImportSettings
-            ? await shopDataService.GetProductShopModelAsync(productShopImportSettings, cancellationToken: cancellationToken)
-            : shopImportSettings is ICategoryShopImportSettings categoryShopImportSettings
-             ? await shopDataService.GetCategoryShopModelAsync(categoryShopImportSettings, cancellationToken: cancellationToken)
-             : throw new InvalidOperationException($"Invalid shop settings type {shopImportSettings.GetType().Name}");
+        return shopImportSettings switch
+        {
+            IProductShopImportSettings productShopImportSettings => await shopDataService.GetProductShopModelAsync(productShopImportSettings, cancellationToken: cancellationToken),
+            ICategoryShopImportSettings categoryShopImportSettings => await shopDataService.GetCategoryShopModelAsync(categoryShopImportSettings, cancellationToken: cancellationToken),
+            _ => throw new InvalidOperationException($"Invalid shop settings type {shopImportSettings.GetType().Name}")
+        };
     }
     internal static async Task<IShopModel> CreateShopModelAsync(this IShopDataService shopDataService,
         IShopImportSettings shopImportSettings,
@@ -67,8 +68,7 @@ internal static class ShopModelExtensions
                 }
 
                 if (shopCategories.Count > 0)
-                    shopCategories?.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
-                //todo
+                    shopCategories.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
                 else
                     shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.Item, Path = c.Url }));
             }
