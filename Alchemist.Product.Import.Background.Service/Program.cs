@@ -46,6 +46,7 @@ using WebLoader.Playwright.ChromiumPatchright;
 using Import.TreeItem;
 using Import.TreeItem.Json;
 using Import.TreeItem.Html;
+using Alchemist.Product.Import.Background.Settings;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -174,8 +175,8 @@ static void ClearRedisDataBase(string hangfireConnectionString)
 
 static void AddShopImporters(IServiceCollection services, IConfiguration configuration)
 {
-    services.AddImportServiceLogFactory((logger, name, shopModel, settings) =>
-            GetHangfireConsoleLogger(GetShopImportServiceCoreLogger(logger, name, settings)));
+    services.AddImportServiceLogFactory((logger, name, shopModel, settingsProvider, settings) =>
+            GetHangfireConsoleLogger(GetShopImportServiceCoreLogger(logger, name, settingsProvider, settings)));
 
     services.AddProductJsonStatefulService();
     services.AddProductJsonPagingStatefulService();
@@ -193,13 +194,13 @@ static void AddShopImporters(IServiceCollection services, IConfiguration configu
     services.AddSingleton<IServiceStateRepositoryFactory, ServiceStateInMemoryRepositoryFactory>();
 }
 
-static Microsoft.Extensions.Logging.ILogger GetShopImportServiceCoreLogger(Microsoft.Extensions.Logging.ILogger logger, string name, IImportSettings settings)
+static Microsoft.Extensions.Logging.ILogger GetShopImportServiceCoreLogger(Microsoft.Extensions.Logging.ILogger logger, string name,
+ IImportSettingsProvider importSettingsProvider, IImportSettings settings)
 {
-    var shopSettingsType = settings is IShopSettings shopSettings && shopSettings != null ? shopSettings.Type : ShopSettingType.Service;
-
+    var shopImportSettings = settings.ToShopImportSettings(importSettingsProvider);
     return new SerilogPropertyLogger(logger, new Dictionary<string, object>{
             { "ShopImportService", name },
-            { "ShopSettingsType", shopSettingsType.ToString() } });
+            { "ShopSettingsType", shopImportSettings.Type.ToString() } });
 }
 
 static Microsoft.Extensions.Logging.ILogger GetHangfireConsoleLogger(Microsoft.Extensions.Logging.ILogger logger)

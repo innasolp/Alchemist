@@ -5,7 +5,7 @@ using ShopSettings.Interfaces;
 
 namespace Alchemist.Product.Import.Background.Settings;
 
-public abstract class ShopImportSettings : IShopImportSettings, IShopSettings
+public abstract class ShopImportSettings : IShopImportSettings
 {
     public bool IsAggregate { get; set; } = false;
 

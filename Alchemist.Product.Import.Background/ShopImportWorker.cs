@@ -224,11 +224,12 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
-            var shopImportSettings = newShopSettings.Type == ShopSettingType.Product
-             ? (ShopImportSettings)newShopSettings.ToImportSettings<ProductShopImportSettings>()
-             : newShopSettings.ToImportSettings<CategoryShopImportSettings>();
+            IShopImportSettings? shopImportSettings = (newShopSettings.Type == ShopSettingType.Product
+             ? (IShopImportSettings?)newShopSettings.ToShopImportSettings<ProductShopImportSettings>()
+             : newShopSettings.ToShopImportSettings<CategoryShopImportSettings>())
+             ?? throw new InvalidOperationException($"{nameof(newShopSettings)} cannot be converted to a valid Import Setting");
 
-            var shopModel = await _shopDataService.GetShopModelAsync(_importSettingsProvider, shopImportSettings);
+            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings);
 
             var guid = await _addImportServiceCommandHandler.Handle(
                 new AddImportServiceCommand(shopImportSettings.Name, shopImportSettings, shopModel));
@@ -260,19 +261,21 @@ public class ShopImportWorker : BackgroundService
         return shopModel;
     }
 
-    private async Task StartNewService(string name, IImportSettings shopImportSettings, CancellationToken cancellationToken)
+    private async Task StartNewService(string name, IImportSettings importSettings, CancellationToken cancellationToken)
     {
         Guid serviceGuid;
 
         try
         {
-            var shopModel = await _shopDataService.GetShopModelAsync(_importSettingsProvider, shopImportSettings, cancellationToken)
-               ?? await _shopDataService.CreateShopModelAsync(_importSettingsProvider, shopImportSettings, cancellationToken);
+            var shopImportSettings = importSettings.ToShopImportSettings(_importSettingsProvider);
+
+            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
+               ?? await _shopDataService.CreateShopModelAsync(shopImportSettings, cancellationToken);
 
             AddShopModel(shopModel);
 
             serviceGuid = await _addImportServiceCommandHandler.Handle(
-                new AddImportServiceCommand(name, shopImportSettings, shopModel),
+                new AddImportServiceCommand(name, importSettings, shopModel),
                  cancellationToken);
         }
         catch (Exception e)
