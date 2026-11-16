@@ -1,8 +1,5 @@
-﻿using Alchemist.Import.Settings.Extensions;
-using Alchemist.Product.Data;
+﻿using Alchemist.Product.Data;
 using System.Text.Json;
-
-using SettingsCommon = Alchemist.Import.Settings.Extensions.Common;
 
 namespace Alchemist.Settings.RestAPI.Test;
 
@@ -43,8 +40,7 @@ public static class TestRepository
     public static List<Product.Data.ShopSettings> CreateShopSettingsServicesTestData(int shopId, int parentId)
     {
         var serviceSettings = new List<Product.Data.ShopSettings>();
-        var primaryServiceNames = SettingsCommon.GetPrimaryServiceNames().ToList();
-        primaryServiceNames.RemoveAll(n => n == nameof(PrimaryServiceName.RequestHeaders));
+        var primaryServiceNames = new string[] { "WebLoader", "ImportService", "BrowserDataLoader" };
         foreach (var primaryServiceName in primaryServiceNames)
         {
             var primaryService = CreateShopSettingsService(primaryServiceName, shopId, parentId);
