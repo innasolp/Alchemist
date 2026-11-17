@@ -1,6 +1,6 @@
-﻿using Alchemist.Product.Data;
-using Alchemist.Test.DBApiWebAppFactory.Configuration;
-using Alchemist.Test.Server.Fixtures;
+﻿using ShopImport.Product.Data;
+using ShopImport.Test.DBApiWebAppFactory.Configuration;
+using ShopImport.Test.Server.Fixtures;
 using Test.PostgresqlTestContainer;
 
 namespace Shop.API.Test.Infrastructure;
@@ -25,7 +25,7 @@ public abstract class ShopApiConfigurationWebAppFactory : TestWebAppKestrelFacto
 
     protected static void FillTestData(AlchemyContext dbContext)
     {
-        dbContext.Shops.Add(new Alchemist.Product.Data.Shop { Name = "TestShop", Url = "https://testshop1" });
+        dbContext.Shops.Add(new ShopImport.Product.Data.Shop { Name = "TestShop", Url = "https://testshop1" });
         dbContext.SaveChanges();
     }
 

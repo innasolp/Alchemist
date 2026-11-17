@@ -1,5 +1,5 @@
-﻿using Alchemist.Test.Log;
-using Alchemist.Test.Server.Fixtures;
+﻿using ShopImport.Test.Log;
+using ShopImport.Test.Server.Fixtures;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -68,7 +68,7 @@ public class ShopApiLoggingIntegrationTest(ShopAPIConfigurationLoggingWebAppFact
     [Fact]
     public async Task LogOnCreateShopResponseInternalErrorAsync()
     {
-        var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
+        var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
 
         try
         {

@@ -1,7 +1,7 @@
-﻿using Alchemist.Product.SignalR;
-using Alchemist.Test.Log;
-using Alchemist.Test.Server.Fixtures;
-using Alchemist.Test.SignalRWebAppFactory;
+﻿using ShopImport.Product.SignalR;
+using ShopImport.Test.Log;
+using ShopImport.Test.Server.Fixtures;
+using ShopImport.Test.SignalRWebAppFactory;
 using Message.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -71,7 +71,7 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
     [Fact]
     public async Task LogInfoAckSendMessageOnCreateShopAsync()
     {
-        var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew" };
+        var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew" };
 
         IAcknowlegefulMessageSender? testMessageSender = null;
         
@@ -89,14 +89,14 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
         {
             var shopAPIHttpClient = WebAppFactory.GetHostHttpClient();
 
-            async Task shopCreatedAsync(string msgId, Alchemist.Product.Data.Shop shop)
+            async Task shopCreatedAsync(string msgId, ShopImport.Product.Data.Shop shop)
             {
                 messageId = msgId;                
             }
             using var cancellationTokenSource = new CancellationTokenSource();
             await using var testMessageReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "events");
             await testMessageReceiver.Start();
-            await testMessageReceiver.On<Alchemist.Product.Data.Shop>(Alchemist.Messages.Common.Messages.ShopCreated, shopCreatedAsync);
+            await testMessageReceiver.On<ShopImport.Product.Data.Shop>(ShopImport.Messages.Common.Messages.ShopCreated, shopCreatedAsync);
 
             testMessageSender = WebAppFactory.Services.GetRequiredService<IAcknowlegefulMessageSender>();
             testMessageSender.AcknowlegeCallbackAsync += shopCreatedAckAsync;
@@ -131,7 +131,7 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
     [Fact]
     public async Task LogErrorSendMessageOnCreateInvalidShopAsync()
     {
-        var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
+        var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
 
         try
         {

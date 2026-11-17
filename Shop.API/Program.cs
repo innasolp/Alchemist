@@ -1,8 +1,8 @@
-using Alchemist.Common;
-using Alchemist.Log.Extensions;
-using Alchemist.Product.Data;
-using Alchemist.Product.Data.Postgresql;
-using Alchemist.WebApp.Api.Common;
+﻿using ShopImport.Common;
+using ShopImport.Log.Extensions;
+using ShopImport.Product.Data;
+using ShopImport.Product.Data.Postgresql;
+using ShopImport.WebApp.Api.Common;
 using BackgroundTaskQueue;
 using CustomConfigurationProvider;
 using CustomJsonConfigurationProvider;
@@ -98,7 +98,7 @@ static Serilog.ILogger AddLogging(IConfiguration configuration, ILoggingBuilder 
 {
     var logPath = $"{Utils.GetAppPath()}/Logs";
     var logContextFile = "log.property.json";
-    var serviceName = "Alchemist.Shop.RestAPI";
+    var serviceName = "ShopImport.Shop.RestAPI";
 
     var loggerConfiguration = new LoggerConfiguration().ReadFrom.Configuration(configuration);
 

@@ -1,4 +1,4 @@
-using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure.EF;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
@@ -51,7 +51,7 @@ public class HandlersTests
         var dbName = nameof(GetShopSettingsByShopIdHandler_ReturnsShop_WhenExists);
         await using var ctx = CreateContext(dbName);
 
-        var shopSettings = new Alchemist.Product.Data.ShopSettings { ShopId = 5, Name = "n", IsActual = true, JsonValue = "{}", Type = ShopSettingType.Category };
+        var shopSettings = new ShopImport.Product.Data.ShopSettings { ShopId = 5, Name = "n", IsActual = true, JsonValue = "{}", Type = ShopSettingType.Category };
         ctx.ShopSettings.Add(shopSettings);
         await ctx.SaveChangesAsync();
 
@@ -69,12 +69,12 @@ public class HandlersTests
         var dbName = nameof(GetChildSettingsHandler_ReturnsChildren);
         await using var ctx = CreateContext(dbName);
 
-        var parent = new Alchemist.Product.Data.ShopSettings { ShopId = 1, Name = "p", JsonValue = "{}", Type = ShopSettingType.Category };
+        var parent = new ShopImport.Product.Data.ShopSettings { ShopId = 1, Name = "p", JsonValue = "{}", Type = ShopSettingType.Category };
         await ctx.AddAsync(parent);
         await ctx.SaveChangesAsync();
 
-        var child1 = new Alchemist.Product.Data.ShopSettings { ParentSettingsId = parent.Id, ShopId = 1, Name = "c1", JsonValue = "{}", Type = ShopSettingType.Category };
-        var child2 = new Alchemist.Product.Data.ShopSettings { ParentSettingsId = parent.Id, ShopId = 1, Name = "c2", JsonValue = "{}", Type = ShopSettingType.Category };
+        var child1 = new ShopImport.Product.Data.ShopSettings { ParentSettingsId = parent.Id, ShopId = 1, Name = "c1", JsonValue = "{}", Type = ShopSettingType.Category };
+        var child2 = new ShopImport.Product.Data.ShopSettings { ParentSettingsId = parent.Id, ShopId = 1, Name = "c2", JsonValue = "{}", Type = ShopSettingType.Category };
         await ctx.AddRangeAsync(child1, child2);
         await ctx.SaveChangesAsync();
 
@@ -92,9 +92,9 @@ public class HandlersTests
         var dbName = nameof(GetAllParentShopSettingsHandler_ReturnsParents);
         await using var ctx = CreateContext(dbName);
 
-        var p1 = new Alchemist.Product.Data.ShopSettings { ShopId = 1, Name = "p1", JsonValue = "{}", Type = ShopSettingType.Category };
-        var p2 = new Alchemist.Product.Data.ShopSettings { ShopId = 2, Name = "p2", JsonValue = "{}", Type = ShopSettingType.Category };
-        var child = new Alchemist.Product.Data.ShopSettings { ParentSettingsId = 1, ShopId = 1, Name = "c", JsonValue = "{}", Type = ShopSettingType.Category };
+        var p1 = new ShopImport.Product.Data.ShopSettings { ShopId = 1, Name = "p1", JsonValue = "{}", Type = ShopSettingType.Category };
+        var p2 = new ShopImport.Product.Data.ShopSettings { ShopId = 2, Name = "p2", JsonValue = "{}", Type = ShopSettingType.Category };
+        var child = new ShopImport.Product.Data.ShopSettings { ParentSettingsId = 1, ShopId = 1, Name = "c", JsonValue = "{}", Type = ShopSettingType.Category };
         await ctx.AddRangeAsync(p1, p2, child);
         await ctx.SaveChangesAsync();
 
@@ -115,7 +115,7 @@ public class HandlersTests
         var uow = new EFUnitOfWork<AlchemyContext>(ctx);
         var handler = new SaveShopSettingsCommandHandler(ctx, uow);
 
-        var entity = new Alchemist.Product.Data.ShopSettings { ShopId = 10, Name = "new", JsonValue = "{}", Type = ShopSettingType.Category };
+        var entity = new ShopImport.Product.Data.ShopSettings { ShopId = 10, Name = "new", JsonValue = "{}", Type = ShopSettingType.Category };
         await handler.Handle(new SaveShopSettingsCommand(entity), CancellationToken.None);
 
         var saved = await ctx.ShopSettings.FirstOrDefaultAsync(s => s.ShopId == 10);
@@ -132,9 +132,9 @@ public class HandlersTests
         var uow = new EFUnitOfWork<AlchemyContext>(ctx);
         var handler = new SaveShopSettingsWithChildrenCommandHandler(ctx, uow);
 
-        var parent = new Alchemist.Product.Data.ShopSettings { ShopId = 20, Name = "parent", JsonValue = "{}", Type = ShopSettingType.Category };
-        var s1 = new Alchemist.Product.Data.ShopSettings { ShopId = 20, Name = "s1", JsonValue = "{}", Type = ShopSettingType.Service };
-        var s2 = new Alchemist.Product.Data.ShopSettings { ShopId = 20, Name = "s2", JsonValue = "{}", Type = ShopSettingType.Service };
+        var parent = new ShopImport.Product.Data.ShopSettings { ShopId = 20, Name = "parent", JsonValue = "{}", Type = ShopSettingType.Category };
+        var s1 = new ShopImport.Product.Data.ShopSettings { ShopId = 20, Name = "s1", JsonValue = "{}", Type = ShopSettingType.Service };
+        var s2 = new ShopImport.Product.Data.ShopSettings { ShopId = 20, Name = "s2", JsonValue = "{}", Type = ShopSettingType.Service };
 
         await handler.Handle(new SaveShopSettingsWithChildrenCommand(parent, new[] { s1, s2 }), CancellationToken.None);
 
@@ -151,7 +151,7 @@ public class HandlersTests
         var dbName = nameof(GetShopSettingsByShopIdHandler_ReturnsNull_WhenNotExists);
         await using var ctx = CreateContext(dbName);
 
-        var shopSettings = new Alchemist.Product.Data.ShopSettings { ShopId = 5, Name = "n", IsActual = true, JsonValue = "{}", Type = ShopSettingType.Category };
+        var shopSettings = new ShopImport.Product.Data.ShopSettings { ShopId = 5, Name = "n", IsActual = true, JsonValue = "{}", Type = ShopSettingType.Category };
         ctx.ShopSettings.Add(shopSettings);
         await ctx.SaveChangesAsync();
 
@@ -168,12 +168,12 @@ public class HandlersTests
         var dbName = nameof(GetChildSettingsHandler_ReturnsEmpty_WhenNoChildrenOfParent);
         await using var ctx = CreateContext(dbName);
 
-        var parent = new Alchemist.Product.Data.ShopSettings { ShopId = 1, Name = "p", JsonValue = "{}", Type = ShopSettingType.Category };
+        var parent = new ShopImport.Product.Data.ShopSettings { ShopId = 1, Name = "p", JsonValue = "{}", Type = ShopSettingType.Category };
         await ctx.AddAsync(parent);
         await ctx.SaveChangesAsync();
 
-        var child1 = new Alchemist.Product.Data.ShopSettings { ParentSettingsId = 4, ShopId = 1, Name = "c1", JsonValue = "{}", Type = ShopSettingType.Category };
-        var child2 = new Alchemist.Product.Data.ShopSettings { ParentSettingsId = 5, ShopId = 1, Name = "c2", JsonValue = "{}", Type = ShopSettingType.Category };
+        var child1 = new ShopImport.Product.Data.ShopSettings { ParentSettingsId = 4, ShopId = 1, Name = "c1", JsonValue = "{}", Type = ShopSettingType.Category };
+        var child2 = new ShopImport.Product.Data.ShopSettings { ParentSettingsId = 5, ShopId = 1, Name = "c2", JsonValue = "{}", Type = ShopSettingType.Category };
         await ctx.AddRangeAsync(child1, child2);
         await ctx.SaveChangesAsync();
 
@@ -190,9 +190,9 @@ public class HandlersTests
         var dbName = nameof(GetAllParentShopSettingsHandler_ReturnsEmpty_WhenAllShopSettingsAreChildren);
         await using var ctx = CreateContext(dbName);
 
-        var p1 = new Alchemist.Product.Data.ShopSettings { ShopId = 1, ParentSettingsId = 4, Name = "p1", JsonValue = "{}", Type = ShopSettingType.Category };
-        var p2 = new Alchemist.Product.Data.ShopSettings { ShopId = 2, Name = "p2", ParentSettingsId = 4, JsonValue = "{}", Type = ShopSettingType.Category };
-        var child = new Alchemist.Product.Data.ShopSettings { ParentSettingsId = 1, ShopId = 1, Name = "c", JsonValue = "{}", Type = ShopSettingType.Category };
+        var p1 = new ShopImport.Product.Data.ShopSettings { ShopId = 1, ParentSettingsId = 4, Name = "p1", JsonValue = "{}", Type = ShopSettingType.Category };
+        var p2 = new ShopImport.Product.Data.ShopSettings { ShopId = 2, Name = "p2", ParentSettingsId = 4, JsonValue = "{}", Type = ShopSettingType.Category };
+        var child = new ShopImport.Product.Data.ShopSettings { ParentSettingsId = 1, ShopId = 1, Name = "c", JsonValue = "{}", Type = ShopSettingType.Category };
         await ctx.AddRangeAsync(p1, p2, child);
         await ctx.SaveChangesAsync();
 
@@ -225,7 +225,7 @@ public class HandlersTests
         var uow = new EFUnitOfWork<AlchemyContext>(ctx);
         var handler = new SaveShopSettingsCommandHandler(ctx, uow);
 
-        var settings = new Alchemist.Product.Data.ShopSettings { ShopId = 10, Name = "new", Type = ShopSettingType.Category };
+        var settings = new ShopImport.Product.Data.ShopSettings { ShopId = 10, Name = "new", Type = ShopSettingType.Category };
         
         var ex = await Assert.ThrowsAsync<DbUpdateException>( ()=> handler.Handle(new SaveShopSettingsCommand(settings), CancellationToken.None));
 

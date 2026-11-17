@@ -7,7 +7,7 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Alchemist.Product.Data\Alchemist.Product.Data.csproj" />
+		<ProjectReference Include="..\ShopImport.Product.Data\ShopImport.Product.Data.csproj" />
         <ProjectReference Include="..\Db.Infrastructure\Db.Infrastructure.csproj" />
 	</ItemGroup>
 

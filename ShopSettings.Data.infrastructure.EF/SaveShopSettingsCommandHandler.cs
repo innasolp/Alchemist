@@ -1,4 +1,4 @@
-using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using ShopSettings.Data.Infrastructure;
@@ -29,7 +29,7 @@ public sealed class SaveShopSettingsCommandHandler(AlchemyContext context, IUnit
                 .SetProperty(s => s.ShopId, s => entity.ShopId)
                 .SetProperty(s => s.Name, s => entity.Name), cancellationToken);
 
-        Alchemist.Product.Data.ShopSettings saved;
+        ShopImport.Product.Data.ShopSettings saved;
         if (result > 0)
         {
             saved = entity;

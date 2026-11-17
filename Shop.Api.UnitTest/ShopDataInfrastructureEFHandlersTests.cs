@@ -1,4 +1,4 @@
-using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure.Requests;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,11 +25,11 @@ public class ShopDataInfrastructureEFHandlersTests
     {
         var dbName = nameof(FindShopByName_ReturnsShop_WhenExists);
         await using var ctx = CreateInMemoryContext(dbName);
-        ctx.Shops.Add(new Alchemist.Product.Data.Shop { Name = "MyShop", Url = "u" });
+        ctx.Shops.Add(new ShopImport.Product.Data.Shop { Name = "MyShop", Url = "u" });
         await ctx.SaveChangesAsync();
 
         var handler = new FindShopByNameRequestHandler(ctx);
-        var shop = await handler.Handle(new FindByNameRequest<Alchemist.Product.Data.Shop>("MyShop"), CancellationToken.None);
+        var shop = await handler.Handle(new FindByNameRequest<ShopImport.Product.Data.Shop>("MyShop"), CancellationToken.None);
 
         Assert.NotNull(shop);
         Assert.Equal("MyShop", shop!.Name);
@@ -42,7 +42,7 @@ public class ShopDataInfrastructureEFHandlersTests
         await using var ctx = CreateInMemoryContext(dbName);
 
         var handler = new FindShopByNameRequestHandler(ctx);
-        var shop = await handler.Handle(new FindByNameRequest<Alchemist.Product.Data.Shop>("DoesNotExist"), CancellationToken.None);
+        var shop = await handler.Handle(new FindByNameRequest<ShopImport.Product.Data.Shop>("DoesNotExist"), CancellationToken.None);
 
         Assert.Null(shop);
     }
@@ -52,7 +52,7 @@ public class ShopDataInfrastructureEFHandlersTests
     {
         var dbName = nameof(GetShopByUrl_ReturnsShop_WhenExists);
         await using var ctx = CreateInMemoryContext(dbName);
-        ctx.Shops.Add(new Alchemist.Product.Data.Shop { Name = "myshop", Url = "https://shop" });
+        ctx.Shops.Add(new ShopImport.Product.Data.Shop { Name = "myshop", Url = "https://shop" });
         await ctx.SaveChangesAsync();
 
         var handler = new GetShopByUrlRequestHandler(ctx);

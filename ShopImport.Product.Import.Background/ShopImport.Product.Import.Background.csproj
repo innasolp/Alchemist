@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <Configurations>Debug;Release</Configurations>
+  </PropertyGroup>  
+  <ItemGroup>
+    <PackageReference Include="Message.SignalR.HubMessage.DependencyInjection" Version="1.0.0.5" />
+    <PackageReference Include="Message.Interfaces" Version="1.0.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.4" />
+    <PackageReference Include="Json.FileExtensions" Version="1.0.0" />
+    <PackageReference Include="Mapster" Version="7.4.0" />
+    <PackageReference Include="Import.Service" Version="1.0.0.5" />
+    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShopImport.Common\ShopImport.Common.csproj" />
+    <ProjectReference Include="..\ShopImport.DependencyInjection.Common\ShopImport.DependencyInjection.Common.csproj" />
+    <ProjectReference Include="..\ShopImport.Exceptions\ShopImport.Exceptions.csproj" />
+    <ProjectReference Include="..\ShopImport.Messages.Common\ShopImport.Messages.Common.csproj" />
+    <ProjectReference Include="..\ShopImport.Product.Entities\ShopImport.Product.Entities.csproj" />
+    <ProjectReference Include="..\Shop.Entities\Shop.Interfaces.csproj" />
+    <ProjectReference Include="..\Db.Infrastructure\Db.Infrastructure.csproj" />
+    <ProjectReference Include="..\Import.Service.Infrastructure\Import.Service.Infrastructure.csproj" />
+    <ProjectReference Include="..\ShopImport.Import.Settings\ShopImport.Import.Settings.csproj" />
+  </ItemGroup>
+</Project>

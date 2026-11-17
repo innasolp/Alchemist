@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	<InvariantGlobalization>true</InvariantGlobalization>
+	<IncludeHttpRuleProtos>true</IncludeHttpRuleProtos>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />    
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+	  <PackageReference Include="Grpc.Tools" Version="2.72.0" />
+	  <PackageReference Include="Microsoft.AspNetCore.Grpc.JsonTranscoding" Version="9.0.12" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShopImport.Product.GrpcService" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShopImport.Product.GrpcService\ShopImport.Product.GrpcService.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.DBApiWebAppFactory\ShopImport.Test.DBApiWebAppFactory.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.Server.Fixtures\ShopImport.Test.Server.Fixtures.csproj" />
+    <ProjectReference Include="..\Test.PostresqlTestContainer\Test.PostgresqlTestContainer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\ShopImport.Product.GrpcService\Protos\shopimportgrpc.proto" GrpcServices="Client">
+      <Link>Protos\BackgroundTaskQueue.proto</Link>
+    </Protobuf>
+	  <Protobuf Include="$(PkgMicrosoft_AspNetCore_Grpc_JsonTranscoding)\content\protos\google\api\annotations.proto" GrpcServices="Client" ProtoRoot="$(PkgMicrosoft_AspNetCore_Grpc_JsonTranscoding)\content\protos\" />
+	  <Protobuf Include="$(PkgMicrosoft_AspNetCore_Grpc_JsonTranscoding)\content\protos\google\api\http.proto" GrpcServices="Client" ProtoRoot="$(PkgMicrosoft_AspNetCore_Grpc_JsonTranscoding)\content\protos\" />
+
+  </ItemGroup>
+
+</Project>

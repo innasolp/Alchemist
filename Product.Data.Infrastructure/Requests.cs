@@ -1,4 +1,4 @@
-﻿using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure;
 
 namespace Product.Data.Infrastructure;
@@ -7,7 +7,7 @@ public record CheckShopProductCategoryRequest(long ShopProductId, int ShopCatego
 
 public record GetShopProductCategoriesRequest(long ShopProductId) : IRequest<List<ShopProductCategory>>;
 
-public record FindProductByNameAndBrandRequest(string Name, string Brand) : IRequest<Alchemist.Product.Data.Product>;
+public record FindProductByNameAndBrandRequest(string Name, string Brand) : IRequest<ShopImport.Product.Data.Product>;
 
 public record GetShopProductByShopAndItemUrlRequest(int ShopId, string ItemUrl) : IRequest<ShopProduct>;
 

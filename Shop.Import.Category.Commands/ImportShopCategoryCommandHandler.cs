@@ -1,6 +1,6 @@
-﻿using Alchemist.Common;
-using Alchemist.Product.CategoryData;
-using Alchemist.Product.Entities;
+﻿using ShopImport.Common;
+using ShopImport.Product.CategoryData;
+using ShopImport.Product.Entities;
 using Db.Infrastructure;
 using Shop.Import.Common;
 using Shop.Interfaces;

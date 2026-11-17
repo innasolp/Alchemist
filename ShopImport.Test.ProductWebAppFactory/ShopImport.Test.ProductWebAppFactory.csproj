@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>    
+  </PropertyGroup>
+  
+	<ItemGroup>
+		<ProjectReference Include="..\ShopImport.Product.WebApp\ShopImport.Product.WebApp.csproj" />
+		<ProjectReference Include="..\ShopImport.Test.ImportSettingsWebApp.Factory\ShopImport.Test.ImportSettingsWebApp.Factory.csproj" />
+		<ProjectReference Include="..\ShopImport.Test.SettingsAPIFactory\ShopImport.Test.SettingsAPIFactory.csproj" />
+		<ProjectReference Include="..\ShopImport.Test.ShopApiFactory\ShopImport.Test.ShopApiFactory.csproj" />
+		<ProjectReference Include="..\ShopImport.Test.ShopWebAppFactory\ShopImport.Test.ShopWebAppFactory.csproj" />
+	</ItemGroup>  
+
+</Project>

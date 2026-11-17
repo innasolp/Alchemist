@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Alchemist.Product.Data;
+using ShopImport.Product.Data;
 using Db.Infrastructure.Commands;
 using Db.Infrastructure;
 using Shop.Data.Infrastructure;

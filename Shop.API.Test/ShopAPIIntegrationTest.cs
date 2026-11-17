@@ -1,5 +1,5 @@
-using Alchemist.Test.Log;
-using Alchemist.Test.Server.Fixtures;
+﻿using ShopImport.Test.Log;
+using ShopImport.Test.Server.Fixtures;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Shop.API.Test.Infrastructure;
@@ -44,7 +44,7 @@ public class ShopAPIIntegrationTest(ShopAPISignlRMockWebAppFactory webAppFactory
             response.EnsureSuccessStatusCode();
             Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
 
-            var shop = await response.Content.ReadFromJsonAsync<Alchemist.Product.Data.Shop>();
+            var shop = await response.Content.ReadFromJsonAsync<ShopImport.Product.Data.Shop>();
             Assert.NotNull(shop);
             Assert.Equal(name, shop.Name);
         }
@@ -73,7 +73,7 @@ public class ShopAPIIntegrationTest(ShopAPISignlRMockWebAppFactory webAppFactory
             response.EnsureSuccessStatusCode();
             Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
 
-            var shop = await response.Content.ReadFromJsonAsync<Alchemist.Product.Data.Shop>();
+            var shop = await response.Content.ReadFromJsonAsync<ShopImport.Product.Data.Shop>();
             Assert.NotNull(shop);
             Assert.Equal(name, shop.Name);
         }
@@ -137,7 +137,7 @@ public class ShopAPIIntegrationTest(ShopAPISignlRMockWebAppFactory webAppFactory
     [Fact]
     public async Task CreateShopSuccessAsync()
     {
-        var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew" };
+        var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew" };
             
         try
         {
@@ -148,7 +148,7 @@ public class ShopAPIIntegrationTest(ShopAPISignlRMockWebAppFactory webAppFactory
 
             var getNewResponse = await httpClient.GetAsync($"api/Shop/byName?name={shop.Name}");
             getNewResponse.EnsureSuccessStatusCode();
-            var shopNew = await getNewResponse.Content.ReadFromJsonAsync<Alchemist.Product.Data.Shop>();
+            var shopNew = await getNewResponse.Content.ReadFromJsonAsync<ShopImport.Product.Data.Shop>();
             Assert.NotNull(shopNew);
             Assert.Equal(shop.Name, shopNew.Name);
         }
@@ -168,7 +168,7 @@ public class ShopAPIIntegrationTest(ShopAPISignlRMockWebAppFactory webAppFactory
     [Fact]
     public async Task ResponseInternalErrorOnCreateShopWithExistsIdAsync()
     {
-        var shop = new Alchemist.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
+        var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
 
         try
         {

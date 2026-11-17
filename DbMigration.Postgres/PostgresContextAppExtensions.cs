@@ -32,7 +32,7 @@ public static  class PostgresContextAppExtensions
         }
     }
 
-    public static async Task UseAlchemyPostgresqlMigrationWithRedisLockAsync<TContext>(this IHost app, string redisConnectionString,
+    public static async Task UsePostgresqlMigrationWithRedisLockAsync<TContext>(this IHost app, string redisConnectionString,
         int expirySeconds = 60, int waitSeconds = 60, int retrySeconds = 1)
         where TContext : DbContext
     {        
@@ -147,14 +147,14 @@ public static  class PostgresContextAppExtensions
         }
     }
 
-    public static async Task UseAlchemyPostgresqlMigrationWithRedisLockIfAvailableAsync<TContext>(this IHost app, string redisConnectionSection)
+    public static async Task UsePostgresqlMigrationWithRedisLockIfAvailableAsync<TContext>(this IHost app, string redisConnectionSection)
         where TContext : DbContext
     {
         var conf = app.Services.GetRequiredService<IConfiguration>();
 
         var redisConnectionString = conf?.GetConnectionString(redisConnectionSection);
         if (!string.IsNullOrEmpty(redisConnectionString))
-            await app.UseAlchemyPostgresqlMigrationWithRedisLockAsync<TContext>(redisConnectionString);
+            await app.UsePostgresqlMigrationWithRedisLockAsync<TContext>(redisConnectionString);
         else
             await app.UsePostgresqlMigrationAsync<TContext>();
     }
