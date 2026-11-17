@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+<ProjectReference Include="..\ShopImport.Settings.RestAPI\ShopImport.Settings.RestAPI.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.DBApiWebAppFactory\ShopImport.Test.DBApiWebAppFactory.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.SignalRWebAppFactory\ShopImport.Test.SignalRWebAppFactory.csproj" />
+  </ItemGroup>
+
+</Project>

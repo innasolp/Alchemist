@@ -23,11 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Alchemist.Product.Data\Alchemist.Product.Data.csproj" />
+    <ProjectReference Include="..\ShopImport.Product.Data\ShopImport.Product.Data.csproj" />
     <ProjectReference Include="..\Shop.API\Shop.API.csproj" />
-    <ProjectReference Include="..\Alchemist.Test.DBApiWebAppFactory\Alchemist.Test.DBApiWebAppFactory.csproj" />
-    <ProjectReference Include="..\Alchemist.Test.Server.Fixtures\Alchemist.Test.Server.Fixtures.csproj" />
-    <ProjectReference Include="..\Alchemist.Test.SignalRWebAppFactory\Alchemist.Test.SignalRWebAppFactory.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.DBApiWebAppFactory\ShopImport.Test.DBApiWebAppFactory.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.Server.Fixtures\ShopImport.Test.Server.Fixtures.csproj" />
+    <ProjectReference Include="..\ShopImport.Test.SignalRWebAppFactory\ShopImport.Test.SignalRWebAppFactory.csproj" />
     <ProjectReference Include="..\Test.PostresqlTestContainer\Test.PostgresqlTestContainer.csproj" />
   </ItemGroup>
 

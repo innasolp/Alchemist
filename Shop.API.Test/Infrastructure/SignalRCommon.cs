@@ -1,5 +1,5 @@
-﻿using Alchemist.Test.Log;
-using Alchemist.Test.SignalRWebAppFactory;
+﻿using ShopImport.Test.Log;
+using ShopImport.Test.SignalRWebAppFactory;
 using Message.Interfaces;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;

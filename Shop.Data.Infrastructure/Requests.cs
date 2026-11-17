@@ -1,9 +1,9 @@
-using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure;
 
 namespace Shop.Data.Infrastructure;
 
-public record GetShopByUrlRequest(string Url) : IRequest<Alchemist.Product.Data.Shop>;
+public record GetShopByUrlRequest(string Url) : IRequest<ShopImport.Product.Data.Shop>;
 
 public record GetShopCategoriesRequest(int ShopId) : IRequest<List<ShopCategory>>;
 

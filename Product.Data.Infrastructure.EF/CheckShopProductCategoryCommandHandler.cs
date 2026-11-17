@@ -1,4 +1,4 @@
-﻿using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 

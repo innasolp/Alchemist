@@ -1,6 +1,6 @@
-﻿using Alchemist.Import.Settings;
-using Alchemist.Product.Import.Background;
-using Alchemist.Product.Import.Background.Settings;
+﻿using ShopImport.Import.Settings;
+using ShopImport.Product.Import.Background;
+using ShopImport.Product.Import.Background.Settings;
 using Db.Infrastructure;
 using Import.Service.Infrastructure;
 using Import.Settings.Interfaces;
@@ -127,7 +127,7 @@ public class ShopImportWorkerTests
             // Assert
             _eventMessageReceiverMock.Verify(r => r.Start(It.IsAny<CancellationToken>()), Times.Once);
             _eventMessageReceiverMock.Verify(r => r.On<Guid>(
-                Alchemist.Messages.Common.Messages.ServiceStart,
+                ShopImport.Messages.Common.Messages.ServiceStart,
                 It.IsAny<Func<Guid, Task>>()));
 
             // logger should have been called with "Import service connected to messaging host."

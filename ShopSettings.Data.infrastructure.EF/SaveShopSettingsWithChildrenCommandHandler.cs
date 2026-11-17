@@ -1,4 +1,4 @@
-using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using ShopSettings.Data.Infrastructure;
@@ -32,7 +32,7 @@ public sealed class SaveShopSettingsWithChildrenCommandHandler(AlchemyContext co
                 .SetProperty(s => s.ShopId, s => parent.ShopId)
                 .SetProperty(s => s.Name, s => parent.Name), cancellationToken);
 
-        Alchemist.Product.Data.ShopSettings shopSettings;
+        ShopImport.Product.Data.ShopSettings shopSettings;
         if (result > 0)
         {
             shopSettings = parent;
@@ -44,7 +44,7 @@ public sealed class SaveShopSettingsWithChildrenCommandHandler(AlchemyContext co
             shopSettings = parent;
         }
 
-        var handledServices = new List<Alchemist.Product.Data.ShopSettings>();
+        var handledServices = new List<ShopImport.Product.Data.ShopSettings>();
         foreach (var service in children)
         {
             service.ParentSettingsId = shopSettings.Id;

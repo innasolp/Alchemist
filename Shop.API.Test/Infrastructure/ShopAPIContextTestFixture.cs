@@ -1,4 +1,4 @@
-﻿using Alchemist.Test.Server.Fixtures;
+﻿using ShopImport.Test.Server.Fixtures;
 using Xunit.Abstractions;
 
 namespace Shop.API.Test.Infrastructure;

@@ -1,5 +1,5 @@
-﻿using Alchemist.Common;
-using Alchemist.Product.CategoryData;
+﻿using ShopImport.Common;
+using ShopImport.Product.CategoryData;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Db.Infrastructure;

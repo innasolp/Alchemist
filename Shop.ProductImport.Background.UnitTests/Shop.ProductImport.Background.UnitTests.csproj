@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Alchemist.Product.Import.Background\Alchemist.Product.Import.Background.csproj" />
+    <ProjectReference Include="..\ShopImport.Product.Import.Background\ShopImport.Product.Import.Background.csproj" />
   </ItemGroup>
 
   <ItemGroup>

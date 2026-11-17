@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Import.Catalog.Category.Factory.Interfaces" Version="1.0.0" />
+    <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0" />
+    <PackageReference Include="Import.TreeItem" Version="1.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShopImport.Product.CategoryData.Interfaces\ShopImport.Product.CategoryData.csproj" />
+    <ProjectReference Include="..\ShopImport.Product.ImportItemHandler\ShopImport.BackgroundQueueItemHandler.csproj" />
+    <ProjectReference Include="..\Shop.Entities\Shop.Interfaces.csproj" />
+  </ItemGroup>
+</Project>

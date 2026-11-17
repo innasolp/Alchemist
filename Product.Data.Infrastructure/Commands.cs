@@ -1,4 +1,4 @@
-﻿using Alchemist.Product.Data;
+﻿using ShopImport.Product.Data;
 using Db.Infrastructure.Commands;
 
 namespace Product.Data.Infrastructure;

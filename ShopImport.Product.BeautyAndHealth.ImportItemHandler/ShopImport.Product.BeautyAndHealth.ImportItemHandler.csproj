@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Import.Catalog.Product.Factory.Interfaces" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShopImport.Product.BeautyAndHealth\ShopImport.Product.BeautyAndHealth.csproj" />
+    <ProjectReference Include="..\ShopImport.Product.Entities\ShopImport.Product.Entities.csproj" />
+    <ProjectReference Include="..\ShopImport.Product.ImportItemHandler\ShopImport.BackgroundQueueItemHandler.csproj" />
+    <ProjectReference Include="..\Shop.Entities\Shop.Interfaces.csproj" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Json.CustomSerialization" Version="1.0.0" />
+	</ItemGroup>
+
+</Project>

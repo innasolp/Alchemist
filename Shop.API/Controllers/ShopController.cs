@@ -16,23 +16,23 @@ public class ShopController(ILogger<ShopController> logger)
     private readonly ILogger<ShopController> _logger = logger;
 
     [HttpGet("byName", Name = nameof(GetShopByName))]
-    public async Task<Results<BadRequest, NotFound<string>, Ok<Alchemist.Product.Data.Shop>>> 
+    public async Task<Results<BadRequest, NotFound<string>, Ok<ShopImport.Product.Data.Shop>>> 
         GetShopByName(string name,
-            [FromServices] IRequestHandler<FindByNameRequest<Alchemist.Product.Data.Shop>, Alchemist.Product.Data.Shop> handler,
+            [FromServices] IRequestHandler<FindByNameRequest<ShopImport.Product.Data.Shop>, ShopImport.Product.Data.Shop> handler,
             CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(name))
             return TypedResults.BadRequest();
 
-        var shop = await handler.Handle(new FindByNameRequest<Alchemist.Product.Data.Shop>(name), cancellationToken);
+        var shop = await handler.Handle(new FindByNameRequest<ShopImport.Product.Data.Shop>(name), cancellationToken);
 
         return shop != null ? TypedResults.Ok(shop) : TypedResults.NotFound(name);
     }
 
     [HttpGet("byUrl", Name = nameof(GetShopByUrl))]
-    public async Task<Results<BadRequest, NotFound<string>, Ok<Alchemist.Product.Data.Shop>>> 
+    public async Task<Results<BadRequest, NotFound<string>, Ok<ShopImport.Product.Data.Shop>>> 
         GetShopByUrl(string url,
-            [FromServices] IRequestHandler<GetShopByUrlRequest, Alchemist.Product.Data.Shop> handler,
+            [FromServices] IRequestHandler<GetShopByUrlRequest, ShopImport.Product.Data.Shop> handler,
             CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(url))
@@ -44,15 +44,15 @@ public class ShopController(ILogger<ShopController> logger)
     }
 
     [HttpGet("{id:int}", Name = nameof(GetShop))]
-    public async Task<Results<BadRequest<int>, NotFound<int>, Ok<Alchemist.Product.Data.Shop>>> GetShop(
+    public async Task<Results<BadRequest<int>, NotFound<int>, Ok<ShopImport.Product.Data.Shop>>> GetShop(
         int id,
-        [FromServices] IRequestHandler<GetByIdRequest<Alchemist.Product.Data.Shop>, Alchemist.Product.Data.Shop> handler,
+        [FromServices] IRequestHandler<GetByIdRequest<ShopImport.Product.Data.Shop>, ShopImport.Product.Data.Shop> handler,
         CancellationToken cancellationToken = default)
     {
         if (id <= 0)
             return TypedResults.BadRequest(id);
 
-        var shop = await handler.Handle(new GetByIdRequest<Alchemist.Product.Data.Shop>(id), cancellationToken);
+        var shop = await handler.Handle(new GetByIdRequest<ShopImport.Product.Data.Shop>(id), cancellationToken);
 
         return shop != null
             ? TypedResults.Ok(shop) 
@@ -60,20 +60,20 @@ public class ShopController(ILogger<ShopController> logger)
     }
     
     [HttpGet("Shops", Name = nameof(GetShops))]
-    public async Task<Results<NotFound, Ok<List<Alchemist.Product.Data.Shop>>>> GetShops(
-        [FromServices] IRequestHandler<GetAllRequest<Alchemist.Product.Data.Shop>, IEnumerable<Alchemist.Product.Data.Shop>> handler,
+    public async Task<Results<NotFound, Ok<List<ShopImport.Product.Data.Shop>>>> GetShops(
+        [FromServices] IRequestHandler<GetAllRequest<ShopImport.Product.Data.Shop>, IEnumerable<ShopImport.Product.Data.Shop>> handler,
         CancellationToken cancellationToken = default)
     {
-        var shops = (await handler.Handle(new GetAllRequest<Alchemist.Product.Data.Shop>(), cancellationToken)).ToList();
+        var shops = (await handler.Handle(new GetAllRequest<ShopImport.Product.Data.Shop>(), cancellationToken)).ToList();
         return shops != null && shops.Count > 0 ? 
             TypedResults.Ok(shops) :
             TypedResults.NotFound();
     }
 
     [HttpPut(Name = nameof(CreateShop))]
-    public async Task<Results<BadRequest, BadRequest<Alchemist.Product.Data.Shop>, Created<Alchemist.Product.Data.Shop>>> 
-        CreateShop(Alchemist.Product.Data.Shop shop,
-            [FromServices] ICommandHandler<CreateCommand<Alchemist.Product.Data.Shop>,Alchemist.Product.Data.Shop> handler,
+    public async Task<Results<BadRequest, BadRequest<ShopImport.Product.Data.Shop>, Created<ShopImport.Product.Data.Shop>>> 
+        CreateShop(ShopImport.Product.Data.Shop shop,
+            [FromServices] ICommandHandler<CreateCommand<ShopImport.Product.Data.Shop>,ShopImport.Product.Data.Shop> handler,
             CancellationToken cancellationToken = default)
     {
         if (shop == null)
@@ -82,16 +82,16 @@ public class ShopController(ILogger<ShopController> logger)
         if (string.IsNullOrEmpty(shop.Name) || string.IsNullOrEmpty(shop.Url))
             return TypedResults.BadRequest(shop);
 
-        await handler.Handle(new CreateCommand<Alchemist.Product.Data.Shop>(shop), cancellationToken);
+        await handler.Handle(new CreateCommand<ShopImport.Product.Data.Shop>(shop), cancellationToken);
 
         var location = Url.Action(nameof(CreateShop), new { id = shop.Id }) ?? $"/{shop.Id}";
         return TypedResults.Created(location, shop);
     }
 
     [HttpPost("Update", Name = nameof(UpdateShop))]
-    public async Task<Results<BadRequest, BadRequest<Alchemist.Product.Data.Shop>, Accepted<Alchemist.Product.Data.Shop>>>
-        UpdateShop(Alchemist.Product.Data.Shop shop,
-            [FromServices] ICommandHandler<UpdateCommand<Alchemist.Product.Data.Shop>> handler,
+    public async Task<Results<BadRequest, BadRequest<ShopImport.Product.Data.Shop>, Accepted<ShopImport.Product.Data.Shop>>>
+        UpdateShop(ShopImport.Product.Data.Shop shop,
+            [FromServices] ICommandHandler<UpdateCommand<ShopImport.Product.Data.Shop>> handler,
             CancellationToken cancellationToken = default)
     {
         if (shop == null)
@@ -100,7 +100,7 @@ public class ShopController(ILogger<ShopController> logger)
         if (shop.Id <= 0 ||  string.IsNullOrEmpty(shop.Name) || string.IsNullOrEmpty(shop.Url))
             return TypedResults.BadRequest(shop);
 
-        await handler.Handle(new UpdateCommand<Alchemist.Product.Data.Shop>(shop), cancellationToken);
+        await handler.Handle(new UpdateCommand<ShopImport.Product.Data.Shop>(shop), cancellationToken);
 
         var location = Url.Action(nameof(UpdateShop), new { id = shop.Id }) ?? $"/{shop.Id}";
         return TypedResults.Accepted(location, shop);

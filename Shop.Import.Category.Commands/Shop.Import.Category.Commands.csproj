@@ -7,8 +7,8 @@
   </PropertyGroup>	
 
 	<ItemGroup>
-		<ProjectReference Include="..\Alchemist.Common\Alchemist.Common.csproj" />
-		<ProjectReference Include="..\Alchemist.Product.CategoryData.Interfaces\Alchemist.Product.CategoryData.csproj" />
+		<ProjectReference Include="..\ShopImport.Common\ShopImport.Common.csproj" />
+		<ProjectReference Include="..\ShopImport.Product.CategoryData.Interfaces\ShopImport.Product.CategoryData.csproj" />
 		<ProjectReference Include="..\Shop.Import.Common\Shop.Import.Common.csproj" />
 	</ItemGroup>
 
