@@ -43,7 +43,7 @@
       },
       "CategoryRequestOptions": {
         "LoadingType": "Simple",
-        "TimeouteMillseconds": 3000
+        "TimeoutMilliseconds": 3000
       },
       "ProductRequestOptions": {
         "LoadingType": "Api"

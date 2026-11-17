@@ -4,7 +4,7 @@ namespace Alchemist.Product.Import.Background.Settings;
 
 public interface ICategoryUrl
 {
-    int Item { get; set; }
+    int CategoryId { get; set; }
 
     string Url { get; set; }
 }

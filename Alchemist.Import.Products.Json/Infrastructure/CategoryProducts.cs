@@ -17,7 +17,7 @@ public class CategoryProducts : JsonItem, ICategoryProducts
     public CategoryProductItem[] CategoryProductItems
     {
         get => GetPropertyValue<CategoryProductItem[]>(nameof(CategoryProductItems));
-        set => SetPropertyValue(nameof(CategoryProductItems), value);
+        set => SetPropertyValue(nameof(CategoryProductItems), value is null ? null : (CategoryProductItem[])value.Clone());
     }
 
     public int? TotalCount

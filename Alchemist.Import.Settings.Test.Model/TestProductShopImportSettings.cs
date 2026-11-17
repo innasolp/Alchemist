@@ -1,4 +1,5 @@
 ﻿using ShopSettings.Interfaces;
+using System.Text.Json.Serialization;
 
 namespace Alchemist.Import.Settings.Test.Model;
 
@@ -6,7 +7,8 @@ public class TestProductShopImportSettings : TestShopImportSettings
 {
     public class TestCategoryUrl
     {
-        public int Item { get; set; }
+        [JsonPropertyName("Item")]
+        public int CategoryId { get; set; }
         public string Url { get; set; }
     }
 

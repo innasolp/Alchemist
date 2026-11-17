@@ -9,6 +9,7 @@ public class SimpleCategoryJsonSerializer<TCategory> : IItemSerializer<TCategory
 {
     public async Task<TCategory?> DeserializeFromStream(Stream stream, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(stream);
         return await JsonSerializer.DeserializeAsync<TCategory>(stream, cancellationToken: cancellationToken);
     }
 }

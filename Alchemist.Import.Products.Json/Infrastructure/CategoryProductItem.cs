@@ -48,7 +48,11 @@ public class CategoryProductItem : JsonItem, ICategoryProductItem
         set => SetPropertyValue(nameof(Price), value);
     }
 
-    public int CategoryItemId{ get; set; }
+    public int CategoryItemId { get; set; }
+
+    /// <summary>
+    /// Required by ICategoryProductItem interface; populated by category resolution (not from JSON item storage).
+    /// </summary>
 
     public string? Brand
     {

@@ -16,7 +16,7 @@ public class RequestOptions
 {
     public string? RouteUrlFormat { get; set; } = null;
 
-    public int? TimeouteMillseconds { get; set; } = null;
+    public int? TimeoutMilliseconds { get; set; } = null;
 
     public Dictionary<string, object>? Parameters { get; set; } = null;
 

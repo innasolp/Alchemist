@@ -47,20 +47,21 @@ internal static class ShopModelExtensions
 
         if (productShopModel.Id != 0)
         {
-            if (shopImportSettings.RootCategories?.Count() > 0)
+            if (shopImportSettings.RootCategories?.Any() == true)
             {
                 var shopCategories = new List<IShopCategory>();
 
                 foreach (var c in shopImportSettings.RootCategories)
                 {
-                    var shopCategory = await shopDataService.GetShopCategoryByShopIdAndItemId(productShopModel.Id, c.Item, cancellationToken);
+                    var shopCategory = await shopDataService.GetShopCategoryByShopIdAndItemId(productShopModel.Id, c.CategoryId, cancellationToken);
                     if (shopCategory != null)
                     {
                         var children = await shopDataService.GetAllCategoryChildren(shopCategory.Id, cancellationToken);
                         if (children.Count != 0)
                         {
-                            var children2 = new List<IShopCategory>(children);
-                            shopCategories.AddRange(children.Where(child => !children2.Any(c2 => c2.ParentId == child.Id)));
+                            // Leaf detection: keep children whose Id is not referenced as ParentId by any other child.
+                            var parentIds = new HashSet<int?>(children.Select(c2 => c2.ParentId));
+                            shopCategories.AddRange(children.Where(child => !parentIds.Contains(child.Id)));
                         }
                         else
                             shopCategories.Add(shopCategory);
@@ -70,18 +71,19 @@ internal static class ShopModelExtensions
                 if (shopCategories.Count > 0)
                     shopCategories.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
                 else
-                    shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.Item, Path = c.Url }));
+                    shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
             }
             else
             {
                 var allShopCategories = await shopDataService.GetShopCategories(productShopModel.Id, cancellationToken);
-                var categories2 = new List<IShopCategory>(allShopCategories);
-                var lastShopCategories = allShopCategories.Where(c => !categories2.Any(c2 => c2.ParentId == c.Id)).ToList();
+                // Leaf detection: keep categories whose Id is not referenced as ParentId by any other category.
+                var allParentIds = new HashSet<int?>(allShopCategories.Select(c2 => c2.ParentId));
+                var lastShopCategories = allShopCategories.Where(c => !allParentIds.Contains(c.Id)).ToList();
                 lastShopCategories.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
             }
         }
         else
-            shopImportSettings.RootCategories?.ToList().ForEach(c => productShopModel.Categories.TryAdd(new ProductShopCategoryModel { Category = c.Url, ItemId = c.Item, Path = c.Url }));
+            shopImportSettings.RootCategories?.ToList().ForEach(c => productShopModel.Categories.TryAdd(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
 
         return productShopModel;
     }

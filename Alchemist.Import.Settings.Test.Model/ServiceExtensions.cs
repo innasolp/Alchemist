@@ -9,8 +9,8 @@ public static class ServiceExtensions
     public static TService? GetService<TService>(this IImportSettings importSettings, string name)
         where TService : class, IServiceSettings
     {
-        var key = importSettings.Services.Keys.OfType<string>().FirstOrDefault(k => k == name);
-        if (key != null && importSettings.Services[key] is TService service)
+        // Services is a non-generic IDictionary (no TryGetValue); use Contains + indexer for direct access.
+        if (importSettings.Services.Contains(name) && importSettings.Services[name] is TService service)
             return service;
 
         return importSettings.Services.Values.OfType<TService>().FirstOrDefault(v => v.ServiceTypeName == name);
@@ -19,18 +19,17 @@ public static class ServiceExtensions
     public static TService? GetServiceValue<TService>(this IImportSettings importSettings, string name)
     where TService : class
     {
-        var key = importSettings.Services.Keys.OfType<string>().FirstOrDefault(k => k == name);
-        if (key != null && importSettings.Services[key] is TService service)
+        // Services is a non-generic IDictionary (no TryGetValue); use Contains + indexer for direct access.
+        if (importSettings.Services.Contains(name) && importSettings.Services[name] is TService service)
             return service;
 
-        return importSettings.Services.Contains(name) ? importSettings.Services[name] as TService : null;
+        return null;
     }
 
     public static TService GetRequiredService<TService>(this IImportSettings importSettings, string name)
         where TService : class, IServiceSettings
     {
-        var key = importSettings.Services.Keys.OfType<string>().FirstOrDefault(k => k == name);
-        if (key != null && importSettings.Services[key] is TService service)
+        if (importSettings.Services.Contains(name) && importSettings.Services[name] is TService service)
             return service;
 
         service = importSettings.Services.Values.OfType<TService>().FirstOrDefault(v => v.ServiceTypeName == name);

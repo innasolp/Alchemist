@@ -32,8 +32,8 @@ internal abstract class ShopModel : IShopModel, IShop
 
     public int Id { get; set; }
 
-    public string Name { get; set; }
-    public string Url { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Url { get; set; } = string.Empty;
     public string? Caption { get; set; }
 
     public List<IProductCatalogCategory> RootCategories { get; } = [];
@@ -45,7 +45,7 @@ internal abstract class ShopModel : IShopModel, IShop
     ShopModelType IShopModel.Type => Type;
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    protected void OnPropertyChanged(string prop = "")
+    protected void OnPropertyChanged(string prop)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
     }
