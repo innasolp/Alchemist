@@ -132,27 +132,35 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
         var @event = Activator.CreateInstance(eventType, messageHandlerId.ToString(), entity, messageEntry.Category, messageEntry.CreatedAt);
 
         var callback = handler as ICallback<string>;
-
-        if (callback != null)
-            callback.Callback += EventHandleCallback;
+        Task? handle = null;
+        bool callbackRegistered = false;
 
         try
         {
-            var handle = method.Invoke(handler, [@event, cancellationToken]) as Task ?? throw new InvalidOperationException("Handle method returned null.");
+            handle = method.Invoke(handler, [@event, cancellationToken]) as Task;
+
+            if (handle == null)
+                throw new InvalidOperationException("Handle method returned null.");
+
+            if (callback != null)
+            {
+                callback.Callback += EventHandleCallback;
+                callbackRegistered = true;
+            }
 
             await handle;
         }
         catch (Exception ex)
         {
-            // The message was not sent, so no acknowledgement will arrive: drop the subscription
-            // to avoid duplicate callbacks when the same (singleton) handler is retried.
             UnsubscribeEventHandleCallback(callback);
             await UpdateMessageHandlerEntryAsync(messageHandlerId, OutboxMessageState.Failed.ToString(), ex.Message, cancellationToken);
-            return;
         }
 
-        var state = callback != null ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
-        await UpdateMessageHandlerEntryAsync(messageHandlerId, state, cancellationToken: cancellationToken);
+        if (handle is not null)
+        {
+            var state = callbackRegistered ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
+            await UpdateMessageHandlerEntryAsync(messageHandlerId, state, cancellationToken: cancellationToken);
+        }
     }
 
     private void UnsubscribeEventHandleCallback(ICallback<string>? callback)
