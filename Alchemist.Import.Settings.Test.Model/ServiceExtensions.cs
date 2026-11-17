@@ -23,7 +23,7 @@ public static class ServiceExtensions
         if (key != null && importSettings.Services[key] is TService service)
             return service;
 
-        return importSettings.Services[name] as TService;
+        return importSettings.Services.Contains(name) ? importSettings.Services[name] as TService : null;
     }
 
     public static TService GetRequiredService<TService>(this IImportSettings importSettings, string name)
@@ -121,7 +121,7 @@ public static class ServiceExtensions
             ? service.AssemblyPath
             : service.ServiceProviderPath;
 
-        if (!string.IsNullOrEmpty(filePath))
+        if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
         {
             var text = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<T>(text);

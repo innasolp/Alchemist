@@ -37,6 +37,8 @@ public class ShopImportWorker : BackgroundService
 
     private readonly List<ShopCategory> _pendingShopCategories = [];
 
+    private readonly object _shopModelsLock = new();
+
     private readonly IShopDataService _shopDataService;
     private readonly IImportSettingsProvider _importSettingsProvider;
 
@@ -158,16 +160,20 @@ public class ShopImportWorker : BackgroundService
                 return;
             }
 
-            var shop = ShopModels.OfType<IProductShopModel>().FirstOrDefault(s => s.Id == shopCategory.ShopId);
-            if (shop == null)
+            IProductShopModel? shop;
+            lock (_shopModelsLock)
             {
-                _pendingShopCategories.Add(shopCategory);
-                return;
+                shop = ShopModels.OfType<IProductShopModel>().FirstOrDefault(s => s.Id == shopCategory.ShopId);
+                if (shop == null)
+                {
+                    _pendingShopCategories.Add(shopCategory);
+                    return;
+                }
             }
 
             if (shop.RootCategories.Any() && !await CheckForRootCategoryInAncestor(shopCategory.Id, shop.RootCategories))
             {
-                _pendingShopCategories.Add(shopCategory);
+                EnqueuePendingShopCategory(shopCategory);
                 return;
             }
 
@@ -175,7 +181,7 @@ public class ShopImportWorker : BackgroundService
                && shopSettings?.ShopId == shopCategory.ShopId);
             if (shopImportSettingsItem.Value == null)
             {
-                _pendingShopCategories.Add(shopCategory);
+                EnqueuePendingShopCategory(shopCategory);
                 return;
             }
 
@@ -244,21 +250,31 @@ public class ShopImportWorker : BackgroundService
 
     private IShopModel AddShopModel(IShopModel shopModel)
     {
-        if (!ShopModels.Any(s => s.Name == shopModel.Name && s.Type == shopModel.Type))
+        lock (_shopModelsLock)
         {
-            ShopModels.Add(shopModel);
+            var existing = ShopModels.FirstOrDefault(s => s.Name == shopModel.Name && s.Type == shopModel.Type);
+            var target = existing ?? shopModel;
 
-            var pendingCategories = _pendingShopCategories.Where(x => x.ShopId == shopModel.Id).ToList();
+            if (existing == null)
+                ShopModels.Add(shopModel);
+
+            var pendingCategories = _pendingShopCategories.Where(x => x.ShopId == target.Id).ToList();
             pendingCategories.ForEach(x =>
             {
-                if (!shopModel.RootCategories.Any(c => c.ItemId == x.ItemId))
-                    shopModel.RootCategories.Add(x.ToProductShopCategoryModel());
+                if (!target.RootCategories.Any(c => c.ItemId == x.ItemId))
+                    target.RootCategories.Add(x.ToProductShopCategoryModel());
 
                 _pendingShopCategories.Remove(x);
             });
         }
 
         return shopModel;
+    }
+
+    private void EnqueuePendingShopCategory(ShopCategory shopCategory)
+    {
+        lock (_shopModelsLock)
+            _pendingShopCategories.Add(shopCategory);
     }
 
     private async Task StartNewService(string name, IImportSettings importSettings, CancellationToken cancellationToken)

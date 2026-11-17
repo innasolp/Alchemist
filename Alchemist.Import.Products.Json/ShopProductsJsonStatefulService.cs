@@ -6,30 +6,29 @@ using Import.KeyHash;
 using Import.ServiceState;
 using Microsoft.Extensions.Logging;
 using ShopImport.Catalog.Products.Infrastructure;
-using System.Web;
 
 namespace ShopImport.Catalog.Products;
 
-internal class ShopProductsJsonStatefulService(ILogger logger, 
+internal class ShopProductsJsonStatefulService(ILogger logger,
     string name,
-    ILoaderService loader, 
-    string url, 
-    IEnumerable<IProductCatalogCategory> catalogCategories, 
-    IProductItemHandler itemHandler, 
-    string productPathFormat, 
-    string categoryPathFormat, 
-    string sourceName, 
+    ILoaderService loader,
+    string url,
+    IEnumerable<IProductCatalogCategory> catalogCategories,
+    IProductItemHandler itemHandler,
+    string productPathFormat,
+    string categoryPathFormat,
+    string sourceName,
     ICategoryPaging<CategoryProducts> categoryPaging,
-    IItemSerializer<CategoryProducts> categorySerializer, 
-    ProductServiceOptions importProductServiceOptions, 
+    IItemSerializer<CategoryProducts> categorySerializer,
+    ProductServiceOptions importProductServiceOptions,
     IKeyHasher keyHasher,
-    IServiceStateRepository serviceStateRepository) : 
-    ProductStatefulService<CategoryProducts, Infrastructure.Product>(logger, 
-        loader, 
-        url, 
-        catalogCategories, 
-        itemHandler, 
-        productPathFormat, 
+    IServiceStateRepository serviceStateRepository) :
+    ProductStatefulService<CategoryProducts, Infrastructure.Product>(logger,
+        loader,
+        url,
+        catalogCategories,
+        itemHandler,
+        productPathFormat,
         categoryPathFormat,
         sourceName,
         categoryPaging,
@@ -40,5 +39,5 @@ internal class ShopProductsJsonStatefulService(ILogger logger,
 {
     public override string Name => name;
 
-    protected override string PreparePath(string path) => HttpUtility.UrlEncode(path);
+    protected override string PreparePath(string path) => Uri.EscapeDataString(path);
 }

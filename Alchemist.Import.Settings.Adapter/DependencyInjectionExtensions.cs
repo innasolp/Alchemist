@@ -78,7 +78,7 @@ public static class DependencyInjectionExtensions
         var factories = factoryDictionaryDescriptor?.KeyedImplementationInstance as SettingsDataAdapterFactory
             ?? new SettingsDataAdapterFactoryImpl();
         if (factoryDictionaryDescriptor == null)
-            services.AddKeyedSingleton(key, factories);
+            services.AddKeyedSingleton<SettingsDataAdapterFactory>(key, factories);
 
         factories.Add(shopSettingType, (shopSettingType, settingsDataService, settingsLoader) =>
                         new SettingsDataAdapter(settingsDataService, settingsLoader, shopSettingType));
