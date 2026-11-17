@@ -8,14 +8,28 @@ using System.Text.Json;
 
 namespace Db.Infrastructure.EF.Outbox;
 
-internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundService<TDbContext>> logger, IServiceScopeFactory serviceScopeFactory) : BackgroundService
+internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundService<TDbContext>> logger, IServiceScopeFactory serviceScopeFactory, TimeSpan? pollingInterval = null) : BackgroundService
     where TDbContext : DbContext
 {
     private readonly ILogger<OutboxBackgroundService<TDbContext>> _logger = logger;
 
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
 
+    // Wait between polling cycles. A longer interval avoids waking up every
+    // second while idle, reducing unnecessary CPU usage.
+    private readonly TimeSpan _pollingInterval = ValidatePollingInterval(pollingInterval);
+
     private const int _hoursToKeepConfirmedMessages = 1;
+
+    private static TimeSpan ValidatePollingInterval(TimeSpan? pollingInterval)
+    {
+        var interval = pollingInterval ?? TimeSpan.FromSeconds(5);
+
+        if (interval <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(pollingInterval), interval, "Polling interval must be greater than zero.");
+
+        return interval;
+    }
 
     private const int MaxHandleRetryCount = 5;
 
@@ -75,7 +89,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                 _logger.LogError(ex, "Outbox background error");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+            await Task.Delay(_pollingInterval, stoppingToken);
         }
     }
 
