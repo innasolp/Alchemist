@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ShopImport.BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
+    <ProjectReference Include="..\BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
     <ProjectReference Include="..\ShopImport.Exceptions\ShopImport.Exceptions.csproj" />
     <ProjectReference Include="..\ShopImport.Messages.Common\ShopImport.Messages.Common.csproj" />
   </ItemGroup>

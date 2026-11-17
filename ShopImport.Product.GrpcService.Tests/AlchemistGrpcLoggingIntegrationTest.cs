@@ -9,13 +9,13 @@ using Xunit.Abstractions;
 
 namespace ShopImport.Product.GrpcService.Tests;
 
-public class AlchemistGrpcLoggingConfigurationWebAppFactory : AlchemistGrpcConfigurationPostgresWebAppFactory, ILoggedContext
+public class ShopImportGrpcLoggingConfigurationWebAppFactory : ShopImportGrpcConfigurationPostgresWebAppFactory, ILoggedContext
 {
     public FixtureLoggerFactoryContext FixtureLoggingContext { get; } = new FixtureLoggerFactoryContext();
 
     FixtureLogContext ILoggedContext.FixtureLoggingContext => FixtureLoggingContext;
 
-    public AlchemistGrpcLoggingConfigurationWebAppFactory() : base("test_ci_db_grpc_logging", 8072, 8073)
+    public ShopImportGrpcLoggingConfigurationWebAppFactory() : base("test_ci_db_grpc_logging", 8072, 8073)
     {
     }
 
@@ -27,19 +27,19 @@ public class AlchemistGrpcLoggingConfigurationWebAppFactory : AlchemistGrpcConfi
     }
 }
 
-public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<AlchemistGrpcLoggingConfigurationWebAppFactory, GrpcServiceProgramm>, IDisposable
+public class ShopImportGrpcLoggingIntegrationTest : LoggedContextTestFixture<ShopImportGrpcLoggingConfigurationWebAppFactory, GrpcServiceProgramm>, IDisposable
 {
     record TestLogMessage(LogLevel logLevel, string categoryName, EventId eventId, string message, Exception? exception);
 
-    private readonly AlchemyGrpcService.AlchemyGrpcServiceClient _client;
+    private readonly ShopImportGrpcService.ShopImportGrpcServiceClient _client;
 
     private readonly List<TestLogMessage> _messages = [];
 
-    public AlchemistGrpcLoggingIntegrationTest(AlchemistGrpcLoggingConfigurationWebAppFactory webAppFactory, ITestOutputHelper outputHelper)
+    public ShopImportGrpcLoggingIntegrationTest(ShopImportGrpcLoggingConfigurationWebAppFactory webAppFactory, ITestOutputHelper outputHelper)
         : base(webAppFactory, outputHelper)
     {
         var grpcChannel = webAppFactory.CreateChannel("http://localhost");
-        _client = new AlchemyGrpcService.AlchemyGrpcServiceClient(grpcChannel);
+        _client = new ShopImportGrpcService.ShopImportGrpcServiceClient(grpcChannel);
 
         WebAppFactory.FixtureLoggingContext.LoggedMessage += Log;
     }
@@ -65,7 +65,7 @@ public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<Alch
             Assert.Equal(1, _messages.Count(m =>
                 m.logLevel == LogLevel.Information
                 && m.message.Contains("HttpStatusCode: 200")
-                && m.message.Contains(nameof(AlchemyGrpcService.AlchemyGrpcServiceClient.FindBrandByName))));
+                && m.message.Contains(nameof(ShopImportGrpcService.ShopImportGrpcServiceClient.FindBrandByName))));
         }
         catch
         {
@@ -91,7 +91,7 @@ public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<Alch
             Assert.Equal(StatusCode.InvalidArgument, rpcException.Status.StatusCode);
 
             Assert.Equal(1, _messages.Count(m => m.logLevel == LogLevel.Error
-                && m.message.Contains(nameof(AlchemyGrpcService.AlchemyGrpcServiceClient.FindBrandByName))));
+                && m.message.Contains(nameof(ShopImportGrpcService.ShopImportGrpcServiceClient.FindBrandByName))));
         }
         catch
         {
@@ -117,7 +117,7 @@ public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<Alch
             Assert.Equal(StatusCode.NotFound, rpcException.Status.StatusCode);
 
             Assert.Equal(1, _messages.Count(m => m.logLevel == LogLevel.Error
-                && m.message.Contains(nameof(AlchemyGrpcService.AlchemyGrpcServiceClient.FindBrandByName))));
+                && m.message.Contains(nameof(ShopImportGrpcService.ShopImportGrpcServiceClient.FindBrandByName))));
         }
         catch
         {
@@ -145,7 +145,7 @@ public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<Alch
             Assert.Equal(StatusCode.Internal, rpcException.Status.StatusCode);
 
             Assert.Equal(1, _messages.Count(m => m.logLevel == LogLevel.Error
-                && m.message.Contains(nameof(AlchemyGrpcService.AlchemyGrpcServiceClient.CreateShopProduct))));
+                && m.message.Contains(nameof(ShopImportGrpcService.ShopImportGrpcServiceClient.CreateShopProduct))));
         }
         catch
         {
@@ -166,7 +166,7 @@ public class AlchemistGrpcLoggingIntegrationTest : LoggedContextTestFixture<Alch
             var result = await _client.FindBrandByNameAsync(new FindByNameRequest { Name = "infinite" });
 
             Assert.Equal(1, _messages.Count(m => m.logLevel == LogLevel.Warning
-                && m.message.Contains(nameof(AlchemyGrpcService.AlchemyGrpcServiceClient.FindBrandByName))));
+                && m.message.Contains(nameof(ShopImportGrpcService.ShopImportGrpcServiceClient.FindBrandByName))));
         }
         catch
         {

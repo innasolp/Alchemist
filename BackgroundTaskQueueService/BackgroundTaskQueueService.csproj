@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ShopImport.BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
+    <ProjectReference Include="..\BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
   </ItemGroup>
 
 	<ItemGroup>		

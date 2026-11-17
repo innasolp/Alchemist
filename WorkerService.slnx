@@ -112,8 +112,8 @@
     <Project Path="Shop.Api.UnitTest/Shop.Data.Infrastructure.EF.Test.csproj" />
   </Folder>
   <Folder Name="/BackgroundTask/">
-    <Project Path="ShopImport.BackgroundTaskQueue/ShopImport.BackgroundTaskQueue.csproj" />
-    <Project Path="ShopImport.BackgroundTaskQueueService/ShopImport.BackgroundTaskQueueService.csproj" />
+    <Project Path="BackgroundTaskQueue/BackgroundTaskQueue.csproj" />
+    <Project Path="BackgroundTaskQueueService/BackgroundTaskQueueService.csproj" />
   </Folder>
   <Project Path="ShopImport.Product.Entities/ShopImport.Product.Entities.csproj" />
   <Project Path="ShopImport.Product.Interfaces/ShopImport.Product.Interfaces.csproj" />

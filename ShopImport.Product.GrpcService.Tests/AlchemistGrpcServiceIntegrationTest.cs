@@ -5,22 +5,22 @@ using Xunit.Abstractions;
 
 namespace ShopImport.Product.GrpcService.Tests;
 
-public class TestAlchemistGrpcConfigurationWebAppFactory : AlchemistGrpcConfigurationPostgresWebAppFactory
+public class TestShopImportGrpcConfigurationWebAppFactory : ShopImportGrpcConfigurationPostgresWebAppFactory
 {
-    public TestAlchemistGrpcConfigurationWebAppFactory() : base("test_ci_db_grpc", 8074, 8075)
+    public TestShopImportGrpcConfigurationWebAppFactory() : base("test_ci_db_grpc", 8074, 8075)
     {
     }
 }
 
-public class AlchemistGrpcServiceIntegrationTest : TestFixture<TestAlchemistGrpcConfigurationWebAppFactory, GrpcServiceProgramm>
+public class ShopImportGrpcServiceIntegrationTest : TestFixture<TestShopImportGrpcConfigurationWebAppFactory, GrpcServiceProgramm>
 {
-    private readonly AlchemyGrpcService.AlchemyGrpcServiceClient _client;
+    private readonly ShopImportGrpcService.ShopImportGrpcServiceClient _client;
 
-    public AlchemistGrpcServiceIntegrationTest(TestAlchemistGrpcConfigurationWebAppFactory webAppFactory, ITestOutputHelper outputHelper)
+    public ShopImportGrpcServiceIntegrationTest(TestShopImportGrpcConfigurationWebAppFactory webAppFactory, ITestOutputHelper outputHelper)
         : base(webAppFactory, outputHelper)
     {
         var grpcChannel = webAppFactory.CreateChannel("http://localhost");
-        _client = new AlchemyGrpcService.AlchemyGrpcServiceClient(grpcChannel);
+        _client = new ShopImportGrpcService.ShopImportGrpcServiceClient(grpcChannel);
     }
 
     [Fact]

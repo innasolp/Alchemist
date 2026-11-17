@@ -13,7 +13,7 @@
 
 
 	<ItemGroup>
-		<ProjectReference Include="..\ShopImport.BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
+		<ProjectReference Include="..\BackgroundTaskQueue\BackgroundTaskQueue.csproj" />
 		<ProjectReference Include="..\Db.Infrastructure\Db.Infrastructure.csproj" />
 	</ItemGroup>
 
