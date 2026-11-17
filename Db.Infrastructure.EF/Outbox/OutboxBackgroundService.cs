@@ -25,7 +25,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
         {
             using var scope = _serviceScopeFactory.CreateScope();
             using var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
-            
+
             using var connection = context.Database.GetDbConnection();
 
             try
@@ -70,7 +70,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                     await processingTransaction.RollbackAsync(stoppingToken);
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Outbox background error");
             }
@@ -102,11 +102,14 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                 {
                     var messageHandlerId = messageHandler?.Id ?? Guid.NewGuid();
 
-                    if(messageHandler == null)
+                    if (messageHandler == null)
                         await dbContext.CreateMessageHandlerEntryIfNotExistsAsync(
-                        new MessageHandlerEntry { Id = messageHandlerId,
-                            MessageId = messageEntry.Id, 
-                            HandlerType = handler.GetType().FullName }, cancellationToken);
+                        new MessageHandlerEntry
+                        {
+                            Id = messageHandlerId,
+                            MessageId = messageEntry.Id,
+                            HandlerType = handler.GetType().FullName
+                        }, cancellationToken);
 
                     await HandleMessage(messageEntry, entity, eventType, handlerType, handler, messageHandlerId, cancellationToken);
                 }
@@ -121,27 +124,49 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                     .GetInterfaces()
                     .Append(typeof(INotificationHandler<>))
                     .Select(i => i.GetMethod(nameof(INotificationHandler<INotification>.Handle)))
-                    .FirstOrDefault(m => m != null);        
-
-        var @event = Activator.CreateInstance(eventType, messageHandlerId.ToString(), entity, messageEntry.Category, messageEntry.CreatedAt);
-                
-        if (handler is ICallback<string> callback)
-            callback.Callback += EventHandleCallback;
+                    .FirstOrDefault(m => m != null);
 
         if (method == null)
             throw new InvalidOperationException($"Handle method not found on handler type {handlerType.FullName}.");
-        var handle = method.Invoke(handler, [@event, cancellationToken]);
+
+        var @event = Activator.CreateInstance(eventType, messageHandlerId.ToString(), entity, messageEntry.Category, messageEntry.CreatedAt);
+
+        var callback = handler as ICallback<string>;
+        Task? handle = null;
+        bool callbackRegistered = false;
+
         try
         {
-            await (Task)handle!;
+            handle = method.Invoke(handler, [@event, cancellationToken]) as Task;
 
-            var state = handler is ICallback<string> ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
-            await UpdateMessageHandlerEntryAsync(messageHandlerId, state, cancellationToken : cancellationToken);
+            if (handle == null)
+                throw new InvalidOperationException("Handle method returned null.");
+
+            if (callback != null)
+            {
+                callback.Callback += EventHandleCallback;
+                callbackRegistered = true;
+            }
+
+            await handle;
         }
         catch (Exception ex)
         {
+            UnsubscribeEventHandleCallback(callback);
             await UpdateMessageHandlerEntryAsync(messageHandlerId, OutboxMessageState.Failed.ToString(), ex.Message, cancellationToken);
         }
+
+        if (handle is not null)
+        {
+            var state = callbackRegistered ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
+            await UpdateMessageHandlerEntryAsync(messageHandlerId, state, cancellationToken: cancellationToken);
+        }
+    }
+
+    private void UnsubscribeEventHandleCallback(ICallback<string>? callback)
+    {
+        if (callback != null)
+            callback.Callback -= EventHandleCallback;
     }
 
     private async Task UpdateMessageHandlerEntryAsync(Guid id, string state, string? error = null, CancellationToken cancellationToken = default)
@@ -166,7 +191,6 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
             _logger.LogError(ex, $"Acknowledgement request {e.Value} failed.");
         }
 
-        if (sender is ICallback<string> callback)
-            callback.Callback -= EventHandleCallback;
+        UnsubscribeEventHandleCallback(sender as ICallback<string>);
     }
 }
