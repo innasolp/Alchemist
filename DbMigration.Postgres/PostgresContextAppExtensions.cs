@@ -22,7 +22,14 @@ public static  class PostgresContextAppExtensions
             await MigratePostgresIfNeedAsync(context);
         }
         catch (Npgsql.PostgresException ex) when (ex.SqlState == "42P04" || ex.SqlState == "55P03")
-        {}        
+        {
+            // Intentionally ignored. This guard covers more than CreateDatabaseAsync, which already
+            // swallows these codes internally. CheckDatabaseExistsAsync and Database.MigrateAsync()
+            // are wrapped here as well and can raise the same codes when several instances start
+            // concurrently: 42P04 (duplicate_database) when a peer creates the database first, and
+            // 55P03 (lock_not_available) when a peer already holds the migration lock. In both cases
+            // the migration is applied by that peer, so there is nothing left to do here.
+        }
     }
 
     public static async Task UseAlchemyPostgresqlMigrationWithRedisLockAsync<TContext>(this IHost app, string redisConnectionString,
