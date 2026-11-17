@@ -81,7 +81,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
 
     private async Task ProcessMessageAsync(IServiceScope scope, TDbContext dbContext, DbConnection dbConnection, MessageEntry messageEntry, CancellationToken cancellationToken = default)
     {
-        var entityType = Type.GetType(messageEntry.EventType)
+        var entityType = OutboxTypeResolver.Resolve(messageEntry.EventType)
             ?? throw new ArgumentException($"Message type {messageEntry.EventType} not found.", nameof(messageEntry));
 
         var entity = JsonSerializer.Deserialize(messageEntry.Payload, entityType);
