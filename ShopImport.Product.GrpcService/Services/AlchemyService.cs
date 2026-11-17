@@ -14,7 +14,7 @@ using DbGetCurrencyByCodeRequest = Product.Data.Infrastructure.GetCurrencyByCode
 
 namespace ShopImport.Product.GrpcService.Services;
 
-public class AlchemyService(IServiceScopeFactory scopeFactory) : AlchemyGrpcService.AlchemyGrpcServiceBase
+public class ShopImportService(IServiceScopeFactory scopeFactory) : ShopImportGrpcService.ShopImportGrpcServiceBase
 {
     public override async Task<ProductTypeReply> CreateProductType(CreateProductTypeRequest request, ServerCallContext context)
     {

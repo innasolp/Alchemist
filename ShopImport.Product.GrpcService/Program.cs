@@ -98,7 +98,7 @@ await app.UseAlchemyPostgresqlMigrationWithRedisLockIfAvailableAsync("RedisStore
 app.UseRouting();
 
 // Configure the HTTP request pipeline.
-app.MapGrpcService<AlchemyService>();
+app.MapGrpcService<ShopImportService>();
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909");
 
 app.Run();
@@ -109,9 +109,9 @@ static Serilog.ILogger AddLogging(IConfiguration configuration, ILoggingBuilder 
     var logContextFile = "log.property.json";
     var loggerConfiguration = new LoggerConfiguration().ReadFrom.Configuration(configuration);
 
-    loggerConfiguration.AddServiceBaseConfigs(logContextFile, logPath, typeof(AlchemyService).Name);
-    loggerConfiguration.AddSourceContextConfig(logContextFile, $"{logPath}/{typeof(AlchemyService).Name}/Grpc", nameof(GrpcHttpLoggingInterceptor));
-    loggerConfiguration.AddSourceContextConfig(logContextFile, $"{logPath}/{typeof(AlchemyService).Name}/Grpc", nameof(GrpcExceptionHandlerInterceptor));
+    loggerConfiguration.AddServiceBaseConfigs(logContextFile, logPath, typeof(ShopImportService).Name);
+    loggerConfiguration.AddSourceContextConfig(logContextFile, $"{logPath}/{typeof(ShopImportService).Name}/Grpc", nameof(GrpcHttpLoggingInterceptor));
+    loggerConfiguration.AddSourceContextConfig(logContextFile, $"{logPath}/{typeof(ShopImportService).Name}/Grpc", nameof(GrpcExceptionHandlerInterceptor));
 
     return loggerConfiguration.SetSerilog(loggingBuilder);
 }

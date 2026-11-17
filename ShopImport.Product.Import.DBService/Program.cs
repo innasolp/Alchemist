@@ -21,7 +21,7 @@ builder.Configuration.SetAppSettingsCustomJsonConfigurationProvider();
 builder.Configuration.AddCustomConfigurationRule<CustomJsonConfigurationSource, EnvironmentConfigurationRule>();
 
 
-builder.Services.AddGrpcServiceClient<IProductDataService, ShopImport.Product.GrpcServiceClient.AlchemyGrpcServiceClient>(builder.Configuration, "GrpcAPIHost");
+builder.Services.AddGrpcServiceClient<IProductDataService, ShopImport.Product.GrpcServiceClient.ShopImportGrpcServiceClient>(builder.Configuration, "GrpcAPIHost");
 
 builder.Services.ConfigureDefaultHttps();
 builder.Services.AddRestApiClient<IShopDataService, ShopApiClient>(builder.Configuration, "RestAPIHost", nameof(ShopApiClient), out var shopHttpClientBuilder);

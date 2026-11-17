@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-option csharp_namespace = "Alchemist.Product.GrpcService";
+option csharp_namespace = "ShopImport.Product.GrpcService";
 
-package alchemygrpc;
+package shopimportgrpc;
 
 import "google/api/annotations.proto";
 import "google/api/http.proto";
@@ -11,7 +11,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
 // The alchemy service definition.
-service AlchemyGrpcService {
+service ShopImportGrpcService {
 	rpc CreateProductType(CreateProductTypeRequest) returns (ProductTypeReply) {
 		option (google.api.http) = {
 			post: "/v1/productType"

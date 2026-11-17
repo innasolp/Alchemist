@@ -9,19 +9,19 @@ using Mapster;
 
 namespace ShopImport.Product.GrpcServiceClient;
 
-public class AlchemyGrpcServiceClient : IProductDataService
+public class ShopImportGrpcServiceClient : IProductDataService
 {
-    private readonly AlchemyGrpcService.AlchemyGrpcServiceClient _serviceClient;
+    private readonly ShopImportGrpcService.ShopImportGrpcServiceClient _serviceClient;
 
     private readonly GrpcChannel _channel;
 
     private readonly IEnumerable<Interceptor> _interceptors;
 
-    public AlchemyGrpcServiceClient(GrpcChannel channel) : this(channel, [])
+    public ShopImportGrpcServiceClient(GrpcChannel channel) : this(channel, [])
     {
     }
 
-    public AlchemyGrpcServiceClient(GrpcChannel channel, IEnumerable<Interceptor> interceptors)
+    public ShopImportGrpcServiceClient(GrpcChannel channel, IEnumerable<Interceptor> interceptors)
     {
         _channel = channel;
         _interceptors = interceptors ?? [];
@@ -39,7 +39,7 @@ public class AlchemyGrpcServiceClient : IProductDataService
             .Intercept(new ClientNotFoundInterceptor())
             .Intercept(new ClientExceptionErrorInfoInterceptor());
 
-        _serviceClient = new AlchemyGrpcService.AlchemyGrpcServiceClient(invoker);
+        _serviceClient = new ShopImportGrpcService.ShopImportGrpcServiceClient(invoker);
     }
 
     public async Task<IBrand> CreateBrand(IBrand brand, CancellationToken cancellationToken = default)

@@ -81,12 +81,12 @@ public class ImportDBServiceWebAppFactory : TestWebAppKestrelFactory<ImportDbSer
         //GrpcClient = GrpcWebAppFactory.CreateClient();
         //var grpcChannel = this.CreateChannel(GrpcClient.BaseAddress.ToString());
         //services.InterceptImplementation<IProductDataService, AlchemyGrpcServiceClient>(new AlchemyGrpcServiceClient(grpcChannel));
-        services.RemoveImplementations<IProductDataService, AlchemyGrpcServiceClient>();
+        services.RemoveImplementations<IProductDataService, ShopImportGrpcServiceClient>();
         services.AddSingleton<IProductDataService>(sp =>
         {
             GrpcClient = GrpcWebAppFactory.GetHostHttpClient();
             var grpcChannel = GrpcWebAppFactory.CreateChannel(GrpcWebAppFactory.ServerAddress);
-            return new AlchemyGrpcServiceClient(grpcChannel);
+            return new ShopImportGrpcServiceClient(grpcChannel);
         });
 
         //services.RemoveImplementations<IProductDataService, AlchemyGrpcServiceClient>();
