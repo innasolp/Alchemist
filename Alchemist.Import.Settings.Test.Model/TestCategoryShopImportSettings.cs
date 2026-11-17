@@ -1,9 +1,8 @@
-﻿using Alchemist.Import.Settings.Category;
-using ShopSettings.Interfaces;
+﻿using ShopSettings.Interfaces;
 
 namespace Alchemist.Import.Settings.Test.Model;
 
-public class TestCategoryShopImportSettings : TestShopImportSettings, ICategoryShopImportSettings
+public class TestCategoryShopImportSettings : TestShopImportSettings
 {
     public string CategorySourceUrl { get; set; }
 

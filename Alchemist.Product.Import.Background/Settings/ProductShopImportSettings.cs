@@ -1,17 +1,18 @@
-﻿using Alchemist.Import.Products.Interfaces;
-using Alchemist.Import.Settings.Product;
+﻿using Import.Catalog.Product.Interfaces;
 using ShopSettings.Interfaces;
+using System.Text.Json.Serialization;
 
 namespace Alchemist.Product.Import.Background.Settings;
 
 public class CategoryUrl : ICategoryUrl
 {
-    public int Item { get; set; }
+    [JsonPropertyName("Item")]
+    public int CategoryId { get; set; }
     public string Url { get; set; }
 }
 
 public class ProductShopImportSettings : ShopImportSettings, IProductShopImportSettings
-{   
+{
     public string? ProductUrlFormat { get; set; }
 
     public string? CategoryUrlFormat { get; set; }

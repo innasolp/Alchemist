@@ -1,8 +1,8 @@
-﻿namespace Alchemist.Import.Settings.DataAdapter;
+﻿using Import.Settings.Interfaces;
 
-public interface ISettingsDataAdapter: ISettingsAdapter
+namespace Alchemist.Import.Settings.DataAdapter;
+
+public interface ISettingsDataAdapter : ISettingsAdapter
 {
-    Task<IShopImportSettings?> GetShopImportSettings(int shopId, CancellationToken cancellationToken = default);
-        
-    Task<IShopImportSettings> Save(IShopImportSettings shopSettingsModel, CancellationToken cancellationToken = default);    
+    Task<IImportSettings?> GetShopImportSettings(int shopId, CancellationToken cancellationToken = default);
 }

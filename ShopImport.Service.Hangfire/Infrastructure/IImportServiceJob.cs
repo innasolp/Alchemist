@@ -5,7 +5,7 @@ namespace ShopImport.Service.Hangfire.Infrastructure;
 
 internal interface IImportServiceJob
 {
-    IImportService ImportService { get; }
+    IService ImportService { get; }
 
     public int SourceId { get; }
 

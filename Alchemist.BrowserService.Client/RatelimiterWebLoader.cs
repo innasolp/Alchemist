@@ -1,5 +1,4 @@
-﻿using Import.LoaderSettings;
-using Polly;
+﻿using Polly;
 using Polly.RateLimiting;
 using Polly.Retry;
 using System.Threading.RateLimiting;
@@ -19,10 +18,10 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     private readonly IWebLoader _webLoader = webLoader;
 
-    private readonly SemaphoreSlim _addToPoolSemaphore = new(1,1);
-    private readonly SemaphoreSlim _removeFromPoolSemaphore = new(1,1);
-    private readonly SemaphoreSlim _startSemaphoreSlim = new(1,1);
-    
+    private readonly SemaphoreSlim _addToPoolSemaphore = new(1, 1);
+    private readonly SemaphoreSlim _removeFromPoolSemaphore = new(1, 1);
+    private readonly SemaphoreSlim _startSemaphoreSlim = new(1, 1);
+
     private ResiliencePipeline? _pipeline;
 
     private const int DefaultLimiterWindowInMilliseconds = 2000;
@@ -75,8 +74,8 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
         {
             if (!_rateLimiterOptions.WindowMilliseconds.HasValue)
                 _rateLimiterOptions.WindowMilliseconds = rateLimiterOptions.WindowMilliseconds;
-            else 
-                _rateLimiterOptions.WindowMilliseconds = 
+            else
+                _rateLimiterOptions.WindowMilliseconds =
                     Math.Max(_rateLimiterOptions.WindowMilliseconds.Value, rateLimiterOptions.WindowMilliseconds.Value);
         }
 
@@ -112,7 +111,7 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
         }
     }
 
-    public async Task Close(Guid connectionId, CancellationToken cancellationToken  = default)
+    public async Task Close(Guid connectionId, CancellationToken cancellationToken = default)
     {
         await _removeFromPoolSemaphore.WaitAsync(cancellationToken);
 
@@ -152,7 +151,7 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
     {
         await _webLoader.Reset(host);
 
-        if(Reseted != null)
+        if (Reseted != null)
             await Reseted.Invoke(this, new EventArgs());
     }
 
@@ -173,7 +172,7 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
         return true;
     }
 
-    public async Task<T> ExecuteAsync<T>(Guid connectionId, Func<IWebLoader,CancellationToken, Task<T>> task, CancellationToken cancellationToken = default)
+    public async Task<T> ExecuteAsync<T>(Guid connectionId, Func<IWebLoader, CancellationToken, Task<T>> task, CancellationToken cancellationToken = default)
     {
         ThrowExceptionIfNotStarted(connectionId);
 

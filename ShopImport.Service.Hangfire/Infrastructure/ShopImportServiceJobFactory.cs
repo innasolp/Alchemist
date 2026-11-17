@@ -1,55 +1,27 @@
-﻿using Alchemist.Import.Settings.Extensions;
-using Hangfire.AggregateJobs;
-using Import.Factory.Interfaces;
-using Import.Service;
-using Import.Settings.Interfaces;
-using Microsoft.Extensions.Logging;
+﻿using Hangfire.AggregateJobs;
+using Import.Interfaces;
 
 namespace ShopImport.Service.Hangfire.Infrastructure;
 
-internal class ShopImportServiceJobFactory(ILoggerFactory loggerFactory, 
-    IImportServiceLogFactory importServiceLogFactory) 
+internal class ShopImportServiceJobFactory()
     : IImportServiceJobFactory
 {
-    private readonly ILoggerFactory _loggerFactory = loggerFactory;
-
-    private readonly IImportServiceLogFactory _importServiceLogFactory = importServiceLogFactory;
-
-    public IImportServiceJob CreateServiceJob<TImportSource, TImportSourceItem>(IImportServiceFactory importServiceFactory, 
-        IImportSettings importSettings,
-        string name, 
-        TImportSource source,
-        bool isAggregate = false,
-        Guid? parentId = null)
-         where TImportSource :
-        IImportSource,
-        ISplittableSource<TImportSource>, 
-        IIdentificableSource, 
-        ISourceItemCollection<TImportSource,
-            TImportSourceItem>
+    public IImportServiceJob CreateServiceJob(IService importService,
+        int sourceId,
+         JobExecuteOptions? jobExecuteOptions = null,
+         Guid? parentId = null)
     {
-        var serviceExecutionOptions = importSettings.GetService(nameof(JobExecuteOptions))?.GetServiceValue<JobExecuteOptions>();
-
-        var obj = new { Name = name, SourceName = source.Name, SourceUrl = source.Url };
+        var obj = new { importService.Name, sourceId };
         var id = GuidGenerator.ToDeterministicGuid(obj);
 
-        if (!isAggregate)
+        if (importService is IAggregateImportService aggregateService)
         {
-            var importService = importServiceFactory.Create(name, source, importSettings);
-            return new SingleImportServiceJob<TImportSource>(importService, source, id, parentId, serviceExecutionOptions);
+            return new AggregateImportServiceJob(aggregateService,
+                sourceId,
+                id,
+                jobExecuteOptions);
         }
         else
-        {
-            var logger = _loggerFactory.CreateLogger<AggregateService>();
-            var serviceLogger = _importServiceLogFactory.GetLogger(logger, name, source, importSettings);
-            return new AggregateImportServiceJob<TImportSource, TImportSourceItem>(this,
-                serviceLogger, 
-                name,
-                source,
-                importSettings, 
-                importServiceFactory,
-                id,
-                serviceExecutionOptions);
-        }
+            return new SingleImportServiceJob(importService, id, sourceId, parentId, jobExecuteOptions);
     }
 }

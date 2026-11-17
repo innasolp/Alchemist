@@ -1,5 +1,4 @@
-﻿using Import.LoaderSettings;
-using Import.Settings.Interfaces;
+﻿using Import.Settings.Interfaces;
 using System.Collections.Concurrent;
 using WebLoader.Interfaces;
 
@@ -23,7 +22,7 @@ internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> we
             ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
             _hostWebLoaders.TryAdd((host, webLoaderFactory), ratelimiterWebLoader);
         }
-        else if(rateLimiterOptions != null)
+        else if (rateLimiterOptions != null)
             ratelimiterWebLoader.UpdateLimiterOptionsIfNeed(rateLimiterOptions);
 
         return ratelimiterWebLoader;

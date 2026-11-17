@@ -1,5 +1,4 @@
-﻿using Import.LoaderSettings;
-using WebLoader.Interfaces;
+﻿using WebLoader.Interfaces;
 
 namespace Alchemist.BrowserService.Client;
 

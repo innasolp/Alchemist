@@ -1,5 +1,4 @@
-﻿using Alchemist.Import.Settings.Extensions;
-using Import.Settings.Interfaces;
+﻿using Import.Settings.Interfaces;
 using ShopSettings.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -7,8 +6,8 @@ using System.Text.Json.Serialization;
 
 namespace Alchemist.Import.Settings.Test.Model;
 
-public class TestImportServiceSettings : IServiceSettings, IShopSettings, IJsonOnDeserialized, IJsonNodeValue
-{   
+public class TestImportServiceSettings : IServiceSettings, IShopSettings, IJsonNodeValue
+{
     public string Name { get; set; }
     public string? ServiceTypeName { get; set; }
     public string? AssemblyPath { get; set; }
@@ -24,15 +23,17 @@ public class TestImportServiceSettings : IServiceSettings, IShopSettings, IJsonO
 
     public int? ParentSettingsId { get; set; }
     public int ShopId { get; set; }
-    public Guid Guid { get; set; } = Guid.NewGuid();    
+    public Guid Guid { get; set; } = Guid.NewGuid();
 
-    string? IServiceSettings.Value { 
+    string? IServiceSettings.Value
+    {
         get => Value?.ToString();
-        set {
+        set
+        {
             Value = value != null ? JsonSerializer.Deserialize<JsonObject>(value) : null;
-        } 
+        }
     }
-    int IShopSettings.Id { get =>Id ?? 0; set => Id = value; }
+    int IShopSettings.Id { get => Id ?? 0; set => Id = value; }
 
     ShopSettingType IShopSettings.Type
     {
@@ -42,10 +43,5 @@ public class TestImportServiceSettings : IServiceSettings, IShopSettings, IJsonO
 
     bool? IShopSettings.IsActual { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     string IShopSettings.JsonValue { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    
-    void IJsonOnDeserialized.OnDeserialized()
-    {
-        this.DeserializeValueIfNeed();
-    }
 
 }

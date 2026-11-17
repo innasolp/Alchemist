@@ -1,5 +1,5 @@
 ﻿using Alchemist.BackgroundQueueItemHandler;
-using Alchemist.Import.Category.Interfaces;
+using Import.Catalog.Category.Interfaces;
 using Alchemist.Product.CategoryData;
 using Alchemist.Product.Entities;
 using BackgroundTaskQueue;
@@ -7,27 +7,33 @@ using Message.Interfaces;
 
 namespace Alchemist.Product.Category.ImportItemHandler;
 
-public class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName) 
-    : QueueItemHandler<IImportCategory, ImportShopCategoryCommand>(backgroundTaskQueue, messageSender, methodName), ICategoryItemHandler
+internal class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName)
+    : QueueItemHandler<IImportCategory<Import.Catalog.Category.Interfaces.Category>, ImportShopCategoryCommand>(backgroundTaskQueue, messageSender, methodName),
+    ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category>
 {
-    protected override async Task<ImportShopCategoryCommand> ConvertToImportEntity(IImportCategory item)
+    protected override async Task<ImportShopCategoryCommand> ConvertToImportEntity(IImportCategory<Import.Catalog.Category.Interfaces.Category> item)
     {
         return new ImportShopCategoryCommand(ConvertToImportCategoryItem(item.Category, item.SourceName, item.SourceUrl));
     }
 
-    protected override string GetUrl(IImportCategory item)
+    protected override string GetUrl(IImportCategory<Import.Catalog.Category.Interfaces.Category> item)
     {
         return item.Category.Url;
     }
-     
-    private static CategoryData.CategoryData ConvertToImportCategoryItem(ICategory categoryItem, string shopName, string shopUrl)
+
+    private static CategoryData.CategoryData ConvertToImportCategoryItem(Import.Catalog.Category.Interfaces.Category categoryItem, string shopName, string shopUrl)
     {
         return new CategoryData.CategoryData
         {
-            ParentCategory = categoryItem.ItemParent != null
-                ? new ShopCategory { Category = categoryItem.ItemParent.Name, ItemId = categoryItem.ItemParent.Id, Url = categoryItem.ItemParent.Url }
+            ParentCategory = categoryItem.ParentItemId != null
+                ? new ShopCategory
+                {
+                    Category = categoryItem.ParentName!,
+                    ItemId = categoryItem.ParentItemId.Value,
+                    Url = categoryItem.ParentItemUrl
+                }
                 : null,
-            ShopCategory = new ShopCategory { Category = categoryItem.Name, ItemId = categoryItem.Id, Url = categoryItem.Url  },
+            ShopCategory = new ShopCategory { Category = categoryItem.Name, ItemId = categoryItem.ItemId, Url = categoryItem.Url },
             ShopName = shopName,
             ShopUrl = shopUrl
         };

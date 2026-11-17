@@ -1,19 +1,13 @@
-﻿using Import.Factory.Interfaces;
-using Import.Settings.Interfaces;
+﻿using Hangfire.AggregateJobs;
+using Import.Interfaces;
 
 namespace ShopImport.Service.Hangfire.Infrastructure;
 
 internal interface IImportServiceJobFactory
 {
-    IImportServiceJob CreateServiceJob<TImportSource, TImportSourceItem>(IImportServiceFactory importServiceFactory,
-         IImportSettings importSettings,
-         string name,
-         TImportSource source,
-         bool isAggregate = false,
-         Guid? parentId = null)
-          where TImportSource :
-         IImportSource,
-         ISplittableSource<TImportSource>,
-         IIdentificableSource,
-         ISourceItemCollection<TImportSource, TImportSourceItem>;
+    IImportServiceJob CreateServiceJob(IService importService,
+        int sourceId,
+         JobExecuteOptions? jobExecuteOptions = null,
+         //bool isAggregate = false,
+         Guid? parentId = null);
 }

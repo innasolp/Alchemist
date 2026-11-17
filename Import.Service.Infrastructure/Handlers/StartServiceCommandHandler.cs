@@ -15,7 +15,7 @@ internal sealed class StartServiceCommandHandler(IServiceManager serviceReposito
     {
         async Task serviceConnectedAsync(object sender, ConnectedAsyncEventArgs eventArgs)
         {
-            if (sender is not IImportService service) return;
+            if (sender is not IService service) return;
 
             try
             {
@@ -43,7 +43,7 @@ internal sealed class StartServiceCommandHandler(IServiceManager serviceReposito
                 throw;
             }
 
-            if(!connecting && startTask != null)
+            if (!connecting && startTask != null)
                 try
                 {
                     await startTask;
@@ -58,12 +58,12 @@ internal sealed class StartServiceCommandHandler(IServiceManager serviceReposito
         {
             await PublishConnectedEvent(request.Guid, service, true, cancellationToken);
 
-            if(!connecting && startTask != null)
-                 await startTask;
-        }        
+            if (!connecting && startTask != null)
+                await startTask;
+        }
     }
 
-    private Task PublishConnectedEvent(Guid id, IImportService service, bool connected, CancellationToken cancellationToken)
+    private Task PublishConnectedEvent(Guid id, IService service, bool connected, CancellationToken cancellationToken)
     {
         return _publisher.Publish<ServiceStartedMessage, ServiceStartedEvent>(new ServiceStartedEvent(connected, new ServiceStartedMessage(connected, id, service.Name)), cancellationToken);
     }

@@ -17,13 +17,16 @@
     ],
     "Services": {
       "ImportService": {
-        "ImplementationTypeName": "ShopImportHttpJsonPagingCategoryProductsStatefulService",
+        "ImplementationTypeName": "ShopProductsJsonPagingStatefulService",
         "AssemblyPath": "Import\\Products\\Json"
       },
       "WebLoader": {
         "ImplementationTypeName": "ChromiumPatchright",
         "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright",
         "ServiceProviderPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
+      },
+      "Loader": {
+        "ImplementationTypeName": "BrowserServiceClient"
       },
       "ItemHandler": {
         "ImplementationTypeName": "BeautyAndHealthProduct"
@@ -35,37 +38,26 @@
         "AssemblyPath": "ImportSettings/ozon.category.settings.json"
       },
       "HostRequestOptions": {
-        "Value": {
-          "RouteUrlFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url=%2FsearchSuggestions",
-          "LoadingType": "WaitForUrl"
-        }
+        "RouteUrlFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url=%2FsearchSuggestions",
+        "LoadingType": "WaitForUrl"
       },
       "CategoryRequestOptions": {
-        "Value": {
-          "LoadingType": "Simple",
-          "TimeouteMillseconds": 3000
-        }
+        "LoadingType": "Simple",
+        "TimeoutMilliseconds": 3000
       },
       "ProductRequestOptions": {
-        "Value": {
-          "LoadingType": "Api"
-        }
+        "LoadingType": "Api"
       },
       "RateLimiterOptions": {
-        "Value": {
-          "WindowMilliseconds": 6000,
-          "QueueLimit": 12
-        }
+        "WindowMilliseconds": 6000,
+        "QueueLimit": 12
       },
       "JobExecuteOptions": {
-        "Value": {
-          "IntervalInSeconds": 86400,
-          "IdleTimeInSeconds": 3600
-        }
+        "IntervalInSeconds": 86400,
+        "IdleTimeInSeconds": 3600
       }
     }
   },
-
   "GoldAppleProductsImport": {
     "ShopName": "Goldapple",
     "Caption": "Золотое яблоко",
@@ -82,12 +74,15 @@
     ],
     "Services": {
       "ImportService": {
-        "ImplementationTypeName": "ShopImportHttpJsonCategoryProductsStatefulService",
+        "ImplementationTypeName": "ShopProductsJsonStatefulService",
         "AssemblyPath": "Import\\Products\\Json"
       },
       "WebLoader": {
         "ImplementationTypeName": "Chromium",
         "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
+      },
+      "Loader": {
+        "ImplementationTypeName": "BrowserServiceClient"
       },
       "ItemHandler": {
         "ImplementationTypeName": "BeautyAndHealthProduct"
@@ -99,32 +94,22 @@
         "AssemblyPath": "ImportSettings/goldapple.category.settings.json"
       },
       "CategoryRequestOptions": {
-        "Value": {
-          "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/cards-list"
-        }
+        "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/cards-list"
       },
       "ProductRequestOptions": {
-        "Value": {
-          "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/product-card/base/v3"
-        }
+        "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/product-card/base/v3"
       },
       "HostRequestOptions": {
-        "Value": {
-          "RouteUrlFormat": "https://goldapple.ru/front/api/apm/events",
-          "LoadingType": "Route"
-        }
+        "RouteUrlFormat": "https://sp.goldapple.ru/front/api/apm/events",
+        "LoadingType": "Route"
       },
       "RateLimiterOptions": {
-        "Value": {
-          "WindowMilliseconds": 10000,
-          "QueueLimit": 20
-        }
+        "WindowMilliseconds": 10000,
+        "QueueLimit": 20
       },
       "JobExecuteOptions": {
-        "Value": {
-          "IntervalInSeconds": 86400,
-          "IdleTimeInSeconds" : 3600
-        }
+        "IntervalInSeconds": 86400,
+        "IdleTimeInSeconds": 3600
       }
     }
   }

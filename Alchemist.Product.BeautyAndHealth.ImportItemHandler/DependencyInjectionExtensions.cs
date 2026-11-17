@@ -1,5 +1,5 @@
-﻿using Alchemist.Import.Settings.Product;
-using BackgroundTaskQueue;
+﻿using BackgroundTaskQueue;
+using Import.Catalog.Product.Factory.Interfaces;
 using Message.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,5 +20,10 @@ public static class DependencyInjectionExtensions
             var taskQueue = serviceProvider.GetRequiredService<IBackgroundTaskQueue>();
             return new BeautyAndHealthProductItemHandlerFactory(taskQueue, messageSender, methodName);
         });
+    }
+
+    public static IServiceCollection AddProductQueueItemHandlerFactory(this IServiceCollection services, string methodName)
+    {
+        return services.AddProductQueueItemHandlerFactory(ServiceKeys.ImportProductMessageSenderKey, methodName);
     }
 }

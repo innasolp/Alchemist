@@ -1,5 +1,4 @@
-﻿using Alchemist.Import.Settings.Category;
-using ShopSettings.Interfaces;
+﻿using ShopSettings.Interfaces;
 
 namespace Alchemist.Product.Import.Background.Settings;
 

@@ -1,13 +1,12 @@
 ﻿using BrowserDataLoader.Interfaces;
 using Import.Interfaces;
 using Import.Interfaces.Exceptions;
-using Import.LoaderSettings;
 using Polly.RateLimiting;
 using System.Collections;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Web;
-using ImportRequestOptions = Import.LoaderSettings.RequestOptions;
+using ImportRequestOptions = Alchemist.BrowserService.Client.RequestOptions;
 using WebLoaderRequestOptions = WebLoader.Interfaces.RequestOptions;
 
 namespace Alchemist.BrowserService.Client;
@@ -98,7 +97,7 @@ public class BrowserServiceClient(HttpClient httpClient,
             if (cookies is null && dataValues is IEnumerable<ICookieData> cookieValues)
                 cookies = cookieValues;
         }
-        else if(data is not null)
+        else if (data is not null)
             throw new InvalidOperationException($"Invalid type of {data}");
 
         var headers = _requestHeaders != null && cookies?.Any() == true
@@ -108,16 +107,16 @@ public class BrowserServiceClient(HttpClient httpClient,
         try
         {
             if (requestOptions?.LoadingType == LoadingType.WaitForUrl)
-                return await WaitForUrlAsync(url, requestOptions.RouteUrlFormat ?? url, parameters, requestOptions?.TimeouteMillseconds, headers, cancellationToken);
+                return await WaitForUrlAsync(url, requestOptions.RouteUrlFormat ?? url, parameters, requestOptions?.TimeoutMilliseconds, headers, cancellationToken);
 
             if (!string.IsNullOrEmpty(requestOptions?.RouteUrlFormat) &&
                 requestOptions?.LoadingType != LoadingType.Simple && requestOptions?.LoadingType != LoadingType.Api)
-                return await LoadFromRouteUrl(url, requestOptions.RouteUrlFormat, requestOptions?.LoadingType, parameters, requestOptions?.TimeouteMillseconds, headers, cancellationToken);
+                return await LoadFromRouteUrl(url, requestOptions.RouteUrlFormat, requestOptions?.LoadingType, parameters, requestOptions?.TimeoutMilliseconds, headers, cancellationToken);
 
             if (requestOptions?.LoadingType == LoadingType.Api)
                 return await LoadFromApi(url, requestOptions, parameters, headers, cancellationToken);
 
-            return await LoadFromUrl(url, timeoutInMilliseconds: requestOptions?.TimeouteMillseconds, headers: headers, cancellationToken: cancellationToken);
+            return await LoadFromUrl(url, timeoutInMilliseconds: requestOptions?.TimeoutMilliseconds, headers: headers, cancellationToken: cancellationToken);
         }
         catch (WebLoader.Common.WebLoaderException e)
         {
@@ -140,7 +139,7 @@ public class BrowserServiceClient(HttpClient httpClient,
     }
 
     static LoaderServiceException GetLoaderServiceException(string url, RateLimiterRejectedException rateLimiterEx)
-    {        
+    {
         if (rateLimiterEx.RetryAfter.HasValue)
         {
             var message = $"Load from url {url} must be retried after {rateLimiterEx.RetryAfter}.";
@@ -158,10 +157,10 @@ public class BrowserServiceClient(HttpClient httpClient,
         var message = $"Request error {e.HttpRequestError}, status code {e.StatusCode}. {e.Message}";
         if (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
             return new RetryAfterLoaderServiceException(message, e,
-                TimeSpan.FromMilliseconds(_hostRequestOptions?.TimeouteMillseconds ?? DefaultRequestTimeoutMilliseconds));
+                TimeSpan.FromMilliseconds(_hostRequestOptions?.TimeoutMilliseconds ?? DefaultRequestTimeoutMilliseconds));
         else if (e.StatusCode == System.Net.HttpStatusCode.Forbidden)
             return new RetryAfterLoaderServiceException(message, e,
-                TimeSpan.FromMilliseconds(_hostRequestOptions?.TimeouteMillseconds ?? DefaultRequestTimeoutMilliseconds));
+                TimeSpan.FromMilliseconds(_hostRequestOptions?.TimeoutMilliseconds ?? DefaultRequestTimeoutMilliseconds));
         else
             return new NoActionLoaderServiceException(message, e);
     }
@@ -175,8 +174,8 @@ public class BrowserServiceClient(HttpClient httpClient,
     }
 
     private async Task<Stream> LoadFromApi(string url,
-        ImportRequestOptions? requestOptions, 
-        IEnumerable<string>? parameters, 
+        ImportRequestOptions? requestOptions,
+        IEnumerable<string>? parameters,
         Dictionary<string, string>? headers = null,
         CancellationToken cancellationToken = default)
     {
@@ -193,7 +192,7 @@ public class BrowserServiceClient(HttpClient httpClient,
         return await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
                 webLoader.LoadFromApiUrl(url, httpMethod, requestData,
-            new WebLoaderRequestOptions { Headers = headers, TimeoutInMilliseconds = requestOptions?.TimeouteMillseconds }),
+            new WebLoaderRequestOptions { Headers = headers, TimeoutInMilliseconds = requestOptions?.TimeoutMilliseconds }),
                 cancellationToken);
     }
 
@@ -227,7 +226,7 @@ public class BrowserServiceClient(HttpClient httpClient,
 
         var (success, result) = await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
-                webLoader.TryLoadFromRoute(url, (url)=>url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
+                webLoader.TryLoadFromRoute(url, (url) => url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
                     new WebLoaderRequestOptions
                     {
                         Headers = headers,
@@ -237,7 +236,7 @@ public class BrowserServiceClient(HttpClient httpClient,
                             { "RouteType", loadingType?.ToString() ?? LoadingType.Route.ToString() }
                         }
                     }
-                    , cancellationToken: cancellationToken), 
+                    , cancellationToken: cancellationToken),
                 cancellationToken);
 
         if (!success)
@@ -261,7 +260,7 @@ public class BrowserServiceClient(HttpClient httpClient,
         Dictionary<string, string>? headers = null,
         CancellationToken cancellationToken = default)
     {
-        return  await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
+        return await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
                 webLoader.LoadFromUrl(url,
                     new WebLoaderRequestOptions
@@ -286,7 +285,7 @@ public class BrowserServiceClient(HttpClient httpClient,
 
         var result = await _rateLimiterWebLoader.ExecuteAsync(_connectionId,
                 (webLoader, cancellationToken) =>
-                webLoader.WaitForUrl(url, (url)=> url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
+                webLoader.WaitForUrl(url, (url) => url.Contains(routeUrl, StringComparison.InvariantCultureIgnoreCase),
                     new WebLoaderRequestOptions
                     {
                         Headers = headers,
@@ -343,15 +342,15 @@ public class BrowserServiceClient(HttpClient httpClient,
     {
         if (_hostRequestOptions is null || string.IsNullOrEmpty(_hostRequestOptions?.RouteUrlFormat)
             || _hostRequestOptions.LoadingType == LoadingType.Simple)
-            return await LoadFromUrl(url, timeoutInMilliseconds: _hostRequestOptions?.TimeouteMillseconds, cancellationToken: cancellationToken);            
+            return await LoadFromUrl(url, timeoutInMilliseconds: _hostRequestOptions?.TimeoutMilliseconds, cancellationToken: cancellationToken);
 
         if (_hostRequestOptions.LoadingType == LoadingType.WaitForUrl)
-            return await WaitForUrlAsync(url, _hostRequestOptions.RouteUrlFormat, null, _hostRequestOptions.TimeouteMillseconds,
+            return await WaitForUrlAsync(url, _hostRequestOptions.RouteUrlFormat, null, _hostRequestOptions.TimeoutMilliseconds,
                 cancellationToken: cancellationToken);
 
         return await LoadFromRouteUrl(url, _hostRequestOptions.RouteUrlFormat,
             _hostRequestOptions.LoadingType,
-            timeoutInMilliseconds: _hostRequestOptions.TimeouteMillseconds,
+            timeoutInMilliseconds: _hostRequestOptions.TimeoutMilliseconds,
             cancellationToken: cancellationToken);
     }
 }

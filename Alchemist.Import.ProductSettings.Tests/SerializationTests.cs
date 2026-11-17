@@ -1,4 +1,3 @@
-using Alchemist.Import.Settings.Extensions;
 using Alchemist.Import.Settings.Test.Model;
 using Json.FileExtensions;
 using System.Text.Json;
@@ -14,21 +13,16 @@ public class SerializationTests
     [Fact]
     public async Task TestLoadProductSettings()
     {
-        var shopProductsSettings = await _productsJsonFileName.ReadFromJsonFileAsync<Dictionary<string,TestProductShopImportSettings>>();
+        var shopProductsSettings = await _productsJsonFileName.ReadFromJsonFileAsync<Dictionary<string, TestProductShopImportSettings>>();
 
         Assert.NotNull(shopProductsSettings);
         Assert.Equal(2, shopProductsSettings.Count);
 
         var ozonSettings = shopProductsSettings.FirstOrDefault(s => s.Key == "Ozon").Value;
         Assert.NotNull(ozonSettings);
-        Assert.NotNull(ozonSettings.GetRequestHeaders<TestImportServiceSettings>());
-        Assert.NotNull(ozonSettings.GetRequestHeaders<TestImportServiceSettings>().Value);
+        Assert.NotNull(ozonSettings.GetRequestHeaders<object>());
         Assert.NotNull(ozonSettings.GetWebLoader<TestImportServiceSettings>().AssemblyPath);
         Assert.NotNull(ozonSettings.GetWebLoader<TestImportServiceSettings>().ImplementationTypeName);
-
-        var requestHeaders = JsonSerializer.Deserialize<JsonObject>(ozonSettings.GetRequestHeaders<TestImportServiceSettings>().Value);
-        Assert.NotNull(requestHeaders);
-
 
         var goldAppleSettings = shopProductsSettings.FirstOrDefault(s => s.Key == "GoldApple").Value;
         Assert.NotNull(goldAppleSettings);
