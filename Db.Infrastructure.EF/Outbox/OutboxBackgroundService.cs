@@ -15,11 +15,21 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
 
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
 
-    // Wait between polling cycles when there is no outbox work. A longer interval
-    // avoids waking up every second while idle, reducing unnecessary CPU usage.
-    private readonly TimeSpan _pollingInterval = pollingInterval ?? TimeSpan.FromSeconds(5);
+    // Wait between polling cycles. A longer interval avoids waking up every
+    // second while idle, reducing unnecessary CPU usage.
+    private readonly TimeSpan _pollingInterval = ValidatePollingInterval(pollingInterval);
 
     private const int _hoursToKeepConfirmedMessages = 1;
+
+    private static TimeSpan ValidatePollingInterval(TimeSpan? pollingInterval)
+    {
+        var interval = pollingInterval ?? TimeSpan.FromSeconds(5);
+
+        if (interval <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(pollingInterval), interval, "Polling interval must be greater than zero.");
+
+        return interval;
+    }
 
     private const int MaxHandleRetryCount = 5;
 
