@@ -8,12 +8,16 @@ using System.Text.Json;
 
 namespace Db.Infrastructure.EF.Outbox;
 
-internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundService<TDbContext>> logger, IServiceScopeFactory serviceScopeFactory) : BackgroundService
+internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundService<TDbContext>> logger, IServiceScopeFactory serviceScopeFactory, TimeSpan? pollingInterval = null) : BackgroundService
     where TDbContext : DbContext
 {
     private readonly ILogger<OutboxBackgroundService<TDbContext>> _logger = logger;
 
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
+
+    // Wait between polling cycles when there is no outbox work. A longer interval
+    // avoids waking up every second while idle, reducing unnecessary CPU usage.
+    private readonly TimeSpan _pollingInterval = pollingInterval ?? TimeSpan.FromSeconds(5);
 
     private const int _hoursToKeepConfirmedMessages = 1;
 
@@ -75,7 +79,7 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                 _logger.LogError(ex, "Outbox background error");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+            await Task.Delay(_pollingInterval, stoppingToken);
         }
     }
 
