@@ -123,25 +123,49 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
                     .Select(i => i.GetMethod(nameof(INotificationHandler<INotification>.Handle)))
                     .FirstOrDefault(m => m != null);        
 
-        var @event = Activator.CreateInstance(eventType, messageHandlerId.ToString(), entity, messageEntry.Category, messageEntry.CreatedAt);
-                
-        if (handler is ICallback<string> callback)
-            callback.Callback += EventHandleCallback;
-
         if (method == null)
             throw new InvalidOperationException($"Handle method not found on handler type {handlerType.FullName}.");
-        var handle = method.Invoke(handler, [@event, cancellationToken]);
+
+        var @event = Activator.CreateInstance(eventType, messageHandlerId.ToString(), entity, messageEntry.Category, messageEntry.CreatedAt);
+
+        var callback = handler as ICallback<string>;
+
+        if (callback != null)
+            callback.Callback += EventHandleCallback;
+
+        Task handle;
         try
         {
-            await (Task)handle!;
+            handle = (Task)method.Invoke(handler, [@event, cancellationToken])!;
+        }
+        catch
+        {
+            // The message was not sent, so no acknowledgement will arrive: drop the subscription
+            // to avoid duplicate callbacks when the same (singleton) handler is retried.
+            UnsubscribeCallback(callback);
+            throw;
+        }
 
-            var state = handler is ICallback<string> ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
+        try
+        {
+            await handle;
+
+            var state = callback != null ? OutboxMessageState.Processing.ToString() : OutboxMessageState.Confirmed.ToString();
             await UpdateMessageHandlerEntryAsync(messageHandlerId, state, cancellationToken : cancellationToken);
         }
         catch (Exception ex)
         {
+            // Sending failed before an acknowledgement could be produced: drop the subscription
+            // to avoid duplicate callbacks when the same (singleton) handler is retried.
+            UnsubscribeCallback(callback);
             await UpdateMessageHandlerEntryAsync(messageHandlerId, OutboxMessageState.Failed.ToString(), ex.Message, cancellationToken);
         }
+    }
+
+    private void UnsubscribeCallback(ICallback<string>? callback)
+    {
+        if (callback != null)
+            callback.Callback -= EventHandleCallback;
     }
 
     private async Task UpdateMessageHandlerEntryAsync(Guid id, string state, string? error = null, CancellationToken cancellationToken = default)
@@ -166,7 +190,6 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
             _logger.LogError(ex, $"Acknowledgement request {e.Value} failed.");
         }
 
-        if (sender is ICallback<string> callback)
-            callback.Callback -= EventHandleCallback;
+        UnsubscribeCallback(sender as ICallback<string>);
     }
 }
