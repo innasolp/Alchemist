@@ -14,11 +14,13 @@ where TCategory : class, ICategoryProducts, IJsonItem, new()
 
     public IItemSerializer<TCategory> Create(IImportSettingsProvider importSettingsProvider, IImportSettings importSettings)
     {
-       if(importSettingsProvider.TryGetService<JsonSettings>(importSettings,
-            CategoryJsonSettings, out var productCategoryJsonSettings)  && productCategoryJsonSettings != null)
-         return CreateSerializer(productCategoryJsonSettings);
-         else 
-           throw new InvalidOperationException($"No settings {ShopProductsJsonPagingStatefulServiceFactory.ProductServiceOptions} found");
+        if (importSettingsProvider.TryGetService<JsonSettings>(importSettings,
+            CategoryJsonSettings, out var productCategoryJsonSettings) && productCategoryJsonSettings != null)
+        {
+            return CreateSerializer(productCategoryJsonSettings);
+        }
+
+        throw new InvalidOperationException($"No settings {CategoryJsonSettings} found");
     }
 
     protected abstract TSerializer CreateSerializer(JsonSettings productCategoryJsonSettings);
