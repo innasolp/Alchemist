@@ -20,7 +20,7 @@ internal class ShopProductsJsonPagingStatefulService(ILogger logger,
     string sourceName,
     ICategoryPaging<PagingCategoryProducts> categoryPaging,
     IItemSerializer<PagingCategoryProducts> categorySerializer,
-    ProductJsonServiceOptions importProductServiceOptions,
+    ProductServiceOptions importProductServiceOptions,
     IKeyHasher keyHasher,
     IServiceStateRepository serviceStateRepository) :
     ProductStatefulService<PagingCategoryProducts, Infrastructure.Product>(logger,

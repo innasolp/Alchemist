@@ -1,5 +1,4 @@
-﻿using Import.Catalog.Product.Factory.Interfaces;
-using Import.Catalog.Product.Interfaces;
+﻿using Import.Catalog.Product.Interfaces;
 using Import.Catalog.Product.Service;
 using Import.Catalog.Product.Service.Stateful.Factory;
 using Import.Factory.Interfaces;
@@ -12,18 +11,39 @@ using ShopImport.Catalog.Products.Infrastructure;
 
 namespace ShopImport.Catalog.Products;
 
+internal class CustomCategoryProductsJsonSerializer(JsonSettings productCategoryJsonSettings) 
+ : CustomCategoryJsonSerializer<CategoryProducts>(productCategoryJsonSettings)
+{
+}
+
+internal class CustomCategoryProductsJsonSerializerFactory 
+: CustomCategoryJsonSerializerFactory<CustomCategoryProductsJsonSerializer, CategoryProducts>
+{
+    protected override CustomCategoryProductsJsonSerializer CreateSerializer(JsonSettings productCategoryJsonSettings) 
+    => new(productCategoryJsonSettings);
+}
+
 internal class ShopProductsJsonStatefulServiceFactory(ILogger<ShopProductsJsonStatefulService> logger,
     IEnumerable<ILoaderServiceFactory> loaderServiceFactories,
-    IEnumerable<IProductItemHandlerFactory> productItemHandlerFactories,
+    IEnumerable<IFactory<IProductItemHandler>> productItemHandlerFactories,
     IEnumerable<ICategoryPaging<CategoryProducts>> categoryPagingList,
     IEnumerable<IItemSerializer<CategoryProducts>> categorySerializerList,
+    IEnumerable<IFactory<IItemSerializer<CategoryProducts>>> categorySerializerFactoryList,
     IEnumerable<IKeyHasher> keyHasherList,
     IEnumerable<IServiceStateRepositoryFactory> serviceStateRepositoryFactoryList,
     IImportServiceLogFactory? logFactory = null) : ProductStatefulServiceFactory<ShopProductsJsonStatefulService,
         CategoryProducts,
     Infrastructure.Product,
     ProductCatalogCategory,
-    ProductJsonServiceOptions>(logger, loaderServiceFactories, productItemHandlerFactories, categoryPagingList, categorySerializerList, keyHasherList, serviceStateRepositoryFactoryList, logFactory)
+    ProductServiceOptions>(logger,
+     loaderServiceFactories,
+     productItemHandlerFactories,
+     categoryPagingList, 
+    categorySerializerList, 
+    categorySerializerFactoryList, 
+    keyHasherList,
+     serviceStateRepositoryFactoryList, 
+     logFactory)
 {
     protected override ShopProductsJsonStatefulService Create(IImportSettingsProvider importSettingsProvider,
      IImportSettings importSettings,
@@ -37,7 +57,7 @@ internal class ShopProductsJsonStatefulServiceFactory(ILogger<ShopProductsJsonSt
         string url,
         ICategoryPaging<CategoryProducts> categoryPaging,
         IItemSerializer<CategoryProducts> categorySerializer,
-        ProductJsonServiceOptions productServiceOptions,
+        ProductServiceOptions productServiceOptions,
         IKeyHasher keyHasher,
         IServiceStateRepository serviceStateRepository)
     {

@@ -296,11 +296,12 @@ public class ShopImportWorker : BackgroundService
         }
         catch (Exception e)
         {
+            _logger.LogInformation("Service {Name} couldn't be created. See details in error log.", name);
             _logger.LogError(e, "Couldn't create the service {Name}.", name);
             return;
         }
 
-        _logger.LogInformation("Service {Name} is initialized.", name);
+        _logger.LogInformation("Service {Name}  {Guid} is initialized.", name, serviceGuid);
 
         try
         {
@@ -309,6 +310,7 @@ public class ShopImportWorker : BackgroundService
         }
         catch (Exception e)
         {
+            _logger.LogInformation("Service {Name} {serviceGuid} couldn't be started. See details in error log.", name, serviceGuid);
             _logger.LogError(e, "Couldn't start the service {Name} {serviceGuid}.", name, serviceGuid);
         }
     }

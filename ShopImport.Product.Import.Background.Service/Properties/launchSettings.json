@@ -16,7 +16,8 @@
       "applicationUrl": "http://localhost:8120",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "hotReloadEnabled": false
     },
     "https": {
       "commandName": "Project",
@@ -25,7 +26,8 @@
       "applicationUrl": "https://localhost:8121;http://localhost:8120",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "hotReloadEnabled": false
     },
     "IIS Express": {
       "commandName": "IISExpress",

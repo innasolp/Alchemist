@@ -1,338 +1,79 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "C#: Launch Startup Project",
-            "type": "dotnet",
+            "name": "C#: Shop.API",
+            "type": "coreclr",
             "request": "launch",
-            "__csdevkitLaunchStartupProject": true
-        },
-        {
-            "name": "C#: Alchemist.BrowserService.Client.UnitTest",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "${workspaceFolder}/Alchemist.BrowserService.Client.UnitTest/Alchemist.BrowserService.Client.UnitTest.csproj",
-            "launchProfileName": "Alchemist.BrowserService.Client.UnitTest",
-            "launchConfigurationId": "Alchemist.BrowserService.Client.UnitTest",
+            "program": "${workspaceFolder}/Shop.API/bin/Debug/net9.0/Shop.API.dll",
+            "cwd": "${workspaceFolder}/Shop.API",
+            "launchSettingsProfile": "http",
             "justMyCode": false
         },
         {
-            "name": "C#: Alchemist.BrowserService.IntegrationTest",
-            "type": "dotnet",
+            "name": "C#: ShopImport.Settings.RestAPI",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.BrowserService.IntegrationTest\\Alchemist.BrowserService.IntegrationTest.csproj",
-            "launchProfileName": "Alchemist.BrowserService.IntegrationTest",
-            "launchConfigurationId": "Alchemist.BrowserService.IntegrationTest",
+            "program": "${workspaceFolder}/ShopImport.Settings.RestAPI/bin/Debug/net9.0/ShopImport.Settings.RestAPI.dll",
+            "cwd": "${workspaceFolder}/ShopImport.Settings.RestAPI",
+            "launchSettingsProfile": "http",
             "justMyCode": false
         },
         {
-            "name": "C#: Alchemist.BrowserService.UnitTest",
-            "type": "dotnet",
+            "name": "C#: ShopImport.Product.GrpcService",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.BrowserService.UnitTest\\Alchemist.BrowserService.UnitTest.csproj",
-            "launchProfileName": "Alchemist.BrowserService.UnitTest",
-            "launchConfigurationId": "Alchemist.BrowserService.UnitTest",
+            "program": "${workspaceFolder}/ShopImport.Product.GrpcService/bin/Debug/net9.0/ShopImport.Product.GrpcService.dll",
+            "cwd": "${workspaceFolder}/ShopImport.Product.GrpcService",
+            "launchSettingsProfile": "http",
             "justMyCode": false
         },
         {
-            "name": "C#: Alchemist.BrowserService [Default Configuration]",
-            "type": "dotnet",
+            "name": "C#: ShopImport.Product.SignalR",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.BrowserService\\Alchemist.BrowserService.csproj",
+            "program": "${workspaceFolder}/ShopImport.Product.SignalR/bin/Debug/net9.0/ShopImport.Product.SignalR.dll",
+            "cwd": "${workspaceFolder}/ShopImport.Product.SignalR",
+            "launchSettingsProfile": "http",
             "justMyCode": false
         },
         {
-            "name": "C#: Alchemist.BrowserService [http]",
-            "type": "dotnet",
+            "name": "C#: ShopImport.Product.Import.Background.Service",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.BrowserService\\Alchemist.BrowserService.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http",
+            "program": "${workspaceFolder}/ShopImport.Product.Import.Background.Service/bin/Debug/net9.0/ShopImport.Product.Import.Background.Service.dll",
+            "cwd": "${workspaceFolder}/ShopImport.Product.Import.Background.Service",
+            "launchSettingsProfile": "http",
             "justMyCode": false
         },
         {
-            "name": "C#: Alchemist.BrowserService [https]",
-            "type": "dotnet",
+            "name": "C#: ShopImport.Product.Import.DBService",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.BrowserService\\Alchemist.BrowserService.csproj",
-            "launchProfileName": "https",
-            "launchConfigurationId": "https",
+            "program": "${workspaceFolder}/ShopImport.Product.Import.DBService/bin/Debug/net9.0/ShopImport.Product.Import.DBService.dll",
+            "cwd": "${workspaceFolder}/ShopImport.Product.Import.DBService",
+            "launchSettingsProfile": "http",
             "justMyCode": false
-        },
+        }
+    ],
+    "compounds": [
         {
-            "name": "C#: Alchemist.Import.CategoriesSettings.Tests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Import.CategoriesSettings.Tests\\Alchemist.Import.CategoriesSettings.Tests.csproj",
-            "launchProfileName": "Alchemist.Import.CategoriesSettings.Tests",
-            "launchConfigurationId": "Alchemist.Import.CategoriesSettings.Tests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Import.ProductSettings.Tests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Import.ProductSettings.Tests\\Alchemist.Import.ProductSettings.Tests.csproj",
-            "launchProfileName": "Alchemist.Import.ProductSettings.Tests",
-            "launchConfigurationId": "Alchemist.Import.ProductSettings.Tests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Import.Settings.DataAdapter.Tests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Import.Settings.Adapter.Tests\\Alchemist.Import.Settings.DataAdapter.Tests.csproj",
-            "launchProfileName": "Alchemist.Import.Settings.DataAdapter.Tests",
-            "launchConfigurationId": "Alchemist.Import.Settings.DataAdapter.Tests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Import.Settings.JsonAdapter.Tests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Import.Settings.JsonAdapter.Tests\\Alchemist.Import.Settings.JsonAdapter.Tests.csproj",
-            "launchProfileName": "Alchemist.Import.Settings.JsonAdapter.Tests",
-            "launchConfigurationId": "Alchemist.Import.Settings.JsonAdapter.Tests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.GrpcService.Tests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.GrpcService.Tests\\Alchemist.Product.GrpcService.Tests.csproj",
-            "launchProfileName": "Alchemist.Product.GrpcService.Tests",
-            "launchConfigurationId": "Alchemist.Product.GrpcService.Tests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.Background.Service.IntegrationTest",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.Backgorund.Service.IntegrationTest\\Alchemist.Product.Import.Background.Service.IntegrationTest.csproj",
-            "launchProfileName": "Alchemist.Product.Import.Background.Service.IntegrationTest",
-            "launchConfigurationId": "Alchemist.Product.Import.Background.Service.IntegrationTest",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.Background.Service [Default Configuration]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.Background.Service\\Alchemist.Product.Import.Background.Service.csproj",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.Background.Service [http]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.Background.Service\\Alchemist.Product.Import.Background.Service.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.Background.Service [https]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.Background.Service\\Alchemist.Product.Import.Background.Service.csproj",
-            "launchProfileName": "https",
-            "launchConfigurationId": "https",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.DBService.Test",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.DBService.Test\\Alchemist.Product.Import.DBService.Test.csproj",
-            "launchProfileName": "Alchemist.Product.Import.DBService.Test",
-            "launchConfigurationId": "Alchemist.Product.Import.DBService.Test"
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.DBService [Default Configuration]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.DBService\\Alchemist.Product.Import.DBService.csproj",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.DBService [http]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.DBService\\Alchemist.Product.Import.DBService.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.Import.DBService [https]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.Import.DBService\\Alchemist.Product.Import.DBService.csproj",
-            "launchProfileName": "https",
-            "launchConfigurationId": "https",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.SignalR [Default Configuration]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.SignalR\\Alchemist.Product.SignalR.csproj"
-        },
-        {
-            "name": "C#: Alchemist.Product.SignalR [http]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.SignalR\\Alchemist.Product.SignalR.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Product.SignalR [https]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Product.SignalR\\Alchemist.Product.SignalR.csproj",
-            "launchProfileName": "https",
-            "launchConfigurationId": "https"
-        },
-        {
-            "name": "C#: Alchemist.Settings.RestAPI.Test",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Settings.RestAPI.Test\\Alchemist.Settings.RestAPI.Test.csproj",
-            "launchProfileName": "Alchemist.Settings.RestAPI.Test",
-            "launchConfigurationId": "Alchemist.Settings.RestAPI.Test",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Settings.RestAPI [Default Configuration]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Settings.RestAPI\\Alchemist.Settings.RestAPI.csproj",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Settings.RestAPI [http]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Settings.RestAPI\\Alchemist.Settings.RestAPI.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Settings.RestAPI [https]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Settings.RestAPI\\Alchemist.Settings.RestAPI.csproj",
-            "launchProfileName": "https",
-            "launchConfigurationId": "https",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Test.DBApiWebAppFactory",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Test.DBApiWebAppFactory\\Alchemist.Test.DBApiWebAppFactory.csproj",
-            "launchProfileName": "Alchemist.Test.DBApiWebAppFactory",
-            "launchConfigurationId": "Alchemist.Test.DBApiWebAppFactory",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Test.RabbitMQ",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Test.RabbitMQ\\Alchemist.Test.RabbitMQ.csproj",
-            "launchProfileName": "Alchemist.Test.RabbitMQ",
-            "launchConfigurationId": "Alchemist.Test.RabbitMQ",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Test.Server.Fixtures",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Test.Server.Fixtures\\Alchemist.Test.Server.Fixtures.csproj",
-            "launchProfileName": "Alchemist.Test.Server.Fixtures",
-            "launchConfigurationId": "Alchemist.Test.Server.Fixtures",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Alchemist.Test.Log",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Alchemist.Test.Server.Log\\Alchemist.Test.Log.csproj",
-            "launchProfileName": "Alchemist.Test.Log",
-            "launchConfigurationId": "Alchemist.Test.Log",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Shop.API.Test",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Shop.API.Test\\Shop.API.Test.csproj",
-            "launchProfileName": "Shop.API.Test",
-            "launchConfigurationId": "Shop.API.Test",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Shop.Data.Infrastructure.EF.Test",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Shop.Api.UnitTest\\Shop.Data.Infrastructure.EF.Test.csproj",
-            "launchProfileName": "Shop.Data.Infrastructure.EF.Test",
-            "launchConfigurationId": "Shop.Data.Infrastructure.EF.Test",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Shop.API [Default Configuration]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Shop.API\\Shop.API.csproj",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Shop.API [http]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Shop.API\\Shop.API.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Shop.API [https]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Shop.API\\Shop.API.csproj",
-            "launchProfileName": "https",
-            "launchConfigurationId": "https",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Shop.ProductImport.Background.UnitTests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\Shop.ProductImport.Background.UnitTests\\Shop.ProductImport.Background.UnitTests.csproj",
-            "launchProfileName": "Shop.ProductImport.Background.UnitTests",
-            "launchConfigurationId": "Shop.ProductImport.Background.UnitTests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: ShopSettings.Data.Infrastructure.EF.Tests",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "D:\\Projects\\MyDevelop\\ShopImport\\ShopSettings.Data.Infrastructure.EF.Tests\\ShopSettings.Data.Infrastructure.EF.Tests.csproj",
-            "launchProfileName": "ShopSettings.Data.Infrastructure.EF.Tests",
-            "launchConfigurationId": "ShopSettings.Data.Infrastructure.EF.Tests",
-            "justMyCode": false
-        },
-        {
-            "name": "C#: Debug Active File",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "${file}"
+            "name": "Launch All Projects",
+            "preLaunchTask": "Build Solution",
+            "stopAll": true,
+            "configurations": [
+                "C#: Shop.API",
+                "C#: ShopImport.Settings.RestAPI",
+                "C#: ShopImport.Product.GrpcService",
+                "C#: ShopImport.Product.SignalR",
+                "C#: ShopImport.Product.Import.Background.Service",
+                "C#: ShopImport.Product.Import.DBService"
+            ],
+            "presentation": {
+                "hidden": false,
+                "group": "startup",
+                "order": 1
+            }
         }
     ]
 }

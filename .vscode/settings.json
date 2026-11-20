@@ -1,10 +1,10 @@
 {
     "csharp.debug.justMyCode": false,
-    "csharp.debug.requireExactSource": false,
     "csharp.debug.suppressJITOptimizations": true,
     "csharp.debug.enableStepFiltering": false,
-    "csharp.debug.symbolOptions.searchMicrosoftSymbolServer": true,
-    "csharp.debug.symbolOptions.searchNuGetOrgSymbolServer": true,
+    "csharp.debug.requireExactSource": true,
+    "csharp.debug.symbolOptions.searchMicrosoftSymbolServer": false,
+    "csharp.debug.symbolOptions.searchNuGetOrgSymbolServer": false,
     "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true,
     "csharp.debug.symbolOptions.moduleFilter.mode": "loadOnlyIncluded",
     // Only load symbols for these specific assemblies. Update this list when adding new modules.

@@ -12,9 +12,9 @@ public class CustomCategoryJsonSerializer<TCategory> : IItemSerializer<TCategory
 {
     private readonly JsonLoader _categoryJsonLoader;
 
-    public CustomCategoryJsonSerializer(ProductJsonServiceOptions importProductJsonServiceOptions)
+    public CustomCategoryJsonSerializer(JsonSettings categoryJsonSettings)
     {
-        _categoryJsonLoader = new JsonLoader(importProductJsonServiceOptions.CategoryJsonSettings);
+        _categoryJsonLoader = new JsonLoader(categoryJsonSettings);
         _categoryJsonLoader.AddPathHandler(new PriceJsonPathHandler());
         _categoryJsonLoader.AddPathHandler(new CurrencyJsonPathHandler());
     }

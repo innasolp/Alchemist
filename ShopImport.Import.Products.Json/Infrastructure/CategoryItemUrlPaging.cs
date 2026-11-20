@@ -8,3 +8,6 @@ public class CategoryItemUrlPaging<TCategory> : CategoryItemPaging<TCategory>
 {
     protected override string PreparePath(string path) => Uri.EscapeDataString(path);
 }
+
+internal class CategoryItemUrlPaging : CategoryItemUrlPaging<PagingCategoryProducts>
+{}
