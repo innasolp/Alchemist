@@ -3,13 +3,11 @@
     "ShopName": "Ozon",
     "Caption": "Ozon",
     "ShopUrl": "https://www.ozon.ru",
-    "ProductUrlFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url={0}%26layout_container%3DpdpPage2column%26layout_page_index%3D2",
-    "ProductUrlFormatType": "Path",
-    "CategoryUrlFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url={0}",
-    "CategoryUrlFormatType": "Path",
+    "ProductPathFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url={0}%26layout_container%3DpdpPage2column%26layout_page_index%3D2",
+    "CategoryPathFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url={0}",
     "IsAggregate": true,
     "PageProductCount": 12,
-    "RootCategories": [
+    "CatalogCategories": [
       {
         "Item": 6500,
         "Url": "/category/krasota-i-zdorove-6500/"
@@ -20,6 +18,22 @@
         "ImplementationTypeName": "ShopProductsJsonPagingStatefulService",
         "AssemblyPath": "Import\\Products\\Json"
       },
+      "CategoryPaging":
+      {
+        "ImplementationTypeName" : "CategoryItemUrlPaging"
+      },
+      "CategorySerializer":
+      {
+        "ImplementationTypeName" : "CustomPagingCategoryProductsJsonSerializer"
+      },
+      "KeyHasher":
+      {
+          "ImplementationTypeName": "XxHash64KeyHasher"
+      },
+      "ServiceState":
+      {
+          "Provider": "ServiceStateInMemoryRepository"
+      },
       "WebLoader": {
         "ImplementationTypeName": "ChromiumPatchright",
         "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright",
@@ -28,8 +42,12 @@
       "Loader": {
         "ImplementationTypeName": "BrowserServiceClient"
       },
-      "ItemHandler": {
-        "ImplementationTypeName": "BeautyAndHealthProduct"
+      "ProductItemHandler": {
+        "ImplementationTypeName": "BeautyAndHealthProductQueueItemHandler"
+      },
+      "ProductServiceOptions": {
+        "ProductPathFormatType": "Path",
+        "CategoryPathFormatType": "Path"
       },
       "ProductJsonSettings": {
         "AssemblyPath": "ImportSettings/ozon.product.settings.json"
@@ -62,11 +80,11 @@
     "ShopName": "Goldapple",
     "Caption": "Золотое яблоко",
     "ShopUrl": "https://goldapple.ru",
-    "ProductUrlFormat": "https://goldapple.ru{0}",
-    "CategoryUrlFormat": "https://goldapple.ru{0}?p={1}",
+    "ProductPathFormat": "https://goldapple.ru{0}",
+    "CategoryPathFormat": "https://goldapple.ru{0}?p={1}",
     "PageProductCount": 20,
     "IsAggregate": true,
-    "RootCategories": [
+    "CatalogCategories": [
       {
         "Item": 1000000004,
         "Url": "/uhod/"
@@ -77,6 +95,22 @@
         "ImplementationTypeName": "ShopProductsJsonStatefulService",
         "AssemblyPath": "Import\\Products\\Json"
       },
+      "CategoryPaging":
+      {
+        "ImplementationTypeName" : "CategoryUrlPaging"
+      },
+      "CategorySerializer":
+      {
+        "ImplementationTypeName" : "CustomCategoryProductsJsonSerializer"
+      },
+      "KeyHasher":
+      {
+          "ImplementationTypeName": "XxHash64KeyHasher"
+      },
+      "ServiceState":
+      {
+          "Provider": "ServiceStateInMemoryRepository"
+      },
       "WebLoader": {
         "ImplementationTypeName": "Chromium",
         "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
@@ -84,8 +118,12 @@
       "Loader": {
         "ImplementationTypeName": "BrowserServiceClient"
       },
-      "ItemHandler": {
-        "ImplementationTypeName": "BeautyAndHealthProduct"
+      "ProductItemHandler": {
+        "ImplementationTypeName": "BeautyAndHealthProductQueueItemHandler"
+      },
+      "ProductServiceOptions": {
+        "ProductPathFormatType": "Path",
+        "CategoryPathFormatType": "Path"
       },
       "ProductJsonSettings": {
         "AssemblyPath": "ImportSettings/goldapple.product.settings.json"

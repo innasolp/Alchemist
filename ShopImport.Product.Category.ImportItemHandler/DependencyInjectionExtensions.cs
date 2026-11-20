@@ -1,7 +1,8 @@
-﻿using Import.Catalog.Category.Factory.Interfaces;
-using BackgroundTaskQueue;
+﻿using BackgroundTaskQueue;
 using Message.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
+using Import.Factory.Interfaces;
+using Import.Catalog.Category.Interfaces;
 
 namespace ShopImport.Product.Category.ImportItemHandler;
 
@@ -14,7 +15,7 @@ public static class DependencyInjectionExtensions
 
     public static IServiceCollection AddCategoryQueueItemHandler(this IServiceCollection services, object messageSenderKey, string methodName)
     {
-        return services.AddSingleton<ICategoryItemHandlerFactory<Import.Catalog.Category.Interfaces.Category>>((serviceProvider) =>
+        return services.AddSingleton<IFactory<ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category>>>((serviceProvider) =>
         {
             var messageSender = serviceProvider.GetRequiredKeyedService<IMessageSender>(messageSenderKey);
             var taskQueue = serviceProvider.GetRequiredService<IBackgroundTaskQueue>();

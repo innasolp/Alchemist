@@ -17,7 +17,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Db.Infrastructure.Messages\Db.Infrastructure.Messages.csproj" />
     <ProjectReference Include="..\Hangfire.AggregateJobs\Hangfire.AggregateJobs.csproj" />
-    <ProjectReference Include="..\Import.Catalog.Service.Infrastructure\Import.Catalog.Service.Infrastructure.csproj" />
     <ProjectReference Include="..\Import.Service.Infrastructure\Import.Service.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

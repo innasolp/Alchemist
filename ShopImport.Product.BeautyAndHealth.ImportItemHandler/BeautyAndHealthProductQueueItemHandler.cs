@@ -32,7 +32,7 @@ internal class BeautyAndHealthProductQueueItemHandler(IBackgroundTaskQueue backg
         return new BeautyAndHealthProductData
         {
             Product = new Entities.Product { Name = productItem.Name, Articul = beautyAndHealthProduct.Articul },
-            ShopProduct = new ShopProduct { ApiUrl = productItem.AbsolutePath, ItemUrl = productItem.ItemId, ItemId = productItem.ItemId },
+            ShopProduct = new ShopProduct { ApiUrl = productItem.AbsolutePath, ItemUrl = productItem.Path, ItemId = productItem.ItemId },
             ShopProductPrice = new ShopProductPrice { Price = productItem.Price },
             Brand = !string.IsNullOrEmpty(productItem.Brand) ? new Brand { Name = productItem.Brand } : null,
             Country = !string.IsNullOrEmpty(beautyAndHealthProduct.Country) ? new Country { Name = beautyAndHealthProduct.Country } : null,

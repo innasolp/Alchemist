@@ -8,7 +8,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8050"
+      "applicationUrl": "http://localhost:8050",
+      "hotReloadEnabled": false
     },
     "https": {
       "commandName": "Project",
@@ -18,7 +19,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:8051;http://localhost:8050"
+      "applicationUrl": "https://localhost:8051;http://localhost:8050",
+      "hotReloadEnabled": false
     },
     "IIS Express": {
       "commandName": "IISExpress",

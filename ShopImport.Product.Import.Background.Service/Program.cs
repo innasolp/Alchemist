@@ -187,7 +187,7 @@ static void AddShopImporters(IServiceCollection services, IConfiguration configu
 
     services.AddScoped<ITreeItemLoaderFactory<CategoryTreeItem>, JsonTreeItemLoaderFactory>();
     services.AddScoped<ITreeItemLoaderFactory<CategoryTreeItem>, TreeItemJsonFromHtmlLoaderFactory>();
-    services.AddScoped<IImportSettingsProvider, ImportSettingsProvider>();
+    services.AddScoped<IImportSettingsProvider, JsonImportSettingsProvider>();
     services.AddKeyedScoped<ISettingsLoader<JsonObject>, JsonSettingsLoader>(ShopImportWorkerKeys.InitImportSettings);
     services.AddScoped<IKeyHasher, XxHash64KeyHasher>();
     services.AddMemoryCache();
@@ -225,6 +225,12 @@ static void AddShopImportItemHandlers(IServiceCollection services, IConfiguratio
 
     services.AddImportProductMessageSender((s, key) => s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
     services.AddImportCategoryMessageSender((s, key) => s.AddSignalRMessageSender(configuration, "SignalRImportUrl", key));
+
+    services.AddCustomCategoryJsonSerializer();
+    services.AddCustomCategoryPagingJsonSerializer();
+
+    services.AddCategoryUrlPaging();
+    services.AddCategoryItemUrlPaging();
 
     services.AddKeyedUnboundedBackgroundQueue("ImportBackgroundTaskQueue");
     services.AddProductQueueItemHandlerFactory("importqueue", configuration.GetSection("RabbitMQProductEvent").Get<string>());

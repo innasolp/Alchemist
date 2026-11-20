@@ -13,12 +13,15 @@ public class CategoryUrl : ICategoryUrl
 
 public class ProductShopImportSettings : ShopImportSettings, IProductShopImportSettings
 {
+    [JsonPropertyName("ProductPathFormat")]
     public string? ProductUrlFormat { get; set; }
 
+    [JsonPropertyName("CategoryPathFormat")]
     public string? CategoryUrlFormat { get; set; }
 
     public int? PageProductCount { get; set; }
 
+    [JsonPropertyName("CatalogCategories")]
     public CategoryUrl[]? RootCategories { get; set; } = [];
 
     public override ShopSettingType ShopSettingType => ShopSettingType.Product;

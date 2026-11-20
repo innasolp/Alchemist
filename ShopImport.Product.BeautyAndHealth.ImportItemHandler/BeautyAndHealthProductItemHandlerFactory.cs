@@ -1,13 +1,13 @@
 ﻿using BackgroundTaskQueue;
-using Import.Catalog.Product.Factory.Interfaces;
 using Import.Catalog.Product.Interfaces;
+using Import.Factory.Interfaces;
 using Import.Settings.Interfaces;
 using Message.Interfaces;
 
 namespace ShopImport.Product.BeautyAndHealth.ImportItemHandler;
 
 internal class BeautyAndHealthProductItemHandlerFactory(IBackgroundTaskQueue backgroundTaskQueue, IMessageSender messageSender, string methodName)
-    : IProductItemHandlerFactory
+    : IFactory<IProductItemHandler>
 {
     private const string ProductJsonSettings = "ProductJsonSettings";
 

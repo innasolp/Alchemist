@@ -1,6 +1,4 @@
-﻿using Import.Interfaces;
-
-namespace ShopImport.Service.Hangfire.Infrastructure;
+﻿namespace ShopImport.Service.Hangfire.Infrastructure;
 
 internal interface ISourceItemListenerJob<TSourceItem>
 {
