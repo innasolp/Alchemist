@@ -2,5 +2,5 @@
 
 internal interface ISourceItemListenerJob<TSourceItem>
 {
-    IImportServiceJob AddSource(TSourceItem item);//, IService service);
+    IImportServiceJob AddSource(TSourceItem item);
 }

@@ -32,20 +32,11 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
     {
         if (sender is not IAggregateImportService aggregateImportService) return;
 
+        var children = _importServiceJobs.ToDictionary();
         if (!eventArgs.Connected)
         {
-            var children = _importServiceJobs.ToDictionary();
             foreach (var childJob in children)
                 await RemoveChildJob(childJob.Value);
-        }
-    }
-
-    private void InitializeImportServiceJobs()
-    {
-        var services = _aggregateImportService.GetImportServices();
-        foreach (var service in services)
-        {
-            //TODO
         }
     }
 
@@ -78,12 +69,6 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
 
     protected override Task<IReadOnlyDictionary<Guid, IImportServiceJob>> GetExecutionServiceJobs()
     {
-        if (_importServiceJobs.Count == 0)
-        {
-            InitializeImportServiceJobs();
-
-        }
-
         IDictionary<Guid, IImportServiceJob> result = new Dictionary<Guid, IImportServiceJob>
         {
             { Id, this }
@@ -107,7 +92,7 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
         return AddNewImportServiceJob(message);
     }
 
-    private IImportServiceJob AddNewImportServiceJob(IImportServiceJob importServiceJob)//TImportSource source)
+    private IImportServiceJob AddNewImportServiceJob(IImportServiceJob importServiceJob)
     {
         _importServiceJobs.Add(importServiceJob.Id, importServiceJob);
 
