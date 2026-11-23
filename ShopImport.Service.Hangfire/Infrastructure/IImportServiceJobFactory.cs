@@ -7,7 +7,6 @@ internal interface IImportServiceJobFactory
 {
     IImportServiceJob CreateServiceJob(IService importService,
         int sourceId,
-         JobExecuteOptions? jobExecuteOptions = null,
-         //bool isAggregate = false,
-         Guid? parentId = null);
+        JobExecuteOptions? jobExecuteOptions = null,
+        Guid? parentId = null);
 }

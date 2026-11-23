@@ -20,12 +20,16 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
         IAggregateImportService importService,
         int sourceId,
         Guid id,
+        IEnumerable<IImportServiceJob> importServiceJobs,
         JobExecuteOptions? jobExecuteOptions = null)
         : base(id, null, jobExecuteOptions)
     {
         SourceId = sourceId;
         _aggregateImportService = importService;
         _aggregateImportService.ConnectedAsync += AggregateImportServiceConnectedAsync;
+
+        foreach(var item in importServiceJobs)
+           AddNewImportServiceJob(item);
     }
 
     private async Task AggregateImportServiceConnectedAsync(object sender, ConnectedAsyncEventArgs eventArgs)
@@ -34,18 +38,9 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
 
         if (!eventArgs.Connected)
         {
-            var children = _importServiceJobs.ToDictionary();
+            var children = new Dictionary<Guid, IImportServiceJob>(_importServiceJobs);
             foreach (var childJob in children)
                 await RemoveChildJob(childJob.Value);
-        }
-    }
-
-    private void InitializeImportServiceJobs()
-    {
-        var services = _aggregateImportService.GetImportServices();
-        foreach (var service in services)
-        {
-            //TODO
         }
     }
 
@@ -78,12 +73,6 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
 
     protected override Task<IReadOnlyDictionary<Guid, IImportServiceJob>> GetExecutionServiceJobs()
     {
-        if (_importServiceJobs.Count == 0)
-        {
-            InitializeImportServiceJobs();
-
-        }
-
         IDictionary<Guid, IImportServiceJob> result = new Dictionary<Guid, IImportServiceJob>
         {
             { Id, this }
@@ -104,15 +93,20 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
 
     IImportServiceJob ISourceItemListenerJob<IImportServiceJob>.AddSource(IImportServiceJob message)
     {
-        return AddNewImportServiceJob(message);
+        if (!_importServiceJobs.TryGetValue(message.Id, out var job))
+        {
+            _aggregateImportService.Enqueue(message.ImportService);
+
+            return AddNewImportServiceJob(message);
+        }
+
+        throw new InvalidOperationException($"The item {message.Id} {message.ImportService.Name} already exists in aggregate job {Id} {ImportService.Name}.");
     }
 
-    private IImportServiceJob AddNewImportServiceJob(IImportServiceJob importServiceJob)//TImportSource source)
+    private IImportServiceJob AddNewImportServiceJob(IImportServiceJob importServiceJob)
     {
         _importServiceJobs.Add(importServiceJob.Id, importServiceJob);
-
-        _aggregateImportService.Enqueue(importServiceJob.ImportService);
-
+        
         importServiceJob.ImportService.ConnectedAsync += ChildServiceConnectedAsync;
 
         return importServiceJob;
