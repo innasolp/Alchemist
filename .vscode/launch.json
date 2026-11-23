@@ -7,8 +7,14 @@
             "request": "launch",
             "program": "${workspaceFolder}/Shop.API/bin/Debug/net9.0/Shop.API.dll",
             "cwd": "${workspaceFolder}/Shop.API",
-            "launchSettingsProfile": "http",
-            "justMyCode": false
+            "launchSettingsProfile": "https",
+            "justMyCode": false,
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
+                "uriFormat": "https://localhost:%s/swagger"
+            }
         },
         {
             "name": "C#: ShopImport.Settings.RestAPI",
@@ -16,8 +22,14 @@
             "request": "launch",
             "program": "${workspaceFolder}/ShopImport.Settings.RestAPI/bin/Debug/net9.0/ShopImport.Settings.RestAPI.dll",
             "cwd": "${workspaceFolder}/ShopImport.Settings.RestAPI",
-            "launchSettingsProfile": "http",
-            "justMyCode": false
+            "launchSettingsProfile": "https",
+            "justMyCode": false,
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
+                "uriFormat": "https://localhost:%s/swagger"
+            }
         },
         {
             "name": "C#: ShopImport.Product.GrpcService",
@@ -25,8 +37,14 @@
             "request": "launch",
             "program": "${workspaceFolder}/ShopImport.Product.GrpcService/bin/Debug/net9.0/ShopImport.Product.GrpcService.dll",
             "cwd": "${workspaceFolder}/ShopImport.Product.GrpcService",
-            "launchSettingsProfile": "http",
-            "justMyCode": false
+            "launchSettingsProfile": "https",
+            "justMyCode": false,
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
+                "uriFormat": "https://localhost:%s/swagger"
+            }
         },
         {
             "name": "C#: ShopImport.Product.SignalR",
@@ -34,8 +52,14 @@
             "request": "launch",
             "program": "${workspaceFolder}/ShopImport.Product.SignalR/bin/Debug/net9.0/ShopImport.Product.SignalR.dll",
             "cwd": "${workspaceFolder}/ShopImport.Product.SignalR",
-            "launchSettingsProfile": "http",
-            "justMyCode": false
+            "launchSettingsProfile": "https",
+            "justMyCode": false,
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
+                "uriFormat": "https://localhost:%s"
+            }
         },
         {
             "name": "C#: ShopImport.Product.Import.Background.Service",
@@ -43,8 +67,14 @@
             "request": "launch",
             "program": "${workspaceFolder}/ShopImport.Product.Import.Background.Service/bin/Debug/net9.0/ShopImport.Product.Import.Background.Service.dll",
             "cwd": "${workspaceFolder}/ShopImport.Product.Import.Background.Service",
-            "launchSettingsProfile": "http",
-            "justMyCode": false
+            "launchSettingsProfile": "https",
+            "justMyCode": false,
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
+                "uriFormat": "https://localhost:%s"
+            }
         },
         {
             "name": "C#: ShopImport.Product.Import.DBService",
@@ -52,8 +82,14 @@
             "request": "launch",
             "program": "${workspaceFolder}/ShopImport.Product.Import.DBService/bin/Debug/net9.0/ShopImport.Product.Import.DBService.dll",
             "cwd": "${workspaceFolder}/ShopImport.Product.Import.DBService",
-            "launchSettingsProfile": "http",
-            "justMyCode": false
+            "launchSettingsProfile": "https",
+            "justMyCode": false,
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
+                "uriFormat": "https://localhost:%s"
+            }
         }
     ],
     "compounds": [

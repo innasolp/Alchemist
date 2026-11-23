@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Configuration.Extensions;
 using Serilog.Core;
+using Serilog.Events;
 
 namespace ShopImport.Log.Extensions;
 
@@ -119,6 +120,11 @@ public static class SerilogConfigurationExtensions
 
     public static Serilog.ILogger SetSerilog(this LoggerConfiguration loggerConfiguration, ILoggingBuilder loggingBuilder)
     {
+        // Emit the Kestrel "Now listening on: ..." line to the console so that
+        // VS Code's serverReadyAction can detect the URL and open the browser.
+        loggerConfiguration.MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information);
+        loggerConfiguration.WriteTo.Console();
+
         loggingBuilder.ClearProviders();
         Logger logger = loggerConfiguration.CreateLogger();
         loggingBuilder.AddSerilog(logger);
