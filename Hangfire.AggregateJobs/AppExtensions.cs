@@ -34,7 +34,11 @@ public static class AppExtensions
         //todo
         using var scope = host.Services.CreateScope();
         var childJobDbContext = scope.ServiceProvider.GetRequiredService<AggregateJobDbContext>();
-        childJobDbContext.Database.EnsureCreated();
+        var executionStrategy = childJobDbContext.Database.CreateExecutionStrategy();
+        executionStrategy.Execute(
+            childJobDbContext,
+            static (_, context) => context.Database.EnsureCreated(),
+            verifySucceeded: null);
     }
 
     public static void UseIddleJobCleanUp(this IHost host)
