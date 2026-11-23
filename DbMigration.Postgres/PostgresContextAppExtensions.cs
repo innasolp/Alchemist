@@ -105,8 +105,8 @@ public static  class PostgresContextAppExtensions
         try
         {
             await using var targetConnection = new Npgsql.NpgsqlConnection(connectionString);
-            await .OpenAsync();
-            return true;targetConnection
+            await targetConnection.OpenAsync();
+            return true;
         }
         catch (Npgsql.PostgresException ex) when (ex.SqlState == "3D000")
         {

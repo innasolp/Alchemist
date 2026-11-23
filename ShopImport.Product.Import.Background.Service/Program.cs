@@ -79,7 +79,9 @@ builder.Host.AddHangfireServiceManagementInfrastructure(
 
         config.UseTagsWithRedis(new TagsOptions { TagColor = "#1e8700" });
     },
-    (options) => options.UseNpgsql(builder.Configuration.GetConnectionString("ChildJobStoragePostgres")),
+    (options) => options.UseNpgsql(
+        builder.Configuration.GetConnectionString("ChildJobStoragePostgres"),
+        npgsqlOptions => npgsqlOptions.EnableRetryOnFailure()),
     hangfireOptions,
     (config) =>
     {
