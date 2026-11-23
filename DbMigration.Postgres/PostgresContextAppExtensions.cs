@@ -102,21 +102,15 @@ public static  class PostgresContextAppExtensions
         if (string.IsNullOrEmpty(targetDb))
             throw new ArgumentException($"Not database in  {connectionString}", nameof(connectionString));
 
-        builder.Database = "postgres";
-
-        using var masterConn = new Npgsql.NpgsqlConnection(builder.ConnectionString);
         try
         {
-            await masterConn.OpenAsync();
-
-            using var checkCmd = new Npgsql.NpgsqlCommand("SELECT 1 FROM pg_database WHERE datname = @dbName", masterConn);
-            checkCmd.Parameters.AddWithValue("dbName", targetDb);
-
-            return await checkCmd.ExecuteScalarAsync() != null;
+            await using var targetConnection = new Npgsql.NpgsqlConnection(connectionString);
+            await .OpenAsync();
+            return true;targetConnection
         }
-        finally
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == "3D000")
         {
-            await masterConn.CloseAsync();
+            return false;
         }
     }
 
