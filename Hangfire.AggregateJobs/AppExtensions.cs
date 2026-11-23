@@ -1,7 +1,9 @@
 ﻿using Hangfire.AggregateJobs.ChildJobStorages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System.Data.Common;
+using System.Net.Sockets;
 
 namespace Hangfire.AggregateJobs;
 
@@ -34,11 +36,42 @@ public static class AppExtensions
         //todo
         using var scope = host.Services.CreateScope();
         var childJobDbContext = scope.ServiceProvider.GetRequiredService<AggregateJobDbContext>();
-        var executionStrategy = childJobDbContext.Database.CreateExecutionStrategy();
-        executionStrategy.Execute(
-            childJobDbContext,
-            static (_, context) => context.Database.EnsureCreated(),
-            verifySucceeded: null);
+        var logger = host.Services.GetRequiredService<ILoggerFactory>()
+            .CreateLogger(typeof(AppExtensions).FullName!);
+
+        const int maxRetries = 6;
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                childJobDbContext.Database.EnsureCreated();
+                return;
+            }
+            catch (Exception ex) when (attempt < maxRetries && IsTransientConnectionFailure(ex))
+            {
+                var delay = TimeSpan.FromSeconds(Math.Min(1 << attempt, 30));
+                logger.LogWarning(ex,
+                    "Transient connection failure while initializing child job storage. Retry {Retry}/{MaxRetries} in {Delay}.",
+                    attempt + 1,
+                    maxRetries,
+                    delay);
+                System.Threading.Thread.Sleep(delay);
+            }
+        }
+    }
+
+    private static bool IsTransientConnectionFailure(Exception exception)
+    {
+        while (true)
+        {
+            if (exception is SocketException or DbException { IsTransient: true })
+                return true;
+
+            if (exception.InnerException is not { } innerException)
+                return false;
+
+            exception = innerException;
+        }
     }
 
     public static void UseIddleJobCleanUp(this IHost host)
