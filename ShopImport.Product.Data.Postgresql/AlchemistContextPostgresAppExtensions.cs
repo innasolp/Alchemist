@@ -91,24 +91,18 @@ public static  class AlchemistContextPostgresAppExtensions
         var targetDb = builder.Database;
 
         if (string.IsNullOrEmpty(targetDb))
-            throw new ArgumentException($"Not database in  {connectionString}", nameof(connectionString));
+            throw new ArgumentException("No database specified in the connection string.", nameof(connectionString));
 
         builder.Database = "postgres";
+        await using var masterConnection = new Npgsql.NpgsqlConnection(builder.ConnectionString);
+        await masterConnection.OpenAsync();
 
-        using var masterConn = new Npgsql.NpgsqlConnection(builder.ConnectionString);
-        try
-        {
-            await masterConn.OpenAsync();
+        await using var checkCommand = new Npgsql.NpgsqlCommand(
+            "SELECT 1 FROM pg_database WHERE datname = @dbName",
+            masterConnection);
+        checkCommand.Parameters.AddWithValue("dbName", targetDb);
 
-            using var checkCmd = new Npgsql.NpgsqlCommand("SELECT 1 FROM pg_database WHERE datname = @dbName", masterConn);
-            checkCmd.Parameters.AddWithValue("dbName", targetDb);
-
-            return await checkCmd.ExecuteScalarAsync() != null;
-        }
-        finally
-        {
-            await masterConn.CloseAsync();
-        }
+        return await checkCommand.ExecuteScalarAsync() is not null;
     }
 
     private static async Task<string?> CreateDatabaseAsync(string connectionString)
