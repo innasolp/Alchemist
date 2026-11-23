@@ -2,20 +2,28 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "C#: Shop.API",
-            "type": "coreclr",
+    "name": "C#: Shop.API",
+    "type": "coreclr",
+    "request": "launch",
+    "program": "${workspaceFolder}/Shop.API/bin/Debug/net9.0/Shop.API.dll",
+    "cwd": "${workspaceFolder}/Shop.API",
+    "launchSettingsProfile": "https",
+    "justMyCode": false,
+    "postDebugTask": "Close Firefox: Shop.API",
+    "serverReadyAction": {
+        "action": "startDebugging",
+        "pattern": "\\bNow listening on:\\s+https://(?:\\[::\\]|[^:\\s]+):(\\d+)",
+        "config": {
+            "name": "Firefox: Shop.API",
+            "type": "firefox",
             "request": "launch",
-            "program": "${workspaceFolder}/Shop.API/bin/Debug/net9.0/Shop.API.dll",
-            "cwd": "${workspaceFolder}/Shop.API",
-            "launchSettingsProfile": "https",
-            "justMyCode": false,
-            "console": "internalConsole",
-            "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
-                "uriFormat": "https://localhost:%s/swagger"
-            }
-        },
+            "url": "https://localhost:8051/swagger",
+            "webRoot": "${workspaceFolder}",
+            "profileDir": "${workspaceFolder}/.vscode/.firefox-profile-shop-api",
+            "keepProfileChanges": true
+        }
+    }
+},
         {
             "name": "C#: ShopImport.Settings.RestAPI",
             "type": "coreclr",
@@ -24,11 +32,19 @@
             "cwd": "${workspaceFolder}/ShopImport.Settings.RestAPI",
             "launchSettingsProfile": "https",
             "justMyCode": false,
-            "console": "internalConsole",
+            "postDebugTask": "Close Firefox: ShopImport.Settings.RestAPI",
             "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
-                "uriFormat": "https://localhost:%s/swagger"
+                "action": "startDebugging",
+                "pattern": "\\bNow listening on:\\s+https://(?:\\[::\\]|[^:\\s]+):(\\d+)",
+                "config": {
+                    "name": "Firefox: ShopImport.Settings.RestAPI",
+                    "type": "firefox",
+                    "request": "launch",
+                    "url": "https://localhost:8201/swagger",
+                    "webRoot": "${workspaceFolder}",
+                    "profileDir": "${workspaceFolder}/.vscode/.firefox-profile-shop-import-settings-restapi",
+                    "keepProfileChanges": true
+                }
             }
         },
         {
@@ -39,11 +55,19 @@
             "cwd": "${workspaceFolder}/ShopImport.Product.GrpcService",
             "launchSettingsProfile": "https",
             "justMyCode": false,
-            "console": "internalConsole",
+            "postDebugTask": "Close Firefox: ShopImport.Product.GrpcService",
             "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
-                "uriFormat": "https://localhost:%s/swagger"
+                "action": "startDebugging",
+                "pattern": "\\bNow listening on:\\s+https://(?:\\[::\\]|[^:\\s]+):(\\d+)",
+                "config": {
+                    "name": "Firefox: ShopImport.Product.GrpcService",
+                    "type": "firefox",
+                    "request": "launch",
+                    "url": "https://localhost:8071/swagger",
+                    "webRoot": "${workspaceFolder}",
+                    "profileDir": "${workspaceFolder}/.vscode/.firefox-profile-shop-import-product-grpcservice",
+                    "keepProfileChanges": true
+                }
             }
         },
         {
@@ -54,11 +78,19 @@
             "cwd": "${workspaceFolder}/ShopImport.Product.SignalR",
             "launchSettingsProfile": "https",
             "justMyCode": false,
-            "console": "internalConsole",
+            "postDebugTask": "Close Firefox: ShopImport.Product.SignalR",
             "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
-                "uriFormat": "https://localhost:%s"
+                "action": "startDebugging",
+                "pattern": "\\bNow listening on:\\s+https://(?:\\[::\\]|[^:\\s]+):(\\d+)",
+                "config": {
+                    "name": "Firefox: ShopImport.Product.SignalR",
+                    "type": "firefox",
+                    "request": "launch",
+                    "url": "https://localhost:8101",
+                    "webRoot": "${workspaceFolder}",
+                    "profileDir": "${workspaceFolder}/.vscode/.firefox-profile-shop-import-product-signalr",
+                    "keepProfileChanges": true
+                }
             }
         },
         {
@@ -69,11 +101,19 @@
             "cwd": "${workspaceFolder}/ShopImport.Product.Import.Background.Service",
             "launchSettingsProfile": "https",
             "justMyCode": false,
-            "console": "internalConsole",
+            "postDebugTask": "Close Firefox: ShopImport.Product.Import.Background.Service",
             "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
-                "uriFormat": "https://localhost:%s"
+                "action": "startDebugging",
+                "pattern": "\\bNow listening on:\\s+https://(?:\\[::\\]|[^:\\s]+):(\\d+)",
+                "config": {
+                    "name": "Firefox: ShopImport.Product.Import.Background.Service",
+                    "type": "firefox",
+                    "request": "launch",
+                    "url": "https://localhost:8131",
+                    "webRoot": "${workspaceFolder}",
+                    "profileDir": "${workspaceFolder}/.vscode/.firefox-profile-shop-import-product-import-background-service",
+                    "keepProfileChanges": true
+                }
             }
         },
         {
@@ -84,11 +124,19 @@
             "cwd": "${workspaceFolder}/ShopImport.Product.Import.DBService",
             "launchSettingsProfile": "https",
             "justMyCode": false,
-            "console": "internalConsole",
+            "postDebugTask": "Close Firefox: ShopImport.Product.Import.DBService",
             "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+https://\\S+:([0-9]+)",
-                "uriFormat": "https://localhost:%s"
+                "action": "startDebugging",
+                "pattern": "\\bNow listening on:\\s+https://(?:\\[::\\]|[^:\\s]+):(\\d+)",
+                "config": {
+                    "name": "Firefox: ShopImport.Product.Import.DBService",
+                    "type": "firefox",
+                    "request": "launch",
+                    "url": "https://localhost:8231",
+                    "webRoot": "${workspaceFolder}",
+                    "profileDir": "${workspaceFolder}/.vscode/.firefox-profile-shop-import-product-import-dbservice",
+                    "keepProfileChanges": true
+                }
             }
         }
     ],
