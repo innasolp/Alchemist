@@ -58,3 +58,4 @@ node_modules/
 /Alchemist.Product.WebApp/wwwroot/lib/alchemist_common
 /Alchemist.Product.WebApp/wwwroot/lib/importsettingsapp
 /Alchemist.Product.WebApp/wwwroot/lib/shopapp
+.vscode/.firefox-profile-*

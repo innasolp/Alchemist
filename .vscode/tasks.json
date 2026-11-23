@@ -10,6 +10,132 @@
                 "${workspaceFolder}/WorkerService.slnx"
             ],
             "problemMatcher": "$msCompile"
-        }
+        },
+        {
+    "label": "Close Firefox: Shop.API",
+    "type": "process",
+    "command": "sh",
+    "args": [
+        "-c",
+        "pkill -f '.firefox-profile-shop-api' || true"
+    ],
+    "windows": {
+        "command": "powershell.exe",
+        "args": [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process -Filter \"Name = 'firefox.exe'\" | Where-Object { $_.CommandLine -like '*.firefox-profile-shop-api*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        ]
+    },
+    "presentation": {
+        "reveal": "silent",
+        "close": true
+    }
+},
+        {
+    "label": "Close Firefox: ShopImport.Settings.RestAPI",
+    "type": "process",
+    "command": "sh",
+    "args": [
+        "-c",
+        "pkill -f '.firefox-profile-shop-import-settings-restapi' || true"
+    ],
+    "windows": {
+        "command": "powershell.exe",
+        "args": [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process -Filter \"Name = 'firefox.exe'\" | Where-Object { $_.CommandLine -like '*.firefox-profile-shop-import-settings-restapi*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        ]
+    },
+    "presentation": {
+        "reveal": "silent",
+        "close": true
+    }
+},
+        {
+    "label": "Close Firefox: ShopImport.Product.GrpcService",
+    "type": "process",
+    "command": "sh",
+    "args": [
+        "-c",
+        "pkill -f '.firefox-profile-shop-import-product-grpcservice' || true"
+    ],
+    "windows": {
+        "command": "powershell.exe",
+        "args": [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process -Filter \"Name = 'firefox.exe'\" | Where-Object { $_.CommandLine -like '*.firefox-profile-shop-import-product-grpcservice*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        ]
+    },
+    "presentation": {
+        "reveal": "silent",
+        "close": true
+    }
+},
+        {
+    "label": "Close Firefox: ShopImport.Product.SignalR",
+    "type": "process",
+    "command": "sh",
+    "args": [
+        "-c",
+        "pkill -f '.firefox-profile-shop-import-product-signalr' || true"
+    ],
+    "windows": {
+        "command": "powershell.exe",
+        "args": [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process -Filter \"Name = 'firefox.exe'\" | Where-Object { $_.CommandLine -like '*.firefox-profile-shop-import-product-signalr*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        ]
+    },
+    "presentation": {
+        "reveal": "silent",
+        "close": true
+    }
+},
+        {
+    "label": "Close Firefox: ShopImport.Product.Import.Background.Service",
+    "type": "process",
+    "command": "sh",
+    "args": [
+        "-c",
+        "pkill -f '.firefox-profile-shop-import-product-import-background-service' || true"
+    ],
+    "windows": {
+        "command": "powershell.exe",
+        "args": [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process -Filter \"Name = 'firefox.exe'\" | Where-Object { $_.CommandLine -like '*.firefox-profile-shop-import-product-import-background-service*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        ]
+    },
+    "presentation": {
+        "reveal": "silent",
+        "close": true
+    }
+},
+        {
+    "label": "Close Firefox: ShopImport.Product.Import.DBService",
+    "type": "process",
+    "command": "sh",
+    "args": [
+        "-c",
+        "pkill -f '.firefox-profile-shop-import-product-import-dbservice' || true"
+    ],
+    "windows": {
+        "command": "powershell.exe",
+        "args": [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process -Filter \"Name = 'firefox.exe'\" | Where-Object { $_.CommandLine -like '*.firefox-profile-shop-import-product-import-dbservice*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        ]
+    },
+    "presentation": {
+        "reveal": "silent",
+        "close": true
+    }
+}
     ]
 }
