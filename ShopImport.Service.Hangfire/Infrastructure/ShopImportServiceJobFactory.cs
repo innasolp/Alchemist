@@ -16,27 +16,25 @@ internal class ShopImportServiceJobFactory()
 
         if (importService is IAggregateImportService aggregateService)
         {
+            var childServices = aggregateService.GetImportServices();
+            var childJobs = new List<IImportServiceJob>(childServices.Count());
+            foreach (var childService in childServices)
+            {
+                var childJobId = GuidGenerator.ToDeterministicGuid(new { childService.Service.Name, sourceId });
+                var childJob = new SingleImportServiceJob(childService.Service,
+                 childJobId,
+                 sourceId,
+                 parentId: id,
+                 jobExecuteOptions);
+
+                childJobs.Add(childJob);
+            }
+
             var aggregateImportServiceJob = new AggregateImportServiceJob(aggregateService,
                 sourceId,
                 id,
+                childJobs,
                 jobExecuteOptions);
-
-            if (aggregateImportServiceJob is ISourceItemListenerJob<IImportServiceJob> sourceItemListenerJob)
-            {
-
-                var childServices = aggregateService.GetImportServices();
-                foreach (var childService in childServices)
-                {
-                    var childJobId = GuidGenerator.ToDeterministicGuid(new { childService.Service.Name, sourceId });
-                    var childJob = new SingleImportServiceJob(childService.Service,
-                     childJobId,
-                     sourceId,
-                     parentId: id,
-                     jobExecuteOptions);
-                     
-                    sourceItemListenerJob.AddSource(childJob);
-                }
-            }
 
             return aggregateImportServiceJob;
         }
