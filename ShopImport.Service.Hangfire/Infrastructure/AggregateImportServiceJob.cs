@@ -36,9 +36,9 @@ internal class AggregateImportServiceJob : ImportServiceJob, ISourceItemListener
     {
         if (sender is not IAggregateImportService aggregateImportService) return;
 
-        var children = _importServiceJobs.ToDictionary();
         if (!eventArgs.Connected)
         {
+            var children = new Dictionary<Guid, IImportServiceJob>(_importServiceJobs);
             foreach (var childJob in children)
                 await RemoveChildJob(childJob.Value);
         }
