@@ -6,8 +6,10 @@ namespace ShopImport.Product.Import.Background.Settings;
 
 public class CategoryUrl : ICategoryUrl
 {
-    [JsonPropertyName("Item")]
+    [JsonPropertyName("ItemId")]
     public int CategoryId { get; set; }
+
+    [JsonPropertyName("Path")]
     public string Url { get; set; }
 }
 

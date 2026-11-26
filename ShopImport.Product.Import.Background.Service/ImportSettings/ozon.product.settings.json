@@ -6,7 +6,8 @@
     ],
     "Name": [
       "widgetStates/webProductHeading%/.value/title",
-      "widgetStates/webCharacteristics%/.value/productTitle"
+      "widgetStates/webCharacteristics%/.value/productTitle",
+      "seo/meta/[9]/content"
     ],
     "Description": [
       "seo/script/[.innerHTML]/.value/[.description]",

@@ -1,5 +1,6 @@
 ﻿using Json.CustomSerialization;
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 
 namespace ShopImport.Product.BeautyAndHealth.ImportItemHandler;
 
@@ -89,5 +90,6 @@ internal class BeautyAndHealthProduct : JsonItem
 
     public int CategoryId { get; set; }
 
+    [JsonIgnore]
     public override IReadOnlyDictionary<string, Type> PropertyTypes => _propertyTypes;
 }

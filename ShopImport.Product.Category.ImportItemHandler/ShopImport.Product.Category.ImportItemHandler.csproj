@@ -5,8 +5,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.7" />
-    <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0" />
+    <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.8" />
+    <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0.1" />
     <PackageReference Include="Import.TreeItem" Version="1.0.0" />
   </ItemGroup>
   <ItemGroup>

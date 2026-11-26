@@ -1,6 +1,7 @@
 ﻿using Import.Catalog.Product.Interfaces;
 using Import.Catalog.Product.Service;
 using Import.Factory.Interfaces;
+using Import.Interfaces;
 using Import.KeyHash;
 using Import.ServiceState;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +18,7 @@ public static class DependencyInjectionExtensions
         {
             var logger = sd.GetRequiredService<ILogger<ShopProductsJsonStatefulService>>();
             var loggerFactory = sd.GetService<IImportServiceLogFactory>();
-            var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory>();
+            var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory<LoadData<RequestOptions.RequestOptions>>>();
             var productItemHandlerFactories = sd.GetServices<IFactory<IProductItemHandler>>();
             var categoryPagingList = sd.GetServices<ICategoryPaging<CategoryProducts>>();
             var categorySerializerList = sd.GetServices<IItemSerializer<CategoryProducts>>();
@@ -43,7 +44,7 @@ public static class DependencyInjectionExtensions
         {
             var logger = sd.GetRequiredService<ILogger<ShopProductsJsonPagingStatefulService>>();
             var loggerFactory = sd.GetService<IImportServiceLogFactory>();
-            var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory>();
+            var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory<LoadData<RequestOptions.RequestOptions>>>();
             var productItemHandlerFactories = sd.GetServices<IFactory<IProductItemHandler>>();
             var categoryPagingList = sd.GetServices<ICategoryPaging<PagingCategoryProducts>>();
             var categorySerializerList = sd.GetServices<IItemSerializer<PagingCategoryProducts>>();
@@ -76,11 +77,16 @@ public static class DependencyInjectionExtensions
 
     public static IServiceCollection AddCategoryUrlPaging(this IServiceCollection services)
     {
-        return services.AddScoped<ICategoryPaging<PagingCategoryProducts>, CategoryUrlPaging>();
+        return services.AddScoped<ICategoryPaging<CategoryProducts>, CategoryUrlPaging>();
     } 
 
     public static IServiceCollection AddCategoryItemUrlPaging(this IServiceCollection services)
     {
         return services.AddScoped<ICategoryPaging<PagingCategoryProducts>, CategoryItemUrlPaging>();
     }  
+
+    public static IServiceCollection AddSimpleCategoryPaging(this IServiceCollection services)
+    {
+        return services.AddScoped<ICategoryPaging<CategoryProducts>, SimpleCategoryPaging>();
+    } 
 }

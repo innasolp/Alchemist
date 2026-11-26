@@ -33,7 +33,6 @@ using ShopImport.Service.Hangfire;
 using ShopSettings.Interfaces;
 using StackExchange.Redis;
 using ShopImport.Catalog.Products;
-using Import.Catalog.Category.Service.Factory;
 using Import.KeyHash.XxHash64;
 using Import.KeyHash;
 using Import.ServiceState.InMemory;
@@ -47,6 +46,8 @@ using Import.TreeItem;
 using Import.TreeItem.Json;
 using Import.TreeItem.Html;
 using ShopImport.Product.Import.Background.Settings;
+using ShopImport.Catalog.Category;
+using Import.Catalog.Category.Service.Factory;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -209,8 +210,8 @@ static Microsoft.Extensions.Logging.ILogger GetHangfireConsoleLogger(Microsoft.E
     return new SerilogAssemblyResourcePropertyLogger(logger,
             new Dictionary<string, System.Reflection.Assembly>()
             {
-                { "Import.Service.LogMessages", typeof(ImportService).Assembly },
-                { "Import.Service.AggregateLogMessages", typeof(ImportService).Assembly },
+                { "Import.Service.LogMessages", typeof(ImportService<>).Assembly },
+                { "Import.Service.AggregateLogMessages", typeof(ImportService<>).Assembly },
             },
             new Dictionary<string, Dictionary<string, object>>
             {
@@ -232,6 +233,7 @@ static void AddShopImportItemHandlers(IServiceCollection services, IConfiguratio
 
     services.AddCategoryUrlPaging();
     services.AddCategoryItemUrlPaging();
+    services.AddSimpleCategoryPaging();
 
     services.AddKeyedUnboundedBackgroundQueue("ImportBackgroundTaskQueue");
     services.AddProductQueueItemHandlerFactory("importqueue", configuration.GetSection("RabbitMQProductEvent").Get<string>());

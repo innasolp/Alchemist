@@ -1,5 +1,4 @@
-﻿using Import.Catalog.Product.Interfaces;
-using Shop.Interfaces;
+﻿using Shop.Interfaces;
 using ShopSettings.Interfaces;
 using ShopImport.Product.Import.Background.Settings;
 
@@ -7,7 +6,7 @@ namespace ShopImport.Product.Import.Background.Models;
 
 internal static class ShopModelExtensions
 {
-    internal static IProductCatalogCategory ToProductShopCategoryModel(this IShopCategory c)
+    internal static ProductShopCategoryModel ToProductShopCategoryModel(this IShopCategory c)
     {
         return new ProductShopCategoryModel { Category = c.Category, ItemId = c.ItemId, Path = c.Url };
     }
@@ -69,7 +68,7 @@ internal static class ShopModelExtensions
                 }
 
                 if (shopCategories.Count > 0)
-                    shopCategories.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
+                    shopCategories.ForEach(c => productShopModel.Categories.Add(c.ToProductShopCategoryModel()));
                 else
                     shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
             }
@@ -79,11 +78,11 @@ internal static class ShopModelExtensions
                 // Leaf detection: keep categories whose Id is not referenced as ParentId by any other category.
                 var allParentIds = new HashSet<int?>(allShopCategories.Select(c2 => c2.ParentId));
                 var lastShopCategories = allShopCategories.Where(c => !allParentIds.Contains(c.Id)).ToList();
-                lastShopCategories.ForEach(c => productShopModel.Categories.TryAdd(c.ToProductShopCategoryModel()));
+                lastShopCategories.ForEach(c => productShopModel.Categories.Add(c.ToProductShopCategoryModel()));
             }
         }
         else
-            shopImportSettings.RootCategories?.ToList().ForEach(c => productShopModel.Categories.TryAdd(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
+            shopImportSettings.RootCategories?.ToList().ForEach(c => productShopModel.Categories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
 
         return productShopModel;
     }

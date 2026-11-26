@@ -1,5 +1,6 @@
 ﻿using Import.Catalog.Product.Interfaces;
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 
 namespace ShopImport.Catalog.Products.Infrastructure;
 
@@ -16,6 +17,7 @@ public class PagingCategoryProducts : CategoryProducts, IPagingItem
     /// <summary>
     /// Merges derived and base property types with duplicate-safe, cached merge.
     /// </summary>
+    [JsonIgnore]
     public override IReadOnlyDictionary<string, Type> PropertyTypes => _mergedPropertyTypes ??= BuildPropertyTypes();
 
     private ReadOnlyDictionary<string, Type> BuildPropertyTypes()

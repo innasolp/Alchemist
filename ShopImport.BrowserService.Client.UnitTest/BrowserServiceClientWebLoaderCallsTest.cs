@@ -1,9 +1,11 @@
 ﻿using BrowserDataLoader.Interfaces;
+using Import.Interfaces;
 using Import.Interfaces.Exceptions;
 using Moq;
+using ShopImport.RequestOptions;
 using System.Text;
 using WebLoader.Interfaces;
-using RequestOptions = ShopImport.BrowserService.Client.RequestOptions;
+using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
 namespace ShopImport.BrowserService.Client.UnitTest;
 
@@ -21,7 +23,7 @@ public class BrowserServiceClientWebLoaderCallsTest
             .Setup(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
             .ReturnsAsync(expectedStream);
 
-        var resultStream = await Helper.LoadAsync(webLoaderMock, "http://example", new object[] { Array.Empty<ICookieData>() }, cancellationToken: CancellationToken.None);
+        var resultStream = await Helper.LoadAsync(webLoaderMock, "http://example", null, cancellationToken: CancellationToken.None);
 
         Assert.Same(expectedStream, resultStream);
         webLoaderMock.Verify(w => w.LoadFromUrl("http://example", It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Once);
@@ -45,9 +47,9 @@ public class BrowserServiceClientWebLoaderCallsTest
             It.IsAny<CancellationToken>()))
             .ReturnsAsync((true, expectedStream));
 
-        var loaderOptions = new RequestOptions { RouteUrlFormat = routeUrl };
+        var loaderOptions = new ImportRequestOptions { RouteUrlFormat = routeUrl };
 
-        var resultStream = await Helper.LoadAsync(webLoaderMock, url, new object[] { loaderOptions }, cancellationToken: CancellationToken.None);
+        var resultStream = await Helper.LoadAsync(webLoaderMock, url, new LoadData<ImportRequestOptions> { Options = loaderOptions }, cancellationToken: CancellationToken.None);
 
         Assert.Same(expectedStream, resultStream);
         webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
@@ -79,10 +81,10 @@ public class BrowserServiceClientWebLoaderCallsTest
             It.IsAny<WebLoader.Interfaces.RequestOptions?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((false, null));
 
-        var loaderOptions = new RequestOptions { RouteUrlFormat = invalidRouteUrl };
+        var loaderOptions = new ImportRequestOptions { RouteUrlFormat = invalidRouteUrl };
 
         var ex = await Assert.ThrowsAnyAsync<LoaderServiceException>(async () =>
-                await Helper.LoadAsync(webLoaderMock, url, new object[] { loaderOptions }, cancellationToken: CancellationToken.None));
+                await Helper.LoadAsync(webLoaderMock, url, new LoadData<ImportRequestOptions> { Options = loaderOptions }, cancellationToken: CancellationToken.None));
 
         Assert.Contains($"Route {invalidRouteUrl} on page {url} not found", ex.Message);
 
@@ -108,10 +110,10 @@ public class BrowserServiceClientWebLoaderCallsTest
             .Setup(w => w.LoadFromApiUrl(apiUrl, HttpMethod.Post, data, It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
             .ReturnsAsync(expectedStream);
 
-        var loaderOptions = new RequestOptions { LoadingType = LoadingType.Api, HttpMethod = "POST", Data = data };
+        var loaderOptions = new ImportRequestOptions { LoadingType = LoadingType.Api, HttpMethod = "POST", Data = data };
 
         var resultStream = await Helper.LoadAsync(webLoaderMock, apiUrl,
-            new object[] { loaderOptions }, cancellationToken: CancellationToken.None);
+            new LoadData<ImportRequestOptions> { Options = loaderOptions }, cancellationToken: CancellationToken.None);
 
         Assert.Same(expectedStream, resultStream);
 
@@ -137,7 +139,7 @@ public class BrowserServiceClientWebLoaderCallsTest
             It.IsAny<CancellationToken>()))
             .ReturnsAsync((true, expectedStream));
 
-        var loaderOptions = new RequestOptions { RouteUrlFormat = routeUrl };
+        var loaderOptions = new ImportRequestOptions { RouteUrlFormat = routeUrl };
 
         var resultStream = await Helper.LoadHostAsync(webLoaderMock, url, hostRequestOptions: loaderOptions, cancellationToken: CancellationToken.None);
 
@@ -166,7 +168,7 @@ public class BrowserServiceClientWebLoaderCallsTest
                 It.IsAny<WebLoader.Interfaces.RequestOptions?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((false, expectedStream));
 
-        var loaderOptions = new RequestOptions { RouteUrlFormat = routeUrl };
+        var loaderOptions = new ImportRequestOptions { RouteUrlFormat = routeUrl };
 
         await Assert.ThrowsAnyAsync<LoaderServiceException>
             (() => Helper.LoadHostAsync(webLoaderMock, url, hostRequestOptions: loaderOptions, cancellationToken: CancellationToken.None));
@@ -195,7 +197,7 @@ public class BrowserServiceClientWebLoaderCallsTest
             It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
             .ReturnsAsync(expectedStream);
 
-        var loaderOptions = new RequestOptions { RouteUrlFormat = routeUrl, LoadingType = LoadingType.WaitForUrl };
+        var loaderOptions = new ImportRequestOptions { RouteUrlFormat = routeUrl, LoadingType = LoadingType.WaitForUrl };
 
         var resultStream = await Helper.LoadHostAsync(webLoaderMock, url, hostRequestOptions: loaderOptions, cancellationToken: CancellationToken.None);
 

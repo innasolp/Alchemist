@@ -8,12 +8,14 @@ using Import.ServiceState;
 using Import.Settings.Interfaces;
 using Microsoft.Extensions.Logging;
 using ShopImport.Catalog.Products.Infrastructure;
+using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
 namespace ShopImport.Catalog.Products;
 
 internal class CustomPagingCategoryProductsJsonSerializer(JsonSettings productCategoryJsonSettings) 
  : CustomCategoryJsonSerializer<PagingCategoryProducts>(productCategoryJsonSettings)
 {
+    
 }
 
 internal class CustomCategoryPagingJsonSerializerFactory 
@@ -24,7 +26,7 @@ internal class CustomCategoryPagingJsonSerializerFactory
 }
 
 internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProductsJsonPagingStatefulService> logger,
-    IEnumerable<ILoaderServiceFactory> loaderServiceFactories,
+    IEnumerable<ILoaderServiceFactory<LoadData<ImportRequestOptions>>> loaderServiceFactories,
     IEnumerable<IFactory<IProductItemHandler>> productItemHandlerFactories,
     IEnumerable<ICategoryPaging<PagingCategoryProducts>> categoryPagingList,
     IEnumerable<IItemSerializer<PagingCategoryProducts>> categorySerializerList,
@@ -32,11 +34,11 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
     IEnumerable<IKeyHasher> keyHasherList,
     IEnumerable<IServiceStateRepositoryFactory> serviceStateRepositoryFactoryList,
     IImportServiceLogFactory? logFactory = null)
-    : ProductStatefulServiceFactory<ShopProductsJsonPagingStatefulService,
+    : ProductStatefulServiceFactory<ImportRequestOptions, ShopProductsJsonPagingStatefulService,
         PagingCategoryProducts,
     Infrastructure.Product,
     ProductCatalogCategory,
-    ProductServiceOptions>(logger,
+    ProductServiceOptions<ImportRequestOptions>>(logger,
     loaderServiceFactories,
      productItemHandlerFactories,
       categoryPagingList,
@@ -51,7 +53,7 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
         IImportSettings importSettings,
         ILogger<ShopProductsJsonPagingStatefulService> logger,
         string name,
-        ILoaderService loader,
+        ILoaderService<LoadData<ImportRequestOptions>> loader,
         IEnumerable<IProductCatalogCategory> catalogCategories,
         IProductItemHandler productItemHandler,
         string productPathFormat,
@@ -60,7 +62,7 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
         string url,
         ICategoryPaging<PagingCategoryProducts> categoryPaging,
         IItemSerializer<PagingCategoryProducts> categorySerializer,
-        ProductServiceOptions productServiceOptions,
+        ProductServiceOptions<ImportRequestOptions> productServiceOptions,
         IKeyHasher keyHasher,
         IServiceStateRepository serviceStateRepository)
     {
