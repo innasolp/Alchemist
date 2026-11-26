@@ -14,6 +14,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+if ($Confirm) {
+    $answer = Read-Host "Очистить Redis и PostgreSQL? [y/N]"
+    if ($answer -notin @("y", "Y", "yes", "Yes")) {
+        Write-Host "Очистка отменена."
+        exit 0
+    }
+}
+
 # ── Redis ──────────────────────────────────────────────────────────────────
 $redisHost     = "127.0.0.1:6379"
 $redisUser     = "default"
@@ -39,6 +47,9 @@ if ($containerStatus -ne "running") {
 try {
     # FLUSHDB — очищает текущую БД (db 0)
     $flushResult = docker exec $redisContainer redis-cli -u "redis://${redisUser}:$redisPassword@$redisHost" -n 0 FLUSHDB 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        throw "Redis FLUSHDB failed with exit code $LASTEXITCODE"
+    }
     Write-Host "  Redis очищен." -ForegroundColor Green
 } catch {
     Write-Error "  Ошибка при очистке Redis: $_"
@@ -76,6 +87,7 @@ if (-not $psqlCliPath) {
 
 # Базовые аргументы подключения
 $baseArgs = @("-h", $pgServer, "-p", $pgPort, "-U", $pgUser, "-d", $pgDatabase, "--no-password")
+$previousPgPassword = [Environment]::GetEnvironmentVariable("PGPASSWORD")
 
 try {
     $env:PGPASSWORD = $pgPassword
@@ -85,6 +97,7 @@ try {
     $tempTables = [System.IO.Path]::GetTempFileName()
     $args1 = $baseArgs + @("-tA", "-c", "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;", "-o", $tempTables)
     & $psqlCliPath @args1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
     $tables = @([System.IO.File]::ReadAllLines($tempTables) | Where-Object { $_.Trim().Length -gt 0 })
     Remove-Item $tempTables -Force
     Write-Host " найдено $($tables.Count)" -ForegroundColor Green
@@ -101,6 +114,7 @@ try {
         [System.IO.File]::WriteAllText($tempDrop, $dropTables)
         $args2 = $baseArgs + @("-f", $tempDrop)
         & $psqlCliPath @args2 | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
         Remove-Item $tempDrop -Force
         Write-Host " OK" -ForegroundColor Green
     } else {
@@ -112,6 +126,7 @@ try {
     $tempSeq = [System.IO.Path]::GetTempFileName()
     $args3 = $baseArgs + @("-tA", "-c", "SELECT sequencename FROM pg_sequences WHERE schemaname = 'public';", "-o", $tempSeq)
     & $psqlCliPath @args3 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
     $seqResult = @([System.IO.File]::ReadAllLines($tempSeq) | Where-Object { $_.Trim().Length -gt 0 })
     Remove-Item $tempSeq -Force
     if ($seqResult.Count -gt 0) {
@@ -124,6 +139,7 @@ try {
         [System.IO.File]::WriteAllText($tempDropSeq, $dropSeq)
         $args3b = $baseArgs + @("-f", $tempDropSeq)
         & $psqlCliPath @args3b | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
         Remove-Item $tempDropSeq -Force
     }
     Write-Host " OK" -ForegroundColor Green
@@ -132,12 +148,14 @@ try {
     Write-Host "  Удаляем функции Hangfire ..." -NoNewline
     $args4 = $baseArgs + @("-c", "DROP FUNCTION IF EXISTS hangfire.deletejob, hangfire.getjobdata, hangfire.setjobproperty, hangfire.addstate, hangfire.getstate, hangfire.getjobparameters, hangfire.setjobparameter, hangfire.addjobparameter, hangfire.deletejobparameter CASCADE;")
     & $psqlCliPath @args4 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
     Write-Host " OK" -ForegroundColor Green
 
     # 5. Проверяем что пусто
     $tempCount = [System.IO.Path]::GetTempFileName()
     $args5 = $baseArgs + @("-tA", "-c", "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';", "-o", $tempCount)
     & $psqlCliPath @args5 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
     $remaining = @([System.IO.File]::ReadAllLines($tempCount) | Where-Object { $_.Trim().Length -gt 0 }) | Select-Object -First 1 | ForEach-Object { $_.Trim() }
     Remove-Item $tempCount -Force
     Write-Host "  Осталось таблиц: $remaining" -ForegroundColor Cyan
@@ -147,7 +165,11 @@ try {
     Write-Error "  Ошибка при очистке PostgreSQL: $_"
     exit 1
 } finally {
-    $env:PGPASSWORD = $null
+    if ($null -eq $previousPgPassword) {
+        [Environment]::SetEnvironmentVariable("PGPASSWORD", $null)
+    } else {
+        [Environment]::SetEnvironmentVariable("PGPASSWORD", $previousPgPassword)
+    }
 }
 
 Write-Host ""

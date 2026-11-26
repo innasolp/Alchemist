@@ -16,7 +16,7 @@ public static class DependencyInjectionExtensions
         return services.AddScoped<IServiceFactory>(sd =>
         {
             var logger = sd.GetRequiredService<ILogger<CategoryServiceImpl>>();
-            var loggerFactory = sd.GetService<IImportServiceLogFactory>();
+            var loggerFactory = sd.GetRequiredService<IImportServiceLogFactory>();
             var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory<LoadData<ImportRequestOptions>>>();
             var treeItemLoaderFactories = sd.GetServices<ITreeItemLoaderFactory<CategoryTreeItem>>();
             var categoryItemHandlerFactories = sd.GetServices<IFactory<ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category>>>();
@@ -33,7 +33,7 @@ public static class DependencyInjectionExtensions
         return services.AddScoped<IServiceFactory>(sd =>
         {
             var logger = sd.GetRequiredService<ILogger<CategoryTimerServiceImpl>>();
-            var loggerFactory = sd.GetService<IImportServiceLogFactory>();
+            var loggerFactory = sd.GetRequiredService<IImportServiceLogFactory>();
             var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory<LoadData<ImportRequestOptions>>>();
             var treeItemLoaderFactories = sd.GetServices<ITreeItemLoaderFactory<CategoryTreeItem>>();
             var categoryItemHandlerFactories = sd.GetServices<IFactory<ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category>>>();

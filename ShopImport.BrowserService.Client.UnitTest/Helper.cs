@@ -11,7 +11,7 @@ internal class CookieMockHttpMessageHandler : HttpMessageHandler
 {
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        if (request.RequestUri!.AbsolutePath.Contains("browserdata/getCookies"))
+        if (request.RequestUri?.AbsolutePath == "/browserdata/getCookies")
         {
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {

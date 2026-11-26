@@ -34,13 +34,13 @@ internal class CategoryShopModel : ShopModel, ICategoryShopModel
 
     protected override IShopModel AddSourceItem(IProductCatalogCategory shopCategory)
     {
-       if(shopCategory is ProductShopCategoryModel productShopCategoryModel)
-       { 
-        RootCategories.Add(productShopCategoryModel);
-        return CreateByCategory(productShopCategoryModel);
-       }
+        if (shopCategory is ProductShopCategoryModel productShopCategoryModel)
+        {
+            RootCategories.Add(productShopCategoryModel);
+            return CreateByCategory(productShopCategoryModel);
+        }
 
-       throw new InvalidOperationException($"Unknown type of category: '{shopCategory.GetType()}'.");        
+        throw new InvalidOperationException($"Unknown type of category: '{shopCategory?.GetType().ToString() ?? "null"}'.");
     }
 
     private CategoryShopModel CreateByCategory(ProductShopCategoryModel shopCategory)

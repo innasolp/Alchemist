@@ -11,11 +11,11 @@ public static class BrowserServiceClientDependencyInjectionExtensions
     public static IServiceCollection AddBrowserServiceClientFactory<TWebLoaderFactory>(this IServiceCollection services, string hostKey, string apiHost)
     where TWebLoaderFactory : class, IWebLoaderFactory
     {
-        if (!services.OfType<ServiceDescriptor>().Any(sd => sd.ServiceType == typeof(IWebLoaderFactory)
+        if (!services.Any(sd => sd.ServiceType == typeof(IWebLoaderFactory)
                 && sd.ImplementationType == typeof(TWebLoaderFactory)))
             services.AddSingleton<IWebLoaderFactory, TWebLoaderFactory>();
 
-        if (!services.OfType<ServiceDescriptor>().Any(sd => sd.ServiceType == typeof(IRateLimiterWebLoaderHostFactory)))
+        if (!services.Any(sd => sd.ServiceType == typeof(IRateLimiterWebLoaderHostFactory)))
             services.AddSingleton<IRateLimiterWebLoaderHostFactory, RateLimiterWebLoaderHostFactory>();
 
         return services.AddSingleton<ILoaderServiceFactory<LoadData<ImportRequestOptions>>>((serviceProvider) =>

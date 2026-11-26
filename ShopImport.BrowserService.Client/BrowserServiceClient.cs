@@ -44,9 +44,12 @@ public class BrowserServiceClient(HttpClient httpClient,
 
     private readonly Dictionary<string,IEnumerable<ICookieData>> _hostCookies = [];
 
-    private static Boolean TryGetUriHost(string url, out string host)
+    private static bool TryGetUriHost(string url, out string host)
     {
         host = string.Empty;
+        if (string.IsNullOrWhiteSpace(url))
+            return false;
+
         if (!url.Contains("://"))
         {
             url = "https://" + url;
@@ -92,9 +95,9 @@ public class BrowserServiceClient(HttpClient httpClient,
 
     public async Task<Stream> Load(string url, LoadData<ImportRequestOptions>? data, CancellationToken cancellationToken = default)
     {
-        IEnumerable<ICookieData>? cookies = TryGetUriHost(url, out var host) && _hostCookies.TryGetValue(host, out var cookieDatas)
-            ? cookieDatas
-            : null;
+        IEnumerable<ICookieData>? cookies = null;
+        if (TryGetUriHost(url, out var host) && _hostCookies.TryGetValue(host, out var cookieDatas))
+            cookies = cookieDatas;
 
         var headers = _requestHeaders != null && cookies?.Any() == true
             ? HeadersHelper.GetHeadersForRequest(_requestHeaders, cookies)
@@ -352,7 +355,7 @@ public class BrowserServiceClient(HttpClient httpClient,
     {
         if (TryGetUriHost(url, out var host))
         {
-            var cookies = await LoadCookies(url, cancellationToken);
+            var cookies = await LoadCookies(host, cancellationToken);
             if (!_hostCookies.TryAdd(host, cookies))
                 _hostCookies[host] = cookies;
         }
