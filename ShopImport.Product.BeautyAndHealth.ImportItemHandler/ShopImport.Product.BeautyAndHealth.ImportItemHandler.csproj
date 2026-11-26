@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
-    <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.7" />
+    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0.1" />
+    <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.8" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,6 +2,7 @@
 using Import.Service.Infrastructure;
 using Import.Settings.Interfaces;
 using Shop.Interfaces;
+using System.Collections;
 using System.ComponentModel;
 
 namespace ShopImport.Product.Import.Background.Models;
@@ -18,7 +19,7 @@ interface IShopModel :
     ISplittableImportSource<IShopModel>,
     ISourceItemCollection<IShopModel, IProductCatalogCategory>
 {
-    IList<IProductCatalogCategory> RootCategories { get; }
+    IList RootCategories { get; }
 
     ShopModelType Type { get; }
 }
@@ -36,9 +37,9 @@ internal abstract class ShopModel : IShopModel, IShop
     public string Url { get; set; } = string.Empty;
     public string? Caption { get; set; }
 
-    public List<IProductCatalogCategory> RootCategories { get; } = [];
+    public List<ProductShopCategoryModel> RootCategories { get; } = [];
 
-    IList<IProductCatalogCategory> IShopModel.RootCategories => RootCategories;
+    IList IShopModel.RootCategories => RootCategories;
 
     protected abstract ShopModelType Type { get; }
 

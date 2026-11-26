@@ -1,12 +1,12 @@
 ﻿using Import.Catalog.Product.Interfaces;
 using Import.Settings.Interfaces;
-using System.Collections.Concurrent;
+using System.Collections;
 
 namespace ShopImport.Product.Import.Background.Models;
 
 interface IProductShopSource : IImportSource
 {
-    IEnumerable<IProductCatalogCategory> Categories { get; }
+    IList Categories { get; }
 }
 
 interface IProductShopModel : IShopModel, IProductShopSource { }
@@ -17,11 +17,11 @@ internal class ProductShopModel : ShopModel, IProductShopModel
 
     public string CategoryUrl { get; set; }
 
-    public BlockingCollection<IProductCatalogCategory> Categories { get; } = [];
+    public List<ProductShopCategoryModel> Categories { get; } = [];
 
     public int? PageProductCount { get; set; }
 
-    IEnumerable<IProductCatalogCategory> IProductShopSource.Categories => Categories;
+    IList IProductShopSource.Categories => Categories;
 
     protected override ShopModelType Type => ShopModelType.Product;
 
@@ -49,16 +49,20 @@ internal class ProductShopModel : ShopModel, IProductShopModel
 
     protected override IShopModel AddSourceItem(IProductCatalogCategory shopCategory)
     {
-        Categories.TryAdd(shopCategory);
+       if(shopCategory is ProductShopCategoryModel productShopCategoryModel)
+       { 
+        Categories.Add(productShopCategoryModel);
+        return CreateByCategory(productShopCategoryModel);
+       }
 
-        return CreateByCategory(shopCategory);
+       throw new InvalidOperationException($"Unknown type of category: '{shopCategory.GetType()}'.");        
     }
 
-    private ProductShopModel CreateByCategory(IProductCatalogCategory shopCategory)
+    private ProductShopModel CreateByCategory(ProductShopCategoryModel shopCategory)
     {
         var copy = CopyCore();
         copy.Name += $"_{shopCategory.Category} {shopCategory.Path.Replace("/", "_")}";
-        copy.Categories.TryAdd(shopCategory);
+        copy.Categories.Add(shopCategory);
         return copy;
     }
 }

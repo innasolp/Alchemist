@@ -3,10 +3,11 @@ using Import.Interfaces;
 using Import.Settings.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Headers;
+using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
 namespace ShopImport.BrowserService.Client;
 
-public class BrowserServiceClientFactory : ILoaderServiceFactory
+public class BrowserServiceClientFactory : ILoaderServiceFactory<LoadData<ImportRequestOptions>>
 {
     private readonly HttpClient _httpClient;
 
@@ -40,7 +41,7 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
             new MediaTypeWithQualityHeaderValue("application/json"));
     }
 
-    public ILoaderService Create(string name, IImportSettingsProvider importSettingsProvider, IImportSettings importSettings)
+    public ILoaderService<LoadData<ImportRequestOptions>> Create(string name, IImportSettingsProvider importSettingsProvider, IImportSettings importSettings)
     {
         if (!importSettingsProvider.TryGet<string>(importSettings, _hostKey, out var host)
         || string.IsNullOrEmpty(host))
@@ -54,7 +55,7 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory
             throw new InvalidDataException($"{WebLoader} in settings {name} not exists.");
 
         importSettingsProvider.TryGetService<RequestHeaders>(importSettings, RequestHeaders, out var requestHeaders);
-        importSettingsProvider.TryGetService<RequestOptions>(importSettings, HostRequestOptions, out var hostRequestOptions);
+        importSettingsProvider.TryGetService<ImportRequestOptions>(importSettings, HostRequestOptions, out var hostRequestOptions);
         importSettingsProvider.TryGetService<RateLimiterOptions>(importSettings, RateLimiterOptions, out var rateLimiterOptions);
 
         importSettingsProvider.TryGetServiceSettings(importSettings, BrowserDataLoader, out var browserDataLoader);

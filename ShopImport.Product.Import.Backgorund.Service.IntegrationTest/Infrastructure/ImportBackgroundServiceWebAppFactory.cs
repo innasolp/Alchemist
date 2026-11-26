@@ -13,7 +13,9 @@ using ShopImport.Test.ShopApiFactory;
 using ShopImport.Test.SignalRWebAppFactory;
 using Hangfire.AggregateJobs.ChildJobStorages;
 using Import.Factory.Interfaces;
+using Import.Interfaces;
 using Message.Interfaces;
+using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -150,7 +152,7 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         ShopSettingsApiClient = _settingsAPIWebAppFactory.CreateClient();
         services.InterceptImplementation<IShopSettingsDataService, SettingsAPIClient>(new SettingsAPIClient(ShopSettingsApiClient));
 
-        services.InterceptImplementation<ILoaderServiceFactory, BrowserServiceClientFactory>
+        services.InterceptImplementation<ILoaderServiceFactory<LoadData<ImportRequestOptions>>, BrowserServiceClientFactory>
             ((services) => services.AddBrowserServiceClientFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", _browserServiceFactory.ServerAddress));
 
         services.RemoveImplementations<ISettingsAdapter>(typeof(SettingsDataAdapter));

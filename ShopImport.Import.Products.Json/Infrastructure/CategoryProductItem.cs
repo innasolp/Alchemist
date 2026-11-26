@@ -1,6 +1,7 @@
 ﻿using Import.Catalog.Product.Interfaces;
 using Json.CustomSerialization;
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 
 namespace ShopImport.Catalog.Products.Infrastructure;
 
@@ -16,6 +17,7 @@ public class CategoryProductItem : JsonItem, ICategoryProductItem
           { nameof(ICategoryProductItem.Brand), typeof(string) }
     });
 
+    [JsonIgnore]
     public override IReadOnlyDictionary<string, Type> PropertyTypes => _propertyTypes;
 
     public string Name

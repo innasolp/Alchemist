@@ -11,8 +11,8 @@
     <PackageReference Include="Polly" Version="8.6.6" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
-    <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0" />
+    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0.1" />
+    <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Db.Infrastructure.Messages\Db.Infrastructure.Messages.csproj" />

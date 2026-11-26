@@ -1,6 +1,7 @@
 ﻿using Import.Catalog.Product.Interfaces;
 using Json.CustomSerialization;
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 
 namespace ShopImport.Catalog.Products.Infrastructure;
 
@@ -12,6 +13,7 @@ public class CategoryProducts : JsonItem, ICategoryProducts
           { nameof(ICategoryProducts.TotalCount), typeof(int?) }
     });
 
+    [JsonIgnore]
     public override IReadOnlyDictionary<string, Type> PropertyTypes => _propertyTypes;
 
     public CategoryProductItem[] CategoryProductItems

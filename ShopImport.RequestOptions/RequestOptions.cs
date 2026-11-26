@@ -1,6 +1,6 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.RequestOptions;
 
 public enum LoadingType
 {
@@ -16,7 +16,7 @@ public class RequestOptions
 {
     public string? RouteUrlFormat { get; set; } = null;
 
-    public int? TimeoutMilliseconds { get; set; } = null;
+    public int? RequestTimeoutMilliseconds { get; set; } = null;
 
     public Dictionary<string, object>? Parameters { get; set; } = null;
 
@@ -26,4 +26,6 @@ public class RequestOptions
     public string? HttpMethod { get; set; } = null;
 
     public object? Data { get; set; } = null;
+
+    public int PauseTimeoutMilliseconds {get;set;} = 30000;
 }

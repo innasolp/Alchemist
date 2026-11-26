@@ -17,6 +17,14 @@ where TCategory : class, ICategoryProducts, IJsonItem, new()
         if (importSettingsProvider.TryGetService<JsonSettings>(importSettings,
             CategoryJsonSettings, out var productCategoryJsonSettings) && productCategoryJsonSettings != null)
         {
+            if(productCategoryJsonSettings.PropertyNodePaths.Count == 0)
+            {
+                if(importSettingsProvider.TryGetString(importSettings, "Name", out var name))
+                  throw new InvalidOperationException($"Settings {CategoryJsonSettings} in {name} not found.");
+
+                throw new InvalidOperationException($"Settings {CategoryJsonSettings} {this.GetType()} not found.");  
+            }
+
             return CreateSerializer(productCategoryJsonSettings);
         }
 

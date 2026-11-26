@@ -8,9 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Message.Interfaces" Version="1.0.0.4" />
-    <PackageReference Include="Import.Interfaces" Version="1.0.0.4" />
-    <PackageReference Include="Import.Service" Version="1.0.0.5" />
-    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
+    <PackageReference Include="Import.Interfaces" Version="1.0.0.5" />
   </ItemGroup>
 
   <ItemGroup>

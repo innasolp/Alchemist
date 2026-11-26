@@ -18,7 +18,8 @@
     "CategoryProductItems": {
       "PropertyNodePathes": {
         "Name": [
-          "mainState/[type=textAtom]/textAtom/text"
+          "mainState/[type=textAtom]/textAtom/text",
+          "mainState/[type=textDS]/[textColor=textPrimary]/text"
         ],
         "Id": [
           "sku"

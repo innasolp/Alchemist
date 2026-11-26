@@ -7,11 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Import.Catalog.Product.Service.Stateful.Factory" Version="1.0.0" />
+    <PackageReference Include="Import.Catalog.Product.Service.Stateful.Factory" Version="1.0.0.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ShopImport.Import.Product.JsonPathHandlers\ShopImport.Catalog.Product.JsonPathHandlers.csproj" />
+    <ProjectReference Include="..\ShopImport.RequestOptions\ShopImport.RequestOptions.csproj" />
   </ItemGroup>
 
 </Project>

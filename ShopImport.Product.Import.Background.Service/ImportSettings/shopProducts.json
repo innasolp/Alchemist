@@ -9,8 +9,9 @@
     "PageProductCount": 12,
     "CatalogCategories": [
       {
-        "Item": 6500,
-        "Url": "/category/krasota-i-zdorove-6500/"
+        "ItemId": 6500,
+        "Path": "/category/krasota-i-zdorove-6500/",
+        "Category" : "krasota-i-zdorove"
       }
     ],
     "Services": {
@@ -18,21 +19,17 @@
         "ImplementationTypeName": "ShopProductsJsonPagingStatefulService",
         "AssemblyPath": "Import\\Products\\Json"
       },
-      "CategoryPaging":
-      {
-        "ImplementationTypeName" : "CategoryItemUrlPaging"
+      "CategoryPaging": {
+        "ImplementationTypeName": "CategoryItemUrlPaging"
       },
-      "CategorySerializer":
-      {
-        "ImplementationTypeName" : "CustomPagingCategoryProductsJsonSerializer"
+      "CategorySerializer": {
+        "ImplementationTypeName": "CustomPagingCategoryProductsJsonSerializer"
       },
-      "KeyHasher":
-      {
-          "ImplementationTypeName": "XxHash64KeyHasher"
+      "KeyHasher": {
+        "ImplementationTypeName": "XxHash64KeyHasher"
       },
-      "ServiceState":
-      {
-          "Provider": "ServiceStateInMemoryRepository"
+      "ServiceState": {
+        "Provider": "ServiceStateInMemoryRepository"
       },
       "WebLoader": {
         "ImplementationTypeName": "ChromiumPatchright",
@@ -47,24 +44,24 @@
       },
       "ProductServiceOptions": {
         "ProductPathFormatType": "Path",
-        "CategoryPathFormatType": "Path"
+        "CategoryPathFormatType": "Path",
+        "ProductLoadData": {
+          "LoadingType": "Api"
+        },
+        "CategoryLoadData": {
+          "LoadingType": "Simple",
+          "TimeoutMilliseconds": 3000
+        }
       },
       "ProductJsonSettings": {
-        "AssemblyPath": "ImportSettings/ozon.product.settings.json"
+        "FilePath": "ImportSettings/ozon.product.settings.json"
       },
       "CategoryJsonSettings": {
-        "AssemblyPath": "ImportSettings/ozon.category.settings.json"
+        "FilePath": "ImportSettings/ozon.category.settings.json"
       },
       "HostRequestOptions": {
         "RouteUrlFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url=%2FsearchSuggestions",
         "LoadingType": "WaitForUrl"
-      },
-      "CategoryRequestOptions": {
-        "LoadingType": "Simple",
-        "TimeoutMilliseconds": 3000
-      },
-      "ProductRequestOptions": {
-        "LoadingType": "Api"
       },
       "RateLimiterOptions": {
         "WindowMilliseconds": 6000,
@@ -86,8 +83,8 @@
     "IsAggregate": true,
     "CatalogCategories": [
       {
-        "Item": 1000000004,
-        "Url": "/uhod/"
+        "ItemId": 1000000004,
+        "Path": "/uhod"
       }
     ],
     "Services": {
@@ -95,21 +92,17 @@
         "ImplementationTypeName": "ShopProductsJsonStatefulService",
         "AssemblyPath": "Import\\Products\\Json"
       },
-      "CategoryPaging":
-      {
-        "ImplementationTypeName" : "CategoryUrlPaging"
+      "CategoryPaging": {
+        "ImplementationTypeName": "SimpleCategoryPaging"
       },
-      "CategorySerializer":
-      {
-        "ImplementationTypeName" : "CustomCategoryProductsJsonSerializer"
+      "CategorySerializer": {
+        "ImplementationTypeName": "CustomCategoryProductsJsonSerializer"
       },
-      "KeyHasher":
-      {
-          "ImplementationTypeName": "XxHash64KeyHasher"
+      "KeyHasher": {
+        "ImplementationTypeName": "XxHash64KeyHasher"
       },
-      "ServiceState":
-      {
-          "Provider": "ServiceStateInMemoryRepository"
+      "ServiceState": {
+        "Provider": "ServiceStateInMemoryRepository"
       },
       "WebLoader": {
         "ImplementationTypeName": "Chromium",
@@ -122,20 +115,21 @@
         "ImplementationTypeName": "BeautyAndHealthProductQueueItemHandler"
       },
       "ProductServiceOptions": {
-        "ProductPathFormatType": "Path",
-        "CategoryPathFormatType": "Path"
-      },
-      "ProductJsonSettings": {
-        "AssemblyPath": "ImportSettings/goldapple.product.settings.json"
-      },
-      "CategoryJsonSettings": {
-        "AssemblyPath": "ImportSettings/goldapple.category.settings.json"
-      },
-      "CategoryRequestOptions": {
+        "ProductPathFormatType": "ItemId",
+        "CategoryPathFormatType": "Path",
+      "CategoryLoadData": {
         "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/cards-list"
       },
-      "ProductRequestOptions": {
+      "ProductLoadData": {
         "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/product-card/base/v3"
+      }
+
+      },
+      "ProductJsonSettings": {
+        "FilePath": "ImportSettings/goldapple.product.settings.json"
+      },
+      "CategoryJsonSettings": {
+        "FilePath": "ImportSettings/goldapple.category.settings.json"
       },
       "HostRequestOptions": {
         "RouteUrlFormat": "https://sp.goldapple.ru/front/api/apm/events",

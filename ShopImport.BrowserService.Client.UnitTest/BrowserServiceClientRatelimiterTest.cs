@@ -47,7 +47,7 @@ public class BrowserServiceClientRatelimiterTest(ITestOutputHelper testOutputHel
 
         async Task<Stream> loadCall(int id)
         {
-            return await client.Load(urls[id], Array.Empty<object>(),
+            return await client.Load(urls[id], null,
                     cancellationToken: CancellationToken.None);
         }
 

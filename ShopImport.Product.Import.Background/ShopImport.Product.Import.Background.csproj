@@ -12,8 +12,8 @@
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.4" />
     <PackageReference Include="Mapster" Version="7.4.0" />
-    <PackageReference Include="Import.Service" Version="1.0.0.5" />
-    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0" />
+    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0.1" />
+    <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ShopImport.Common\ShopImport.Common.csproj" />

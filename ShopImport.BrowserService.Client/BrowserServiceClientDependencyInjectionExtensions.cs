@@ -1,6 +1,8 @@
 ﻿using Import.Factory.Interfaces;
+using Import.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using WebLoader.Interfaces;
+using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
 namespace ShopImport.BrowserService.Client;
 
@@ -16,7 +18,7 @@ public static class BrowserServiceClientDependencyInjectionExtensions
         if (!services.OfType<ServiceDescriptor>().Any(sd => sd.ServiceType == typeof(IRateLimiterWebLoaderHostFactory)))
             services.AddSingleton<IRateLimiterWebLoaderHostFactory, RateLimiterWebLoaderHostFactory>();
 
-        return services.AddSingleton<ILoaderServiceFactory>((serviceProvider) =>
+        return services.AddSingleton<ILoaderServiceFactory<LoadData<ImportRequestOptions>>>((serviceProvider) =>
         {
             var httpClientFactory = serviceProvider.GetRequiredService<IHttpClientFactory>();
             var webloaderHostFactory = serviceProvider.GetRequiredService<IRateLimiterWebLoaderHostFactory>();

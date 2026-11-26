@@ -25,7 +25,7 @@
         "LoadingType": "Response",
         "TimeoutMilliseconds": 15000
       },
-      "RequestOptions": {
+      "CategoryLoadData": {
         "LoadingType": "Api"
       },
       "TimerOptions": {
@@ -128,7 +128,7 @@
       "HostRequestOptions": {
         "RouteUrlFormat": "https://sp.goldapple.ru/front/api/apm/events"
       },
-      "RequestOptions": {
+      "CategoryLoadData": {
         "RouteUrlFormat": "https://goldapple.ru/web/api/v3/catalog/navigation"
       },
       "TimerOptions": {

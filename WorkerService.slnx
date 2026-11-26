@@ -31,6 +31,7 @@
   <Folder Name="/WorkerServices/Catalog/">
     <Project Path="ShopImport.Import.Products.Json/ShopImport.Catalog.Products.csproj" />
     <Project Path="ShopImport.Import.Product.JsonPathHandlers/ShopImport.Catalog.Product.JsonPathHandlers.csproj" />
+    <Project Path="ShopImport.Catalog.Category/ShopImport.Catalog.Category.csproj" />  
   </Folder>
   <Folder Name="/WorkerServices/ItemHandler/Product/">
     <Project Path="ShopImport.Product.BeautyAndHealth.Commands/ShopImport.Product.BeautyAndHealth.Commands.csproj" />
@@ -123,5 +124,6 @@
   <Project Path="ShopImport.DependencyInjection.Common/ShopImport.DependencyInjection.Common.csproj" />
   <Project Path="ShopImport.Exceptions/ShopImport.Exceptions.csproj" />
   <Project Path="ShopImport.Messages.Common/ShopImport.Messages.Common.csproj" />
+  <Project Path="ShopImport.RequestOptions/ShopImport.RequestOptions.csproj" />
   <Project Path="ShopImport.WebApp.Api.Common/ShopImport.WebApp.Api.Common.csproj" />
 </Solution>

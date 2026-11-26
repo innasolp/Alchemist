@@ -37,7 +37,7 @@ public class ShopImportWorker : BackgroundService
 
     private readonly List<ShopCategory> _pendingShopCategories = [];
 
-    private readonly object _shopModelsLock = new();
+    private readonly Lock _shopModelsLock = new();
 
     private readonly IShopDataService _shopDataService;
     private readonly IImportSettingsProvider _importSettingsProvider;
@@ -171,7 +171,8 @@ public class ShopImportWorker : BackgroundService
                 }
             }
 
-            if (shop.RootCategories.Any() && !await CheckForRootCategoryInAncestor(shopCategory.Id, shop.RootCategories))
+            if (shop.RootCategories.Count > 0 && !await CheckForRootCategoryInAncestor(shopCategory.Id, 
+                  shop.RootCategories.OfType<IProductCatalogCategory>()))
             {
                 EnqueuePendingShopCategory(shopCategory);
                 return;
@@ -261,7 +262,7 @@ public class ShopImportWorker : BackgroundService
             var pendingCategories = _pendingShopCategories.Where(x => x.ShopId == target.Id).ToList();
             pendingCategories.ForEach(x =>
             {
-                if (!target.RootCategories.Any(c => c.ItemId == x.ItemId))
+                if (!target.RootCategories.OfType<IProductCatalogCategory>().Any(c => c.ItemId == x.ItemId))
                     target.RootCategories.Add(x.ToProductShopCategoryModel());
 
                 _pendingShopCategories.Remove(x);
