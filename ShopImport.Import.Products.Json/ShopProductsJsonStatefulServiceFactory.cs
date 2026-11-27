@@ -50,12 +50,13 @@ internal class ShopProductsJsonStatefulServiceFactory(ILogger<ShopProductsJsonSt
      logFactory)
 {
     protected override ShopProductsJsonStatefulService Create(IImportSettingsProvider importSettingsProvider,
-     IImportSettings importSettings,
+     IImportSettings importSettings, // not used - base factory handles settings resolution
          ILogger<ShopProductsJsonStatefulService> logger,
          string name,
          ILoaderService<LoadData<ImportRequestOptions>> loader,
          IEnumerable<IProductCatalogCategory> catalogCategories,
-         IProductItemHandler productItemHandler, string productPathFormat,
+         IProductItemHandler productItemHandler,
+         string productPathFormat,
          string categoryPathFormat,
          string sourceName,
          string url,

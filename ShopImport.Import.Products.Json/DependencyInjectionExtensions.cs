@@ -94,12 +94,12 @@ public static class DependencyInjectionExtensions
         return services.AddScoped<ICategoryPaging<CategoryProducts>, SimpleCategoryPaging>();
     } 
 
-    public static IServiceCollection  AddSimpleProductItemPathFormatter(this IServiceCollection services)
+    public static IServiceCollection AddSimpleProductItemPathFormatter(this IServiceCollection services)
     {
         return services.AddScoped<IFactory<IItemPathFormatter<ICategoryProductItem>>, SimpleProductItemPathFormatterFactory>();
     }
 
-    public static IServiceCollection  AddUriProductItemPathFormatter(this IServiceCollection services)
+    public static IServiceCollection AddUriProductItemPathFormatter(this IServiceCollection services)
     {
         return services.AddScoped<IFactory<IItemPathFormatter<ICategoryProductItem>>, UriProductItemPathFormatterFactory>();
     }
