@@ -25,6 +25,10 @@
       "CategorySerializer": {
         "ImplementationTypeName": "CustomPagingCategoryProductsJsonSerializer"
       },
+      "ItemPathFormatter":
+      {
+        "ImplementationTypeName": "UriProductItemPathFormatter"
+      },
       "KeyHasher": {
         "ImplementationTypeName": "XxHash64KeyHasher"
       },
@@ -98,6 +102,10 @@
       "CategorySerializer": {
         "ImplementationTypeName": "CustomCategoryProductsJsonSerializer"
       },
+      "ItemPathFormatter":
+      {
+        "ImplementationTypeName": "SimpleProductItemPathFormatter"
+      },
       "KeyHasher": {
         "ImplementationTypeName": "XxHash64KeyHasher"
       },
@@ -115,7 +123,7 @@
         "ImplementationTypeName": "BeautyAndHealthProductQueueItemHandler"
       },
       "ProductServiceOptions": {
-        "ProductPathFormatType": "ItemId",
+        "ProductPathFormatType": "Path",
         "CategoryPathFormatType": "Path",
       "CategoryLoadData": {
         "RouteUrlFormat": "https://goldapple.ru/front/api/catalog/cards-list"

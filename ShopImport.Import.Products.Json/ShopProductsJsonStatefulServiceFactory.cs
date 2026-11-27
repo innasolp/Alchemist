@@ -31,6 +31,7 @@ internal class ShopProductsJsonStatefulServiceFactory(ILogger<ShopProductsJsonSt
     IEnumerable<ICategoryPaging<CategoryProducts>> categoryPagingList,
     IEnumerable<IItemSerializer<CategoryProducts>> categorySerializerList,
     IEnumerable<IFactory<IItemSerializer<CategoryProducts>>> categorySerializerFactoryList,
+    IEnumerable<IFactory<IItemPathFormatter<ICategoryProductItem>>> itemPathFormatterFactoryList,
     IEnumerable<IKeyHasher> keyHasherList,
     IEnumerable<IServiceStateRepositoryFactory> serviceStateRepositoryFactoryList,
     IImportServiceLogFactory? logFactory = null) : ProductStatefulServiceFactory<ImportRequestOptions, ShopProductsJsonStatefulService,
@@ -43,25 +44,28 @@ internal class ShopProductsJsonStatefulServiceFactory(ILogger<ShopProductsJsonSt
      categoryPagingList, 
     categorySerializerList, 
     categorySerializerFactoryList, 
+    itemPathFormatterFactoryList,
     keyHasherList,
      serviceStateRepositoryFactoryList, 
      logFactory)
 {
     protected override ShopProductsJsonStatefulService Create(IImportSettingsProvider importSettingsProvider,
-     IImportSettings importSettings,
-        ILogger<ShopProductsJsonStatefulService> logger,
-        string name,
-        ILoaderService<LoadData<ImportRequestOptions>> loader,
-        IEnumerable<IProductCatalogCategory> catalogCategories,
-        IProductItemHandler productItemHandler, string productPathFormat,
-        string categoryPathFormat,
-        string sourceName,
-        string url,
-        ICategoryPaging<CategoryProducts> categoryPaging,
-        IItemSerializer<CategoryProducts> categorySerializer,
-        ProductServiceOptions<ImportRequestOptions> productServiceOptions,
-        IKeyHasher keyHasher,
-        IServiceStateRepository serviceStateRepository)
+     IImportSettings importSettings, // not used - base factory handles settings resolution
+         ILogger<ShopProductsJsonStatefulService> logger,
+         string name,
+         ILoaderService<LoadData<ImportRequestOptions>> loader,
+         IEnumerable<IProductCatalogCategory> catalogCategories,
+         IProductItemHandler productItemHandler,
+         string productPathFormat,
+         string categoryPathFormat,
+         string sourceName,
+         string url,
+         ICategoryPaging<CategoryProducts> categoryPaging,
+         IItemSerializer<CategoryProducts> categorySerializer,
+         IItemPathFormatter<ICategoryProductItem> productItemPathFormatter,
+         ProductServiceOptions<ImportRequestOptions> productServiceOptions,
+         IKeyHasher keyHasher,
+         IServiceStateRepository serviceStateRepository)
     {
         return new ShopProductsJsonStatefulService(
             logger,
@@ -75,6 +79,7 @@ internal class ShopProductsJsonStatefulServiceFactory(ILogger<ShopProductsJsonSt
             sourceName,
             categoryPaging,
             categorySerializer,
+            productItemPathFormatter,
             productServiceOptions,
             keyHasher,
             serviceStateRepository);

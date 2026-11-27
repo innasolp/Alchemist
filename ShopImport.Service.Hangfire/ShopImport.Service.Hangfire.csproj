@@ -11,7 +11,7 @@
     <PackageReference Include="Polly" Version="8.6.6" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0.1" />
+    <PackageReference Include="Import.Catalog.Product.Interfaces" Version="1.0.0.2" />
     <PackageReference Include="Import.Catalog.Category.Interfaces" Version="1.0.0.1" />
   </ItemGroup>
   <ItemGroup>
