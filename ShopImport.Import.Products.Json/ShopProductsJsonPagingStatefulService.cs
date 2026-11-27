@@ -21,6 +21,7 @@ internal class ShopProductsJsonPagingStatefulService(ILogger logger,
     string sourceName,
     ICategoryPaging<PagingCategoryProducts> categoryPaging,
     IItemSerializer<PagingCategoryProducts> categorySerializer,
+    IItemPathFormatter<ICategoryProductItem> productItemPathFormatter,
     ProductServiceOptions<ImportRequestOptions> importProductServiceOptions,
     IKeyHasher keyHasher,
     IServiceStateRepository serviceStateRepository) :
@@ -34,14 +35,13 @@ internal class ShopProductsJsonPagingStatefulService(ILogger logger,
         sourceName,
         categoryPaging,
         categorySerializer,
+        productItemPathFormatter,
         importProductServiceOptions,
         keyHasher,
         serviceStateRepository)
 {
     public override string Name => name;
-
-    protected override string PreparePath(string path) => Uri.EscapeDataString(path);
-
+    
     protected override async Task<(bool success, PagingCategoryProducts?, int? successCount)> TryProcessCategoryPageAsync(string categoryPagePath, int categoryItemId, string categoryPath, int page, CancellationToken stoppingToken)
     {
         var (success, pagingResult, countSuccessItems) = await  base.TryProcessCategoryPageAsync(categoryPagePath, categoryItemId, categoryPath, page, stoppingToken);

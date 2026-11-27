@@ -22,6 +22,7 @@ internal class ShopProductsJsonStatefulService(ILogger logger,
     string sourceName,
     ICategoryPaging<CategoryProducts> categoryPaging,
     IItemSerializer<CategoryProducts> categorySerializer,
+    IItemPathFormatter<ICategoryProductItem> productItemPathFormatter,
     ProductServiceOptions<ImportRequestOptions> importProductServiceOptions,
     IKeyHasher keyHasher,
     IServiceStateRepository serviceStateRepository) :
@@ -35,13 +36,12 @@ internal class ShopProductsJsonStatefulService(ILogger logger,
         sourceName,
         categoryPaging,
         categorySerializer,
+        productItemPathFormatter,
         importProductServiceOptions,
         keyHasher,
         serviceStateRepository)
 {
     public override string Name => name;
-
-    protected override string PreparePath(string path) => Uri.EscapeDataString(path);
      
     protected override async Task<(bool success, CategoryProducts?, int? successCount)> TryProcessCategoryPageAsync(string categoryPagePath, int categoryItemId, string categoryPath, int page, CancellationToken stoppingToken)
     {

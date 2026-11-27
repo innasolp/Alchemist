@@ -231,6 +231,9 @@ static void AddShopImportItemHandlers(IServiceCollection services, IConfiguratio
     services.AddCustomCategoryJsonSerializer();
     services.AddCustomCategoryPagingJsonSerializer();
 
+    services.AddSimpleProductItemPathFormatter();
+    services.AddUriProductItemPathFormatter();
+
     services.AddCategoryUrlPaging();
     services.AddCategoryItemUrlPaging();
     services.AddSimpleCategoryPaging();

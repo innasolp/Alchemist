@@ -31,6 +31,7 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
     IEnumerable<ICategoryPaging<PagingCategoryProducts>> categoryPagingList,
     IEnumerable<IItemSerializer<PagingCategoryProducts>> categorySerializerList,
     IEnumerable<IFactory<IItemSerializer<PagingCategoryProducts>>> categorySerializerFactoryList,
+    IEnumerable<IFactory<IItemPathFormatter<ICategoryProductItem>>> itemPathFormatterFactoryList,
     IEnumerable<IKeyHasher> keyHasherList,
     IEnumerable<IServiceStateRepositoryFactory> serviceStateRepositoryFactoryList,
     IImportServiceLogFactory? logFactory = null)
@@ -44,6 +45,7 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
       categoryPagingList,
        categorySerializerList,
        categorySerializerFactoryList,
+       itemPathFormatterFactoryList,
         keyHasherList,
          serviceStateRepositoryFactoryList,
           logFactory)
@@ -62,6 +64,7 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
         string url,
         ICategoryPaging<PagingCategoryProducts> categoryPaging,
         IItemSerializer<PagingCategoryProducts> categorySerializer,
+        IItemPathFormatter<ICategoryProductItem> productItemPathFormatter,
         ProductServiceOptions<ImportRequestOptions> productServiceOptions,
         IKeyHasher keyHasher,
         IServiceStateRepository serviceStateRepository)
@@ -78,6 +81,7 @@ internal class ShopProductsJsonPagingStatefulServiceFactory(ILogger<ShopProducts
             sourceName,
             categoryPaging,
             categorySerializer,
+            productItemPathFormatter,
             productServiceOptions,
             keyHasher,
             serviceStateRepository);
