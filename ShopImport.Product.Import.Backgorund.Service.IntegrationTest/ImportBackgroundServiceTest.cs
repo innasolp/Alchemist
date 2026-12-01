@@ -1,5 +1,5 @@
 ﻿using ShopImport.Product.BeautyAndHealth;
-using ShopImport.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
+using ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 using ShopImport.Test.Server.Fixtures;
 using ShopImport.Test.SettingsAPIFactory;
 using ShopImport.Test.SignalRWebAppFactory;
@@ -14,7 +14,7 @@ using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 using Xunit;
 using Xunit.Abstractions;
-namespace ShopImport.Product.Import.Backgorund.Service.IntegrationTest;
+namespace ShopImport.Product.Import.Background.Service.IntegrationTest;
 
 [Collection(nameof(PostgresRedisDbCollection))]
 public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,

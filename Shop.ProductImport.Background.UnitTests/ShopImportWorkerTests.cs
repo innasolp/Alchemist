@@ -99,7 +99,7 @@ public class ShopImportWorkerTests
         // Arrange
         Func<Guid, Task>? startHandler = null;
         _eventMessageReceiverMock
-            .Setup(r => r.On<Guid>(It.IsAny<string>(), It.IsAny<Func<Guid, Task>>()))
+            .Setup(r => r.On(It.IsAny<string>(), It.IsAny<Func<Guid, Task>>()))
             .Callback<string, Func<Guid, Task>>((_, h) =>
             {
                 startHandler = h;
