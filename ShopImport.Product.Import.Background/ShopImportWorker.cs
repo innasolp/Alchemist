@@ -22,7 +22,7 @@ public class ShopImportWorker : BackgroundService
     private readonly IMessageReceiver _eventMessageReceiver;
     private readonly IAcknowlegefulMessageReceiver _ackEventMessageReceiver;
     private readonly IMessageSender _eventMessageSender;
-    private readonly IEnumerable<ISettingsAdapter> _initSettingsAdapters;
+    private readonly IEnumerable<ISettingsAdapter> _settingsAdapters;
     private readonly ICommandHandler<StartServiceCommand> _startServiceCommandHandler;
     private readonly ICommandHandler<StopServiceCommand> _stopServiceCommandHandler;
     private readonly ICommandHandler<QueueSourceItemToServiceCommand, (Guid ParentGuid, Guid ServiceGuid)> _queueShopCategoryToServicesCommandHandler;
@@ -48,7 +48,7 @@ public class ShopImportWorker : BackgroundService
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageReceiverKey)] IMessageReceiver eventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.AckEventMessageReceiverKey)] IAcknowlegefulMessageReceiver ackEventMessageReceiver,
         [FromKeyedServices(ShopImportWorkerKeys.EventMessageSenderKey)] IMessageSender eventMessageSender,
-        [FromKeyedServices(ShopImportWorkerKeys.InitImportSettings)] IEnumerable<ISettingsAdapter> initSettingsAdapters,
+        [FromKeyedServices(ShopImportWorkerKeys.InitImportSettings)] IEnumerable<ISettingsAdapter> settingsAdapters,
         ICommandHandler<StartServiceCommand> startServiceCommandHandler,
         ICommandHandler<StopServiceCommand> stopServiceCommandHandler,
         ICommandHandler<QueueSourceItemToServiceCommand, (Guid ParentGuid, Guid ServiceGuid)> queueShopCategoryToServicesCommandHandler,
@@ -61,7 +61,7 @@ public class ShopImportWorker : BackgroundService
         _eventMessageReceiver = eventMessageReceiver;
         _ackEventMessageReceiver = ackEventMessageReceiver;
         _eventMessageSender = eventMessageSender;
-        _initSettingsAdapters = initSettingsAdapters;
+        _settingsAdapters = settingsAdapters;
 
         _eventMessageReceiver.On<ShopCategory>(Messages.Common.Messages.CategoryAdded, OnShopCategoryAdded);
 
@@ -358,7 +358,7 @@ public class ShopImportWorker : BackgroundService
     private async Task<Dictionary<string, IImportSettings>> GetAllShopImportSettingsAsync(CancellationToken cancellationToken = default)
     {
         var allShopImportSettings = new Dictionary<string, IImportSettings>(StringComparer.OrdinalIgnoreCase);
-        foreach (var adapter in _initSettingsAdapters)
+        foreach (var adapter in _settingsAdapters)
         {
             var shopImportSettings = await adapter.GetAllShopImportSettings(cancellationToken);
             foreach (var kv in shopImportSettings)

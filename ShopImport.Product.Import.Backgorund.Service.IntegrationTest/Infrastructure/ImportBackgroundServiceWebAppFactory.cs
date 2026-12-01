@@ -11,16 +11,22 @@ using ShopImport.Test.Server.Fixtures;
 using ShopImport.Test.SettingsAPIFactory;
 using ShopImport.Test.ShopApiFactory;
 using ShopImport.Test.SignalRWebAppFactory;
+using BackgroundTaskQueue;
 using Hangfire.AggregateJobs.ChildJobStorages;
+using Import.Catalog.Category.Interfaces;
 using Import.Factory.Interfaces;
+using CategoryItem = Import.Catalog.Category.Interfaces.Category;
 using Import.Interfaces;
+using Import.Settings.Interfaces;
 using Message.Interfaces;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Moq;
 using Shop.API.Client;
 using Shop.Interfaces;
 using ShopSettings.Interfaces;
@@ -157,6 +163,8 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
 
         services.RemoveImplementations<ISettingsAdapter>(typeof(SettingsDataAdapter));
 
+        ReplaceImportServiceFactoriesWithMocks(services);
+
         var joinableTaskFactory = new Microsoft.VisualStudio.Threading.JoinableTaskFactory(new Microsoft.VisualStudio.Threading.JoinableTaskContext());
         joinableTaskFactory.Run(async () =>
         {
@@ -212,4 +220,97 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
 
         return host;
     }
+
+    /// <summary>
+    /// Заменяет реальные фабрики импорт-сервисов на моки, которые в <see cref="IServiceFactory.Create"/>
+    /// возвращают <see cref="Mock{T}.Object"/> для <see cref="IService"/>.
+    /// Благодаря этому в интеграционных тестах не создаются реальные ProductService/CategoryService
+    /// и не запускаются реальные сайты из настроек (ImportSettings/shopProducts.json, shopCategories.json).
+    /// Старт мок-сервиса вызывает тестовый <see cref="ICategoryItemHandler{TCategory}"/>
+    /// (наследник QueueItemHandler), который ставит объект в очередь, и он отправляется через
+    /// IMessageSender и принимается importReceiver в тесте.
+    /// </summary>
+    private static void ReplaceImportServiceFactoriesWithMocks(IServiceCollection services)
+    {
+        services.RemoveAll<IServiceFactory>();
+
+        services.AddSingleton<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(ShopProductsJsonStatefulService), handleItem: false));
+        services.AddSingleton<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(ShopProductsJsonPagingStatefulService), handleItem: false));
+        services.AddSingleton<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(CategoryService), handleItem: true));
+    }
+
+    private static IServiceFactory CreateServiceFactoryMock(IServiceProvider serviceProvider, Type serviceType, bool handleItem)
+    {
+        var factoryMock = new Mock<IServiceFactory>();
+        factoryMock.Setup(f => f.GetServiceType()).Returns(serviceType);
+        factoryMock
+            .Setup(f => f.Create(
+                It.IsAny<string>(),
+                It.IsAny<IImportSource>(),
+                It.IsAny<IImportSettingsProvider>(),
+                It.IsAny<IImportSettings>()))
+            .Returns((string name, IImportSource source, IImportSettingsProvider settingsProvider, IImportSettings settings) =>
+            {
+                // Connected изначально false, чтобы StartServiceCommandHandler/Hangfire реально вызвали Start().
+                var connected = false;
+
+                var serviceMock = new Mock<IService>();
+                serviceMock.SetupGet(s => s.Name).Returns(name);
+                serviceMock.SetupGet(s => s.Connected).Returns(() => connected);
+                serviceMock.Setup(s => s.Stop(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+                var itemHandler = handleItem ? CreateTestCategoryItemHandler(serviceProvider) : null;
+                var item = handleItem ? CreateTestCategoryItem() : null;
+
+                serviceMock
+                    .Setup(s => s.Start(It.IsAny<CancellationToken>()))
+                    .Returns(async (CancellationToken cancellationToken) =>
+                    {
+                        connected = true;
+                        serviceMock.Raise(s => s.ConnectedAsync += null,
+                            serviceMock.Object,
+                            new ConnectedAsyncEventArgs(true, null, cancellationToken));
+
+                        if (itemHandler != null && item != null)
+                        {
+                            // Задержка перед HandleItem: RabbitMQ должен успеть подключиться (issue #429).
+                            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+                            await itemHandler.HandleItem(item, cancellationToken);
+                        }
+                    });
+
+                return serviceMock.Object;
+            });
+
+        return factoryMock.Object;
+    }
+
+    private static TestCategoryQueueItemHandler CreateTestCategoryItemHandler(IServiceProvider serviceProvider)
+    {
+        var messageSender = serviceProvider.GetRequiredKeyedService<IMessageSender>("importqueue");
+        var taskQueue = serviceProvider.GetRequiredKeyedService<IBackgroundTaskQueue>("ImportBackgroundTaskQueue");
+        return new TestCategoryQueueItemHandler(taskQueue, messageSender, "category");
+    }
+
+    private static IImportCategory<CategoryItem> CreateTestCategoryItem()
+    {
+        var itemMock = new Mock<IImportCategory<CategoryItem>>();
+        itemMock.SetupGet(i => i.Category).Returns(new CategoryItem
+        {
+            ItemId = 1,
+            Name = "Test category",
+            Url = "http://test.local/category/1"
+        });
+        itemMock.SetupGet(i => i.CategorySourceUrl).Returns("http://test.local/categories");
+        itemMock.SetupGet(i => i.SourceName).Returns("test-shop");
+        itemMock.SetupGet(i => i.SourceUrl).Returns("http://test.local");
+        return itemMock.Object;
+    }
+
+    // Заглушки с именами, совпадающими с ImplementationTypeName из настроек
+    // (ImportSettings/shopProducts.json и shopCategories.json). GetServiceType()
+    // в моке фабрики сопоставляется по простому имени типа.
+    private sealed class ShopProductsJsonStatefulService { }
+    private sealed class ShopProductsJsonPagingStatefulService { }
+    private sealed class CategoryService { }
 }
