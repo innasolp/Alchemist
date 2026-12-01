@@ -1,4 +1,4 @@
-﻿using ShopImport.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
+using ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 using ShopImport.Test.Server.Fixtures;
 using ShopImport.Test.SignalRWebAppFactory;
 using Import.Service.Infrastructure;

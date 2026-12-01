@@ -34,7 +34,7 @@ using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 using WebLoader.Playwright.ChromiumPatchright;
 
-namespace ShopImport.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
+namespace ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 
 public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBackgroundServiceProgram>, ILoggedContext, IAsyncLifetime, IWebHostConfigure
 {
@@ -163,7 +163,11 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
 
         services.RemoveImplementations<ISettingsAdapter>(typeof(SettingsDataAdapter));
 
-        ReplaceImportServiceFactoriesWithMocks(services);
+        ReplaceImportServiceFactoriesWithMocks(
+            services,
+            context.Configuration.GetValue<int?>("IntegrationTest:CategoryItemDelayMilliseconds") is int delay
+                ? TimeSpan.FromMilliseconds(Math.Max(delay, 0))
+                : TimeSpan.FromMilliseconds(100));
 
         var joinableTaskFactory = new Microsoft.VisualStudio.Threading.JoinableTaskFactory(new Microsoft.VisualStudio.Threading.JoinableTaskContext());
         joinableTaskFactory.Run(async () =>
@@ -230,16 +234,16 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
     /// (наследник QueueItemHandler), который ставит объект в очередь, и он отправляется через
     /// IMessageSender и принимается importReceiver в тесте.
     /// </summary>
-    private static void ReplaceImportServiceFactoriesWithMocks(IServiceCollection services)
+    private static void ReplaceImportServiceFactoriesWithMocks(IServiceCollection services, TimeSpan categoryItemDelay)
     {
         services.RemoveAll<IServiceFactory>();
 
-        services.AddSingleton<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(ShopProductsJsonStatefulService), handleItem: false));
-        services.AddSingleton<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(ShopProductsJsonPagingStatefulService), handleItem: false));
-        services.AddSingleton<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(CategoryService), handleItem: true));
+        services.AddScoped<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(ShopProductsJsonStatefulService), handleItem: false, categoryItemDelay));
+        services.AddScoped<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(ShopProductsJsonPagingStatefulService), handleItem: false, categoryItemDelay));
+        services.AddScoped<IServiceFactory>(sp => CreateServiceFactoryMock(sp, typeof(CategoryService), handleItem: true, categoryItemDelay));
     }
 
-    private static IServiceFactory CreateServiceFactoryMock(IServiceProvider serviceProvider, Type serviceType, bool handleItem)
+    private static IServiceFactory CreateServiceFactoryMock(IServiceProvider serviceProvider, Type serviceType, bool handleItem, TimeSpan categoryItemDelay)
     {
         var factoryMock = new Mock<IServiceFactory>();
         factoryMock.Setup(f => f.GetServiceType()).Returns(serviceType);
@@ -257,7 +261,10 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
                 var serviceMock = new Mock<IService>();
                 serviceMock.SetupGet(s => s.Name).Returns(name);
                 serviceMock.SetupGet(s => s.Connected).Returns(() => connected);
-                serviceMock.Setup(s => s.Stop(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+                serviceMock
+                    .Setup(s => s.Stop(It.IsAny<CancellationToken>()))
+                    .Callback(() => connected = false)
+                    .Returns(Task.CompletedTask);
 
                 var itemHandler = handleItem ? CreateTestCategoryItemHandler(serviceProvider) : null;
                 var item = handleItem ? CreateTestCategoryItem() : null;
@@ -273,8 +280,7 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
 
                         if (itemHandler != null && item != null)
                         {
-                            // Задержка перед HandleItem: RabbitMQ должен успеть подключиться (issue #429).
-                            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+                            await Task.Delay(categoryItemDelay, cancellationToken);
                             await itemHandler.HandleItem(item, cancellationToken);
                         }
                     });

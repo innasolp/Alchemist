@@ -22,7 +22,7 @@ public class ShopImportWorker : BackgroundService
     private readonly IMessageReceiver _eventMessageReceiver;
     private readonly IAcknowlegefulMessageReceiver _ackEventMessageReceiver;
     private readonly IMessageSender _eventMessageSender;
-    private readonly IEnumerable<ISettingsAdapter> _settingsAdapters;
+    private readonly IEnumerable<ISettingsAdapter> _initSettingsAdapters;
     private readonly ICommandHandler<StartServiceCommand> _startServiceCommandHandler;
     private readonly ICommandHandler<StopServiceCommand> _stopServiceCommandHandler;
     private readonly ICommandHandler<QueueSourceItemToServiceCommand, (Guid ParentGuid, Guid ServiceGuid)> _queueShopCategoryToServicesCommandHandler;
@@ -61,7 +61,7 @@ public class ShopImportWorker : BackgroundService
         _eventMessageReceiver = eventMessageReceiver;
         _ackEventMessageReceiver = ackEventMessageReceiver;
         _eventMessageSender = eventMessageSender;
-        _settingsAdapters = settingsAdapters;
+        _initSettingsAdapters = settingsAdapters;
 
         _eventMessageReceiver.On<ShopCategory>(Messages.Common.Messages.CategoryAdded, OnShopCategoryAdded);
 
@@ -358,7 +358,7 @@ public class ShopImportWorker : BackgroundService
     private async Task<Dictionary<string, IImportSettings>> GetAllShopImportSettingsAsync(CancellationToken cancellationToken = default)
     {
         var allShopImportSettings = new Dictionary<string, IImportSettings>(StringComparer.OrdinalIgnoreCase);
-        foreach (var adapter in _settingsAdapters)
+        foreach (var adapter in _initSettingsAdapters)
         {
             var shopImportSettings = await adapter.GetAllShopImportSettings(cancellationToken);
             foreach (var kv in shopImportSettings)

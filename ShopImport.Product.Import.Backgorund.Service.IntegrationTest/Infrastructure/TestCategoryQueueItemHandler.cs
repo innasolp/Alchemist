@@ -6,7 +6,7 @@ using ShopImport.Product.Entities;
 using CategoryItem = Import.Catalog.Category.Interfaces.Category;
 using CategoryDataModel = ShopImport.Product.CategoryData.CategoryData;
 
-namespace ShopImport.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
+namespace ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 
 /// <summary>
 /// Тестовый хендлер категорий для интеграционных тестов.

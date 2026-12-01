@@ -1,6 +1,6 @@
 ﻿using ShopSettings.Interfaces;
 
-namespace ShopImport.Product.Import.Backgorund.Service.IntegrationTest.Infrastructure;
+namespace ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 
 internal class ShopSettings 
 {
