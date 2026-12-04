@@ -7,9 +7,9 @@ using WebLoader.Common;
 using WebLoader.Interfaces;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
-namespace ShopImport.BrowserService.Client.UnitTest;
+namespace ShopImport.WebLoaderService.UnitTest;
 
-public class BrowserServiceClientErrorTest
+public class WebLoaderServiceErrorTest
 {
     [Fact]
     public async Task LoadFromUrl_ThrowsLoaderServiceException_WhenHttpRequestErrorAsync()

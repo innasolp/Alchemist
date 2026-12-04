@@ -3,7 +3,7 @@ using Import.Settings.Interfaces;
 using System.Collections.Concurrent;
 using WebLoader.Interfaces;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> webLoaderFactories) : IRateLimiterWebLoaderHostFactory
 {

@@ -1,4 +1,4 @@
-﻿namespace ShopImport.BrowserService.Client;
+﻿namespace ShopImport.WebLoaderService;
 
 public class RateLimiterOptions
 {

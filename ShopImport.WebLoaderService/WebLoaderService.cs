@@ -3,13 +3,14 @@ using Import.Interfaces;
 using Import.Interfaces.Exceptions;
 using Polly.RateLimiting;
 using ShopImport.RequestOptions;
+using ShopImport.WebLoaderService;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Web;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 using WebLoaderRequestOptions = WebLoader.Interfaces.RequestOptions;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public class WebLoaderService : ILoaderService<LoadData<ImportRequestOptions>>
 {

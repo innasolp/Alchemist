@@ -4,9 +4,9 @@ using System.Text;
 using WebLoader.Interfaces;
 using Xunit.Abstractions;
 
-namespace ShopImport.BrowserService.Client.UnitTest;
+namespace ShopImport.WebLoaderService.UnitTest;
 
-public class BrowserServiceClientRatelimiterTest(ITestOutputHelper testOutputHelper)
+public class WebLoaderServiceRatelimiterTest(ITestOutputHelper testOutputHelper)
 {
     private readonly ITestOutputHelper _testOutputHelper = testOutputHelper;
 

@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ShopImport.BrowserService.Client\ShopImport.BrowserService.Client.csproj" />
+    <ProjectReference Include="..\ShopImport.WebLoaderService\ShopImport.WebLoaderService.csproj" />
   </ItemGroup>
 
   <ItemGroup>

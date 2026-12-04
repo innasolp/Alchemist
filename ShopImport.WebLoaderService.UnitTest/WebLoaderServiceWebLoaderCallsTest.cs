@@ -7,9 +7,9 @@ using System.Text;
 using WebLoader.Interfaces;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
-namespace ShopImport.BrowserService.Client.UnitTest;
+namespace ShopImport.WebLoaderService.UnitTest;
 
-public class BrowserServiceClientWebLoaderCallsTest
+public class WebLoaderServiceWebLoaderCallsTest
 {
     [Fact]
     public async Task LoadFromUrl_CallsWebLoaderLoadFromUrl_ReturnsStreamAsync()

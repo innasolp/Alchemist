@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public class RequestHeaders 
 {

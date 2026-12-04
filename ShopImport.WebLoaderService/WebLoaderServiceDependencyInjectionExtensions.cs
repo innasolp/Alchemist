@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WebLoader.Interfaces;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public static class WebLoaderServiceDependencyInjectionExtensions
 {

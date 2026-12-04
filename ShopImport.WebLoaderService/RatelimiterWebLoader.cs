@@ -1,10 +1,11 @@
 ﻿using Polly;
 using Polly.RateLimiting;
 using Polly.Retry;
+using ShopImport.WebLoaderService;
 using System.Threading.RateLimiting;
 using WebLoader.Interfaces;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rateLimiterOptions = null) : IRateLimiterWebLoader
 {

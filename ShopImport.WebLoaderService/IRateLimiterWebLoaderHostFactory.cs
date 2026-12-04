@@ -1,6 +1,6 @@
 ﻿using Import.Settings.Interfaces;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public interface IRateLimiterWebLoaderHostFactory
 {

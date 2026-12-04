@@ -36,7 +36,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BackgroundTaskQueueService\BackgroundTaskQueueService.csproj" />
-    <ProjectReference Include="..\ShopImport.BrowserService.Client\ShopImport.BrowserService.Client.csproj" />
+    <ProjectReference Include="..\ShopImport.WebLoaderService\ShopImport.WebLoaderService.csproj" />
     <ProjectReference Include="..\ShopImport.DependencyInjection.Common\ShopImport.DependencyInjection.Common.csproj" />
     <ProjectReference Include="..\ShopImport.Import.Settings.Adapter\ShopImport.Import.Settings.DataAdapter.csproj" />
     <ProjectReference Include="..\ShopImport.Import.Settings.JsonAdapter\ShopImport.Import.Settings.JsonAdapter.csproj" />

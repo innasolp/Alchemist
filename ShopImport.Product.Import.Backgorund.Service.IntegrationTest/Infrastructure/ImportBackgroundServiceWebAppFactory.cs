@@ -1,5 +1,4 @@
-﻿using ShopImport.BrowserService.Client;
-using ShopImport.Import.Settings;
+﻿using ShopImport.Import.Settings;
 using ShopImport.Import.Settings.DataAdapter;
 using ShopImport.Product.Import.Background;
 using ShopImport.Settings.RestAPIClient;
@@ -33,6 +32,7 @@ using ShopSettings.Interfaces;
 using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 using WebLoader.Playwright.ChromiumPatchright;
+using ShopImport.WebLoaderService;
 
 namespace ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 

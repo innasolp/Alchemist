@@ -1,4 +1,4 @@
-﻿using ShopImport.BrowserService.Client;
+﻿using ShopImport.WebLoaderService;
 using ShopImport.Common;
 using ShopImport.DependencyInjection.Common;
 using ShopImport.Import.Settings.DataAdapter;

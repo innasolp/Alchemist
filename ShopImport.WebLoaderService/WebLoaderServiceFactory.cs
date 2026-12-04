@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Headers;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public class WebLoaderServiceFactory : ILoaderServiceFactory<LoadData<ImportRequestOptions>>
 {

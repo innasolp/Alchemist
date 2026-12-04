@@ -1,6 +1,6 @@
 ﻿using WebLoader.Interfaces;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public interface IRateLimiterWebLoader : IAsyncDisposable
 {
