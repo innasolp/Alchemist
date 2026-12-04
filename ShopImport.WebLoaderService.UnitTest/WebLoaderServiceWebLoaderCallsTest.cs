@@ -183,6 +183,9 @@ public class WebLoaderServiceWebLoaderCallsTest
 
         var expectedBytes = Encoding.UTF8.GetBytes("hello world");
         var expectedStream = new MemoryStream(expectedBytes);
+        // Start() loads the host page and disposes the returned stream,
+        // so the host page must not share the stream used as the route failure body.
+        var hostStream = new MemoryStream(expectedBytes);
 
         var url = "http://example";
         var routeUrl = "http://example/api";
@@ -192,7 +195,7 @@ public class WebLoaderServiceWebLoaderCallsTest
                 It.IsAny<Func<string, bool>>(),
                 It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync((true, expectedStream));
+            .ReturnsAsync((true, hostStream));
 
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
