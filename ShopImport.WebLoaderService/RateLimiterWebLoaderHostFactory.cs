@@ -10,6 +10,7 @@ internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> we
     private readonly IEnumerable<IWebLoaderFactory> _webLoaderFactories = webLoaderFactories;
 
     private readonly ConcurrentDictionary<(string, IWebLoaderFactory), IRateLimiterWebLoader> _hostWebLoaders = [];
+    private readonly object _creationLock = new();
 
     public const string WebLoader = "WebLoader";
 
@@ -24,15 +25,25 @@ internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> we
         || webLoaderFactory==null)
              throw new InvalidDataException($"Web Loader Factory with name '{webLoaderSettings?.ImplementationTypeName}' wasn't found");    
 
-        if (!_hostWebLoaders.TryGetValue((host, webLoaderFactory), out var ratelimiterWebLoader))
+        lock (_creationLock)
         {
-            var webloader = webLoaderFactory.CreateWebLoader();
-            ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
-            _hostWebLoaders.TryAdd((host, webLoaderFactory), ratelimiterWebLoader);
-        }
-        else if (rateLimiterOptions != null)
-            ratelimiterWebLoader.UpdateLimiterOptionsIfNeed(rateLimiterOptions);
+            if (!_hostWebLoaders.TryGetValue((host, webLoaderFactory), out var ratelimiterWebLoader))
+            {
+                var webloader = webLoaderFactory.CreateWebLoader();
+                ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
+                if (!_hostWebLoaders.TryAdd((host, webLoaderFactory), ratelimiterWebLoader))
+                    _hostWebLoaders.TryGetValue((host, webLoaderFactory), out ratelimiterWebLoader);
 
-        return ratelimiterWebLoader;
+                ratelimiterWebLoader!.Disposed += async (_, _) =>
+                {
+                    _hostWebLoaders.TryRemove((host, webLoaderFactory), out _);
+                    await ValueTask.CompletedTask;
+                };
+            }
+            else if (rateLimiterOptions != null)
+                ratelimiterWebLoader.UpdateLimiterOptionsIfNeed(rateLimiterOptions);
+
+            return ratelimiterWebLoader!;
+        }
     }
 }

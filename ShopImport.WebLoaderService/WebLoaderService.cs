@@ -365,7 +365,7 @@ public class WebLoaderService : ILoaderService<LoadData<ImportRequestOptions>>
         if (!await _rateLimiterWebLoader.Start(_connectionId, token))
             throw new InvalidOperationException($"Failed to start web loader for connection {_connectionId}");
 
-        await LoadHostPage(_host, token);
+        using var hostPage = await LoadHostPage(_host, token);
     }
 
     public async Task Close(CancellationToken token = default)

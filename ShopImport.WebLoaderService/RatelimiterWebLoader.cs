@@ -19,7 +19,8 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     private readonly IWebLoader _webLoader = webLoader;
 
-    private int _refCount = 1;
+    private int _refCount;
+    private int _disposeStarted;
 
     private readonly SemaphoreSlim _addToPoolSemaphore = new(1, 1);
     private readonly SemaphoreSlim _removeFromPoolSemaphore = new(1, 1);
@@ -102,6 +103,7 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
     }
 
     public event AsyncEventHandler<EventArgs>? Reseted;
+    public event AsyncEventHandler<EventArgs>? Disposed;
 
     public async Task AddToPool(Guid connectionId, CancellationToken cancellationToken = default)
     {
@@ -135,8 +137,12 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Decrement(ref _refCount) == 0)
+        if (Interlocked.Decrement(ref _refCount) == 0 &&
+            Interlocked.Exchange(ref _disposeStarted, 1) == 0)
         {
+            if (Disposed != null)
+                await Disposed.Invoke(this, EventArgs.Empty);
+
             _connectionsPool.Clear();
 
             try

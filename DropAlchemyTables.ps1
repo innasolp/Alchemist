@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Удаляет все таблицы, sequence и функции из базы alchemy.
 .DESCRIPTION
@@ -11,27 +11,39 @@
 #>
 
 param(
-    [switch]$Confirm = $false
+    [switch]$Force,
+    [string]$PgHost = "localhost",
+    [string]$PgPort = "5434",
+    [string]$PgDatabase = "alchemy",
+    [string]$PgUser = "pguser",
+    [string]$PasswordFile
 )
 
 $ErrorActionPreference = "Stop"
 
-if ($Confirm) {
-    $answer = Read-Host "Удалить все данные из alchemy? [y/N]"
+if (-not $Force) {
+    $answer = Read-Host "Удалить таблицы, sequence и функции из базы '$PgDatabase', schema 'public' на '$PgHost:$PgPort'? [y/N]"
     if ($answer -notin @("y", "Y", "yes", "Yes")) {
         Write-Host "Отменено."
         exit 0
     }
 }
 
-# ── PostgreSQL ─────────────────────────────────────────────────────────────
-$pgServer   = "localhost"
-$pgPort     = "5434"
-$pgDatabase = "alchemy"
-$pgUser     = "pguser"
-$pgPassword = "p@ssw0rd"
+if ([string]::IsNullOrWhiteSpace($PasswordFile)) {
+    $PasswordFile = [Environment]::GetEnvironmentVariable("PGPASSFILE")
+}
 
-Write-Host "[1/1] Очищаем PostgreSQL ($pgDatabase) ..." -ForegroundColor Cyan
+if ([string]::IsNullOrWhiteSpace($PasswordFile)) {
+    Write-Error "Укажите PasswordFile или задайте переменную PGPASSFILE для внешнего .pgpass файла."
+    exit 1
+}
+
+if (-not (Test-Path -LiteralPath $PasswordFile -PathType Leaf)) {
+    Write-Error "Файл паролей PostgreSQL не найден: $PasswordFile"
+    exit 1
+}
+
+Write-Host "[1/1] Очищаем PostgreSQL ($PgDatabase) ..." -ForegroundColor Cyan
 
 $psqlCliPath = Get-Command psql -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
 
@@ -54,105 +66,103 @@ if (-not $psqlCliPath) {
 }
 
 # Базовые аргументы подключения
-$baseArgs = @("-h", $pgServer, "-p", $pgPort, "-U", $pgUser, "-d", $pgDatabase, "--no-password")
-$previousPgPassword = [Environment]::GetEnvironmentVariable("PGPASSWORD")
+$baseArgs = @("-X", "-h", $PgHost, "-p", $PgPort, "-U", $PgUser, "-d", $PgDatabase, "--no-password", "-v", "ON_ERROR_STOP=1")
+$previousPgPassFile = [Environment]::GetEnvironmentVariable("PGPASSFILE")
+$temporaryFiles = [System.Collections.Generic.HashSet[string]]::new()
+$exitCode = 0
 
 try {
-    $env:PGPASSWORD = $pgPassword
+    [Environment]::SetEnvironmentVariable("PGPASSFILE", $PasswordFile)
 
-    # 1. Получаем все таблицы в public schema
-    Write-Host "  Получаем список таблиц ..." -NoNewline
-    $tempTables = [System.IO.Path]::GetTempFileName()
-    $args1 = $baseArgs + @("-tA", "-c", "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;", "-o", $tempTables)
-    & $psqlCliPath @args1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
-    $tables = @([System.IO.File]::ReadAllLines($tempTables) | Where-Object { $_.Trim().Length -gt 0 })
-    Remove-Item $tempTables -Force
-    Write-Host " найдено $($tables.Count)" -ForegroundColor Green
-
-    if ($tables.Count -gt 0) {
-        # 2. Удаляем все таблицы
-        Write-Host "  Удаляем $($tables.Count) таблиц(у/ы) ..." -NoNewline
-        $dropStatements = @()
-        foreach ($table in $tables) {
-            $dropStatements += "DROP TABLE IF EXISTS ""$table"" CASCADE;"
-        }
-        $dropTables = $dropStatements -join "`n"
-        $tempDrop = [System.IO.Path]::GetTempFileName()
-        [System.IO.File]::WriteAllText($tempDrop, $dropTables)
-        $args2 = $baseArgs + @("-f", $tempDrop)
-        & $psqlCliPath @args2 | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
-        Remove-Item $tempDrop -Force
-        Write-Host " OK" -ForegroundColor Green
-    } else {
-        Write-Host "  Таблиц не найдено." -ForegroundColor Yellow
-    }
-
-    # 3. Удаляем все sequence
-    Write-Host "  Удаляем sequence ..." -NoNewline
-    $tempSeq = [System.IO.Path]::GetTempFileName()
-    $args3 = $baseArgs + @("-tA", "-c", "SELECT sequencename FROM pg_sequences WHERE schemaname = 'public';", "-o", $tempSeq)
-    & $psqlCliPath @args3 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
-    $seqResult = @([System.IO.File]::ReadAllLines($tempSeq) | Where-Object { $_.Trim().Length -gt 0 })
-    Remove-Item $tempSeq -Force
-    if ($seqResult.Count -gt 0) {
-        $dropStatements = @()
-        foreach ($seq in $seqResult) {
-            $dropStatements += "DROP SEQUENCE IF EXISTS ""$seq"" CASCADE;"
-        }
-        $dropSeq = $dropStatements -join "`n"
-        $tempDropSeq = [System.IO.Path]::GetTempFileName()
-        [System.IO.File]::WriteAllText($tempDropSeq, $dropSeq)
-        $args3b = $baseArgs + @("-f", $tempDropSeq)
-        & $psqlCliPath @args3b | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
-        Remove-Item $tempDropSeq -Force
-    }
-    Write-Host " OK" -ForegroundColor Green
-
-    # 4. Удаляем все функции
-    Write-Host "  Удаляем функции ..." -NoNewline
-    $dropFunctions = @'
+    Write-Host "  Удаляем таблицы, sequence и функции из schema public ..." -NoNewline
+    $cleanupSql = @'
 DO $$
 DECLARE
-    r RECORD;
+    r record;
 BEGIN
-    FOR r IN (SELECT routine_schema, routine_name FROM information_schema.routines WHERE routine_schema = 'public')
+    FOR r IN (
+        SELECT n.nspname AS schema_name, c.relname AS object_name
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+    )
     LOOP
-        EXECUTE 'DROP FUNCTION IF EXISTS "' || r.routine_schema || '"."' || r.routine_name || '"() CASCADE';
+        EXECUTE format('DROP TABLE IF EXISTS %I.%I CASCADE', r.schema_name, r.object_name);
+    END LOOP;
+
+    FOR r IN (
+        SELECT n.nspname AS schema_name, c.relname AS object_name
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind = 'S'
+    )
+    LOOP
+        EXECUTE format('DROP SEQUENCE IF EXISTS %I.%I CASCADE', r.schema_name, r.object_name);
+    END LOOP;
+
+    FOR r IN (
+        SELECT n.nspname AS schema_name, p.proname AS object_name, p.oid AS object_oid
+        FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public' AND p.prokind = 'f'
+    )
+    LOOP
+        EXECUTE format(
+            'DROP FUNCTION IF EXISTS %I.%I(%s) CASCADE',
+            r.schema_name,
+            r.object_name,
+            pg_get_function_identity_arguments(r.object_oid)
+        );
     END LOOP;
 END
 $$;
 '@
-    $tempFunc = [System.IO.Path]::GetTempFileName()
-    [System.IO.File]::WriteAllText($tempFunc, $dropFunctions)
-    $args4 = $baseArgs + @("-f", $tempFunc)
-    & $psqlCliPath @args4 | Out-Null
+    $tempCleanup = [System.IO.Path]::GetTempFileName()
+    $temporaryFiles.Add($tempCleanup) | Out-Null
+    [System.IO.File]::WriteAllText($tempCleanup, $cleanupSql)
+    $cleanupArgs = $baseArgs + @("-f", $tempCleanup)
+    & $psqlCliPath @cleanupArgs | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
-    Remove-Item $tempFunc -Force
     Write-Host " OK" -ForegroundColor Green
 
-    # 5. Проверяем что пусто
+    Write-Host "  Проверяем оставшиеся таблицы ..." -NoNewline
     $tempCount = [System.IO.Path]::GetTempFileName()
-    $args5 = $baseArgs + @("-tA", "-c", "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';", "-o", $tempCount)
-    & $psqlCliPath @args5 | Out-Null
+    $temporaryFiles.Add($tempCount) | Out-Null
+    $countArgs = $baseArgs + @("-tA", "-c", "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public';", "-o", $tempCount)
+    & $psqlCliPath @countArgs | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "psql query failed with exit code $LASTEXITCODE" }
     $remaining = @([System.IO.File]::ReadAllLines($tempCount) | Where-Object { $_.Trim().Length -gt 0 }) | Select-Object -First 1 | ForEach-Object { $_.Trim() }
-    Remove-Item $tempCount -Force
     Write-Host "  Осталось таблиц: $remaining" -ForegroundColor Cyan
 
-    Write-Host "  База '$pgDatabase' очищена." -ForegroundColor Green
+    $remainingCount = 0
+    if (-not [long]::TryParse($remaining, [ref]$remainingCount) -or $remainingCount -ne 0) {
+        throw "Проверка очистки не прошла: недопустимое или ненулевое количество таблиц '$remaining'."
+    }
+
+    Write-Host "  База '$PgDatabase' очищена." -ForegroundColor Green
 } catch {
     Write-Error "  Ошибка при очистке PostgreSQL: $_"
-    exit 1
+    $exitCode = 1
 } finally {
-    if ($null -eq $previousPgPassword) {
-        [Environment]::SetEnvironmentVariable("PGPASSWORD", $null)
-    } else {
-        [Environment]::SetEnvironmentVariable("PGPASSWORD", $previousPgPassword)
+    foreach ($temporaryFile in $temporaryFiles) {
+        if (Test-Path -LiteralPath $temporaryFile) {
+            try {
+                Remove-Item -LiteralPath $temporaryFile -Force -ErrorAction Stop
+            } catch {
+                Write-Warning "Не удалось удалить временный файл '$temporaryFile': $_"
+            }
+        }
     }
+
+    if ($null -eq $previousPgPassFile) {
+        [Environment]::SetEnvironmentVariable("PGPASSFILE", $null)
+    } else {
+        [Environment]::SetEnvironmentVariable("PGPASSFILE", $previousPgPassFile)
+    }
+}
+
+if ($exitCode -ne 0) {
+    exit $exitCode
 }
 
 Write-Host ""

@@ -12,6 +12,7 @@ public interface IRateLimiterWebLoader : IAsyncDisposable
 
 
     event AsyncEventHandler<EventArgs>? Reseted;
+    event AsyncEventHandler<EventArgs>? Disposed;
 
     Task AddToPool(Guid connectionId, CancellationToken cancellationToken = default);
 
