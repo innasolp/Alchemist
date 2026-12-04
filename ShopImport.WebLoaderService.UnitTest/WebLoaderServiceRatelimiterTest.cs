@@ -10,6 +10,20 @@ public class WebLoaderServiceRatelimiterTest(ITestOutputHelper testOutputHelper)
 {
     private readonly ITestOutputHelper _testOutputHelper = testOutputHelper;
 
+    [Fact]
+    public async Task TryIncrementRef_WhenLoaderDisposed_ReturnsFalseAsync()
+    {
+        var webLoaderMock = new Mock<IWebLoader>();
+        webLoaderMock.SetupGet(w => w.IsStarted).Returns(false);
+
+        var rateLimiter = new RatelimiterWebLoader(webLoaderMock.Object);
+        rateLimiter.IncrementRef();
+
+        await rateLimiter.DisposeAsync();
+
+        Assert.False(rateLimiter.TryIncrementRef());
+    }
+
     [Theory]
     [InlineData(5000, 300)]
     [InlineData(100, 500)]

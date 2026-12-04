@@ -25,4 +25,5 @@ public interface IRateLimiterWebLoader : IAsyncDisposable
     Task<T> ExecuteAsync<T>(Guid connectionId, Func<IWebLoader, CancellationToken, Task<T>> task, CancellationToken cancellationToken = default);
 
     void IncrementRef();
+    bool TryIncrementRef();
 }

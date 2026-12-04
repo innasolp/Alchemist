@@ -65,7 +65,8 @@ public class WebLoaderServiceFactory : ILoaderServiceFactory<LoadData<ImportRequ
             hostRequestOptions,
             browserDataLoader?.ImplementationTypeName,
             browserLauncher?.ImplementationTypeName,
-            requestHeaders);
+            requestHeaders,
+            incrementReference: false);
     }
 
     Type IFactory.GetServiceType()

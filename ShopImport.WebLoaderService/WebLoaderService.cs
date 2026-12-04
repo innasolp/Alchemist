@@ -30,11 +30,13 @@ public class WebLoaderService : ILoaderService<LoadData<ImportRequestOptions>>
         ImportRequestOptions? hostRequestOptions = null,
         string? browserDataLoader = null,
         string? browserDataLauncher = null,
-        RequestHeaders? requestHeaders = null)
+        RequestHeaders? requestHeaders = null,
+        bool incrementReference = true)
     {
         _httpClient = httpClient;
         _rateLimiterWebLoader = ratelimiterWebLoader;
-        _rateLimiterWebLoader.IncrementRef();
+        if (incrementReference)
+            _rateLimiterWebLoader.IncrementRef();
 
         Name = name;
         _host = host;

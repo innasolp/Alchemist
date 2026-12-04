@@ -33,15 +33,27 @@ internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> we
                 ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
                 if (!_hostWebLoaders.TryAdd((host, webLoaderFactory), ratelimiterWebLoader))
                     _hostWebLoaders.TryGetValue((host, webLoaderFactory), out ratelimiterWebLoader);
-
-                ratelimiterWebLoader!.Disposed += async (_, _) =>
-                {
-                    _hostWebLoaders.TryRemove((host, webLoaderFactory), out _);
-                    await ValueTask.CompletedTask;
-                };
             }
             else if (rateLimiterOptions != null)
                 ratelimiterWebLoader.UpdateLimiterOptionsIfNeed(rateLimiterOptions);
+
+            if (!ratelimiterWebLoader!.TryIncrementRef())
+            {
+                _hostWebLoaders.TryRemove((host, webLoaderFactory), out _);
+                var webloader = webLoaderFactory.CreateWebLoader();
+                ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
+                _hostWebLoaders[(host, webLoaderFactory)] = ratelimiterWebLoader;
+                ratelimiterWebLoader.IncrementRef();
+            }
+
+            ratelimiterWebLoader.Disposed += async (_, _) =>
+            {
+                lock (_creationLock)
+                {
+                    _hostWebLoaders.TryRemove((host, webLoaderFactory), out _);
+                }
+                await ValueTask.CompletedTask;
+            };
 
             return ratelimiterWebLoader!;
         }

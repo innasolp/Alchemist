@@ -21,6 +21,8 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     private int _refCount;
     private int _disposeStarted;
+    private bool _disposed;
+    private readonly object _lifecycleLock = new();
 
     private readonly SemaphoreSlim _addToPoolSemaphore = new(1, 1);
     private readonly SemaphoreSlim _removeFromPoolSemaphore = new(1, 1);
@@ -99,7 +101,25 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     public void IncrementRef()
     {
-        Interlocked.Increment(ref _refCount);
+        lock (_lifecycleLock)
+        {
+            if (_disposed)
+                throw new InvalidOperationException("Web loader has already been disposed.");
+
+            Interlocked.Increment(ref _refCount);
+        }
+    }
+
+    public bool TryIncrementRef()
+    {
+        lock (_lifecycleLock)
+        {
+            if (_disposed)
+                return false;
+
+            Interlocked.Increment(ref _refCount);
+            return true;
+        }
     }
 
     public event AsyncEventHandler<EventArgs>? Reseted;
@@ -137,8 +157,22 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Decrement(ref _refCount) == 0 &&
-            Interlocked.Exchange(ref _disposeStarted, 1) == 0)
+        var shouldDispose = false;
+
+        lock (_lifecycleLock)
+        {
+            if (_disposed)
+                return;
+
+            var remaining = Interlocked.Decrement(ref _refCount);
+            if (remaining == 0)
+            {
+                _disposed = true;
+                shouldDispose = Interlocked.Exchange(ref _disposeStarted, 1) == 0;
+            }
+        }
+
+        if (shouldDispose)
         {
             if (Disposed != null)
                 await Disposed.Invoke(this, EventArgs.Empty);
