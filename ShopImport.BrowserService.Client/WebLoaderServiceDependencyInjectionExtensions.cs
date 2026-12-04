@@ -6,9 +6,9 @@ using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
 namespace ShopImport.BrowserService.Client;
 
-public static class BrowserServiceClientDependencyInjectionExtensions
+public static class WebLoaderServiceDependencyInjectionExtensions
 {
-    public static IServiceCollection AddBrowserServiceClientFactory<TWebLoaderFactory>(this IServiceCollection services, string hostKey, string apiHost)
+    public static IServiceCollection AddWebLoaderServiceFactory<TWebLoaderFactory>(this IServiceCollection services, string hostKey, string apiHost)
     where TWebLoaderFactory : class, IWebLoaderFactory
     {
         if (!services.Any(sd => sd.ServiceType == typeof(IWebLoaderFactory)
@@ -22,7 +22,7 @@ public static class BrowserServiceClientDependencyInjectionExtensions
         {
             var httpClientFactory = serviceProvider.GetRequiredService<IHttpClientFactory>();
             var webloaderHostFactory = serviceProvider.GetRequiredService<IRateLimiterWebLoaderHostFactory>();
-            return new BrowserServiceClientFactory(httpClientFactory, webloaderHostFactory, hostKey, apiHost);
+            return new WebLoaderServiceFactory(httpClientFactory, webloaderHostFactory, hostKey, apiHost);
         });
     }
 }

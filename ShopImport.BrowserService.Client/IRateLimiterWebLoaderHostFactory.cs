@@ -4,5 +4,6 @@ namespace ShopImport.BrowserService.Client;
 
 public interface IRateLimiterWebLoaderHostFactory
 {
-    IRateLimiterWebLoader GetRateLimiterWebLoader(IServiceSettings webLoaderSettings, string host, RateLimiterOptions? rateLimiterOptions = null);
+    IRateLimiterWebLoader GetRateLimiterWebLoader(IImportSettingsProvider importSettingsProvider,
+     IImportSettings importSettings, string host, RateLimiterOptions? rateLimiterOptions = null);
 }

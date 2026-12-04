@@ -12,15 +12,15 @@ internal class CategoryTimerServiceImpl<TLoadOptions, TTreeItem, TCategory>(
     ILogger<CategoryTimerServiceImpl<TLoadOptions, TTreeItem, TCategory>> logger,
     string name,
     ILoaderService<LoadData<TLoadOptions>> loader,
-    string categorySourceUrl,
     string sourceName,
     string url,
     IEnumerable<ITreeItemLoader<TTreeItem>> categoryLoadStages,
     ICategoryItemHandler<TCategory> itemHandler,
-    int? timerSecondsInterval = null,
-    TLoadOptions? categoryLoadData = null)
+    IEnumerable<CategoryStageOption<TLoadOptions>> categoryStageOptions,
+    IEnumerable<ITreeItemLoadOptions> treeItemLoadOptions,
+    int? timerSecondsInterval = null)
     : CategoryTimerService<TLoadOptions, TTreeItem, TCategory>(
-        logger, name, loader, categorySourceUrl, sourceName, url, categoryLoadStages, itemHandler, timerSecondsInterval, categoryLoadData)
+        logger, name, loader, sourceName, url, categoryLoadStages, itemHandler, categoryStageOptions, treeItemLoadOptions, timerSecondsInterval)
     where TTreeItem : TreeItem, new()
     where TCategory : ICategory, new()
     where TLoadOptions : class
@@ -31,15 +31,14 @@ internal class CategoryTimerServiceImpl(
     ILogger<CategoryTimerServiceImpl> logger,
     string name,
     ILoaderService<LoadData<ImportRequestOptions>> loader,
-    string categorySourceUrl,
     string sourceName,
     string url,
     IEnumerable<ITreeItemLoader<CategoryTreeItem>> categoryLoadStages,
     ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category> itemHandler,
-    int? timerSecondsInterval = null,
-    ImportRequestOptions? categoryLoadData = null)
+    IEnumerable<CategoryStageOption<ImportRequestOptions>> categoryStageOptions,
+    IEnumerable<ITreeItemLoadOptions> treeItemLoadOptions,
+    int? timerSecondsInterval = null)
     : CategoryTimerServiceImpl<ImportRequestOptions, CategoryTreeItem, Import.Catalog.Category.Interfaces.Category>(
-        logger, name, loader, categorySourceUrl, sourceName, url, categoryLoadStages, itemHandler, 
-        timerSecondsInterval, categoryLoadData)
+        logger, name, loader, sourceName, url, categoryLoadStages, itemHandler, categoryStageOptions, treeItemLoadOptions, timerSecondsInterval)
 {
 }

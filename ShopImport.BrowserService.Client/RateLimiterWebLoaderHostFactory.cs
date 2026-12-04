@@ -1,4 +1,5 @@
-﻿using Import.Settings.Interfaces;
+﻿using Import.Factory.Interfaces;
+using Import.Settings.Interfaces;
 using System.Collections.Concurrent;
 using WebLoader.Interfaces;
 
@@ -10,11 +11,18 @@ internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> we
 
     private readonly ConcurrentDictionary<(string, IWebLoaderFactory), IRateLimiterWebLoader> _hostWebLoaders = [];
 
-    public IRateLimiterWebLoader GetRateLimiterWebLoader(IServiceSettings webLoaderSettings, string host, RateLimiterOptions? rateLimiterOptions = null)
+    public const string WebLoader = "WebLoader";
+
+    public IRateLimiterWebLoader GetRateLimiterWebLoader(IImportSettingsProvider importSettingsProvider,
+     IImportSettings importSettings, string host, RateLimiterOptions? rateLimiterOptions = null)
     {
-        var webLoaderFactory = _webLoaderFactories.FirstOrDefault(f => f.GetType().Name == webLoaderSettings.ImplementationTypeName
-            || f.GetType().Name.Contains(webLoaderSettings.ImplementationTypeName, StringComparison.InvariantCultureIgnoreCase))
-            ?? throw new InvalidDataException($"Web loader factory for type {webLoaderSettings.ImplementationTypeName} not found");
+       if(!importSettingsProvider.TryGetServiceSettings(importSettings, WebLoader, out var webLoaderSettings )
+        || webLoaderSettings is null || string.IsNullOrEmpty(webLoaderSettings.ImplementationTypeName))
+            throw new InvalidOperationException("No settings {WebLoader} provided.");
+            
+        if(!_webLoaderFactories.TryGetFactoryByTypeName(webLoaderSettings.ImplementationTypeName, out var webLoaderFactory)
+        || webLoaderFactory==null)
+             throw new InvalidDataException($"Web Loader Factory with name '{webLoaderSettings?.ImplementationTypeName}' wasn't found");    
 
         if (!_hostWebLoaders.TryGetValue((host, webLoaderFactory), out var ratelimiterWebLoader))
         {

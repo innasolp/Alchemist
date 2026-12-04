@@ -24,7 +24,7 @@ internal class CookieMockHttpMessageHandler : HttpMessageHandler
 
 internal static class Helper
 {
-    public static async Task<BrowserServiceClient> CreateAsync(Mock<IWebLoader> webLoaderMock,
+    public static async Task<WebLoaderService> CreateAsync(Mock<IWebLoader> webLoaderMock,
         ImportRequestOptions? hostRequestOptions = null,
         RateLimiterOptions? rateLimiterOptions = null)
     {
@@ -45,7 +45,7 @@ internal static class Helper
         {
             BaseAddress = new Uri("http://localhost/")
         };
-        return new BrowserServiceClient(httpClient, "test", host, rateLimiter, hostRequestOptions: hostRequestOptions, browserDataLoader: null, browserDataLauncher: null, requestHeaders: null);
+        return new WebLoaderService(httpClient, "test", host, rateLimiter, hostRequestOptions: hostRequestOptions, browserDataLoader: null, browserDataLauncher: null, requestHeaders: null);
     }
 
     public static async Task<Stream> LoadAsync(Mock<IWebLoader> webLoaderMock, string url, LoadData<ImportRequestOptions>? data = null,

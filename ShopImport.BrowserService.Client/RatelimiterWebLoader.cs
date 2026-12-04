@@ -18,6 +18,8 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     private readonly IWebLoader _webLoader = webLoader;
 
+    private int _refCount = 1;
+
     private readonly SemaphoreSlim _addToPoolSemaphore = new(1, 1);
     private readonly SemaphoreSlim _removeFromPoolSemaphore = new(1, 1);
     private readonly SemaphoreSlim _startSemaphoreSlim = new(1, 1);
@@ -93,6 +95,11 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
         return _connectionsPool.Contains(connectionId) && _webLoader.IsStarted;
     }
 
+    public void IncrementRef()
+    {
+        Interlocked.Increment(ref _refCount);
+    }
+
     public event AsyncEventHandler<EventArgs>? Reseted;
 
     public async Task AddToPool(Guid connectionId, CancellationToken cancellationToken = default)
@@ -118,9 +125,6 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
         try
         {
             _connectionsPool.Remove(connectionId);
-
-            if (_connectionsPool.Count == 0 && _webLoader.IsStarted)
-                await _webLoader.Close();
         }
         finally
         {
@@ -130,21 +134,24 @@ public class RatelimiterWebLoader(IWebLoader webLoader, RateLimiterOptions? rate
 
     public async ValueTask DisposeAsync()
     {
-        _connectionsPool.Clear();
-
-        try
+        if (Interlocked.Decrement(ref _refCount) == 0)
         {
-            if (_webLoader.IsStarted)
-                await _webLoader.Close();
-        }
-        finally
-        {
-            _addToPoolSemaphore.Dispose();
-            _startSemaphoreSlim.Dispose();
-            _removeFromPoolSemaphore.Dispose();
-        }
+            _connectionsPool.Clear();
 
-        await _webLoader.DisposeAsync();
+            try
+            {
+                if (_webLoader.IsStarted)
+                    await _webLoader.Close();
+            }
+            finally
+            {
+                _addToPoolSemaphore.Dispose();
+                _startSemaphoreSlim.Dispose();
+                _removeFromPoolSemaphore.Dispose();
+            }
+
+            await _webLoader.DisposeAsync();
+        }
     }
 
     public async Task Reset(string host)

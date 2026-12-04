@@ -142,9 +142,7 @@ internal static class ShopModelExtensions
     {
         var categoryShopModel = await shopDataService.GetShopModelCoreAsync<CategoryShopModel>(shopImportSettings, cancellationToken);
 
-        if (categoryShopModel == null) return null;
-        categoryShopModel.CategorySourceUrl = shopImportSettings.CategorySourceUrl;
-
+        if (categoryShopModel == null) return null;        
         return categoryShopModel;
     }
 
@@ -153,9 +151,6 @@ internal static class ShopModelExtensions
         CancellationToken cancellationToken = default)
     {
         var categoryShopModel = await shopDataService.CreateShopModelCoreAsync<CategoryShopModel>(shopImportSettings, cancellationToken);
-
-        categoryShopModel.CategorySourceUrl = shopImportSettings.CategorySourceUrl;
-
         return categoryShopModel;
     }
 }

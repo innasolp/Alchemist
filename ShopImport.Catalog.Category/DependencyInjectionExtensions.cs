@@ -19,10 +19,14 @@ public static class DependencyInjectionExtensions
             var loggerFactory = sd.GetRequiredService<IImportServiceLogFactory>();
             var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory<LoadData<ImportRequestOptions>>>();
             var treeItemLoaderFactories = sd.GetServices<ITreeItemLoaderFactory<CategoryTreeItem>>();
+            var treeItemLoaderFactoriesJson = sd.GetServices<IJsonFactory<ITreeItemLoader<CategoryTreeItem>>>();
+            var treeItemLoadOptionsFactoriesJson = sd.GetServices<IJsonFactory<ITreeItemLoadOptions>>();
             var categoryItemHandlerFactories = sd.GetServices<IFactory<ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category>>>();
             return new CategoryServiceFactoryImpl(logger,
             loaderServiceFactories,
             treeItemLoaderFactories,
+            treeItemLoaderFactoriesJson,
+            treeItemLoadOptionsFactoriesJson,
             categoryItemHandlerFactories,
             loggerFactory);
         });
@@ -36,10 +40,14 @@ public static class DependencyInjectionExtensions
             var loggerFactory = sd.GetRequiredService<IImportServiceLogFactory>();
             var loaderServiceFactories = sd.GetServices<ILoaderServiceFactory<LoadData<ImportRequestOptions>>>();
             var treeItemLoaderFactories = sd.GetServices<ITreeItemLoaderFactory<CategoryTreeItem>>();
+            var treeItemLoaderFactoriesJson = sd.GetServices<IJsonFactory<ITreeItemLoader<CategoryTreeItem>>>();
+            var treeItemLoadOptionsFactoriesJson = sd.GetServices<IJsonFactory<ITreeItemLoadOptions>>();
             var categoryItemHandlerFactories = sd.GetServices<IFactory<ICategoryItemHandler<Import.Catalog.Category.Interfaces.Category>>>();
             return new CategoryTimerServiceFactoryImpl(logger,
             loaderServiceFactories,
             treeItemLoaderFactories,
+            treeItemLoaderFactoriesJson,
+            treeItemLoadOptionsFactoriesJson,
             categoryItemHandlerFactories,
             loggerFactory);
         });

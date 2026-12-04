@@ -11,38 +11,47 @@ using WebLoaderRequestOptions = WebLoader.Interfaces.RequestOptions;
 
 namespace ShopImport.BrowserService.Client;
 
-public class BrowserServiceClient(HttpClient httpClient,
-    string name,
-    string host,
-    IRateLimiterWebLoader ratelimiterWebLoader,
-    ImportRequestOptions? hostRequestOptions = null,
-    string? browserDataLoader = null,
-    string? browserDataLauncher = null,
-    RequestHeaders? requestHeaders = null) : ILoaderService<LoadData<ImportRequestOptions>>
+public class WebLoaderService : ILoaderService<LoadData<ImportRequestOptions>>
 {
-    private readonly HttpClient _httpClient = httpClient;
+    private readonly HttpClient _httpClient;
+    private readonly IRateLimiterWebLoader _rateLimiterWebLoader;
 
-    private readonly string? _browserDataLoader = browserDataLoader;
+    private readonly string? _browserDataLoader;
+    private readonly string? _browserDataLauncher;
+    private readonly ImportRequestOptions? _hostRequestOptions;
+    private readonly RequestHeaders? _requestHeaders;
+    private readonly string _host;
 
-    private readonly string? _browserDataLauncher = browserDataLauncher;
+    public WebLoaderService(HttpClient httpClient,
+        string name,
+        string host,
+        IRateLimiterWebLoader ratelimiterWebLoader,
+        ImportRequestOptions? hostRequestOptions = null,
+        string? browserDataLoader = null,
+        string? browserDataLauncher = null,
+        RequestHeaders? requestHeaders = null)
+    {
+        _httpClient = httpClient;
+        _rateLimiterWebLoader = ratelimiterWebLoader;
+        _rateLimiterWebLoader.IncrementRef();
+
+        Name = name;
+        _host = host;
+        _hostRequestOptions = hostRequestOptions;
+        _browserDataLoader = browserDataLoader;
+        _browserDataLauncher = browserDataLauncher;
+        _requestHeaders = requestHeaders;
+    }
 
     private const int DefaultRequestTimeoutMilliseconds = 5000;
 
-    private readonly ImportRequestOptions? _hostRequestOptions = hostRequestOptions;
-
-    private readonly RequestHeaders? _requestHeaders = requestHeaders;
-
-    private readonly string _host = host;
-
-    private readonly IRateLimiterWebLoader _rateLimiterWebLoader = ratelimiterWebLoader;
-
-    public string Name { get; } = name;
+    public string Name { get; }
 
     private readonly Guid _connectionId = Guid.NewGuid();
 
     bool ILoaderService<LoadData<ImportRequestOptions>>.IsStarted => _rateLimiterWebLoader.IsStarted(_connectionId);
 
-    private readonly Dictionary<string,IEnumerable<ICookieData>> _hostCookies = [];
+    private readonly Dictionary<string, IEnumerable<ICookieData>> _hostCookies = [];
 
     private static bool TryGetUriHost(string url, out string host)
     {
@@ -67,14 +76,22 @@ public class BrowserServiceClient(HttpClient httpClient,
     public async Task<IEnumerable<ICookieData>> LoadCookies(string host, CancellationToken token = default)
     {
         var hostPath = HttpUtility.UrlEncode(host);
-        var response = await _httpClient.GetAsync($"browserdata/getCookies/{_browserDataLoader}/{hostPath}", token);
 
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-            return await Task.FromResult(new List<ICookieData>());
+        try
+        {
+            var response = await _httpClient.GetAsync($"browserdata/getCookies/{_browserDataLoader}/{hostPath}", token);
 
-        response.EnsureSuccessStatusCode();
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return [];
 
-        return await response.Content.ReadFromJsonAsync<List<CookieData>>(token);
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<List<CookieData>>(token);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode is null)
+        {
+            return [];
+        }
     }
 
     public async Task LaunchBrowser(string url, CancellationToken token = default)
@@ -89,7 +106,6 @@ public class BrowserServiceClient(HttpClient httpClient,
 
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        _httpClient.Dispose();
         await _rateLimiterWebLoader.DisposeAsync();
     }
 
@@ -99,22 +115,22 @@ public class BrowserServiceClient(HttpClient httpClient,
         if (TryGetUriHost(url, out var host) && _hostCookies.TryGetValue(host, out var cookieDatas))
             cookies = cookieDatas;
 
-        var headers = _requestHeaders != null && cookies?.Any() == true
-            ? HeadersHelper.GetHeadersForRequest(_requestHeaders, cookies)
+        var headers = _requestHeaders != null
+            ? HeadersHelper.GetHeadersForRequest(_requestHeaders, cookies ?? [])
             : [];
 
         try
         {
             if (data?.Options?.LoadingType == LoadingType.WaitForUrl)
-                return await WaitForUrlAsync(url, data?.Options?.RouteUrlFormat ?? url, 
-                    data?.Parameters, 
+                return await WaitForUrlAsync(url, data?.Options?.RouteUrlFormat ?? url,
+                    data?.Parameters,
                     data?.Options?.RequestTimeoutMilliseconds, headers, cancellationToken);
 
             if (!string.IsNullOrEmpty(data?.Options?.RouteUrlFormat) &&
-                data?.Options?.LoadingType != LoadingType.Simple 
+                data?.Options?.LoadingType != LoadingType.Simple
                 && data?.Options?.LoadingType != LoadingType.Api)
-                return await LoadFromRouteUrl(url, 
-                    data?.Options?.RouteUrlFormat, 
+                return await LoadFromRouteUrl(url,
+                    data?.Options?.RouteUrlFormat,
                     data?.Options?.LoadingType,
                     data?.Parameters,
                     data?.Options?.RequestTimeoutMilliseconds, headers, cancellationToken);
@@ -136,7 +152,7 @@ public class BrowserServiceClient(HttpClient httpClient,
         {
             throw GetLoaderServiceException(url, rateLimiterEx);
         }
-        catch(TimeoutException timeoutEx)
+        catch (TimeoutException timeoutEx)
         {
             throw GetLoaderServiceException(timeoutEx);
         }
@@ -251,8 +267,8 @@ public class BrowserServiceClient(HttpClient httpClient,
                         {
                             { "RouteType", loadingType?.ToString() ?? LoadingType.Route.ToString() }
                         }
-                    }
-                    , cancellationToken: cancellationToken),
+                    },
+                    cancellationToken),
                 cancellationToken);
 
         if (!success)
@@ -329,11 +345,14 @@ public class BrowserServiceClient(HttpClient httpClient,
         await _rateLimiterWebLoader.Reset(_host);
 
         if (!string.IsNullOrEmpty(_browserDataLoader))
-        {   
+        {
             await ClearCookiesForHost(_host, cancellationToken);
-            var cookies = await LoadCookies(_host, cancellationToken);
-            if (!_hostCookies.TryAdd(_host, cookies))
-                _hostCookies[_host] = cookies;
+            if (TryGetUriHost(_host, out var host))
+            {
+                var cookies = await LoadCookies(host, cancellationToken);
+                if (!_hostCookies.TryAdd(host, cookies))
+                    _hostCookies[host] = cookies;
+            }
         }
     }
 
@@ -344,6 +363,8 @@ public class BrowserServiceClient(HttpClient httpClient,
 
         if (!await _rateLimiterWebLoader.Start(_connectionId, token))
             throw new InvalidOperationException($"Failed to start web loader for connection {_connectionId}");
+
+        await LoadHostPage(_host, token);
     }
 
     public async Task Close(CancellationToken token = default)
@@ -353,24 +374,55 @@ public class BrowserServiceClient(HttpClient httpClient,
 
     public async Task<Stream> LoadHostPage(string url, CancellationToken cancellationToken = default)
     {
-        if (TryGetUriHost(url, out var host))
+        try
         {
-            var cookies = await LoadCookies(host, cancellationToken);
-            if (!_hostCookies.TryAdd(host, cookies))
-                _hostCookies[host] = cookies;
-        }
+            IEnumerable<ICookieData>? cookies = null;
+            if (TryGetUriHost(url, out var host))
+            {
+                cookies = await LoadCookies(host, cancellationToken);
+                if (!_hostCookies.TryAdd(host, cookies))
+                    _hostCookies[host] = cookies;
+            }
 
-        if (_hostRequestOptions is null || string.IsNullOrEmpty(_hostRequestOptions?.RouteUrlFormat)
-            || _hostRequestOptions.LoadingType == LoadingType.Simple)
-            return await LoadFromUrl(url, timeoutInMilliseconds: _hostRequestOptions?.RequestTimeoutMilliseconds, cancellationToken: cancellationToken);
+            var headers = _requestHeaders != null
+                ? HeadersHelper.GetHeadersForRequest(_requestHeaders, cookies ?? [])
+                : null;
 
-        if (_hostRequestOptions.LoadingType == LoadingType.WaitForUrl)
-            return await WaitForUrlAsync(url, _hostRequestOptions.RouteUrlFormat, null, _hostRequestOptions.RequestTimeoutMilliseconds,
+            if (_hostRequestOptions is null || string.IsNullOrEmpty(_hostRequestOptions?.RouteUrlFormat)
+                || _hostRequestOptions.LoadingType == LoadingType.Simple)
+                return await LoadFromUrl(url, timeoutInMilliseconds: _hostRequestOptions?.RequestTimeoutMilliseconds, headers: headers, cancellationToken: cancellationToken);
+
+            if (_hostRequestOptions.LoadingType == LoadingType.WaitForUrl)
+                return await WaitForUrlAsync(url, _hostRequestOptions.RouteUrlFormat, null, _hostRequestOptions.RequestTimeoutMilliseconds,
+                    headers: headers, cancellationToken: cancellationToken);
+
+            return await LoadFromRouteUrl(url, _hostRequestOptions.RouteUrlFormat,
+                _hostRequestOptions.LoadingType,
+                timeoutInMilliseconds: _hostRequestOptions.RequestTimeoutMilliseconds,
+                headers: headers,
                 cancellationToken: cancellationToken);
-
-        return await LoadFromRouteUrl(url, _hostRequestOptions.RouteUrlFormat,
-            _hostRequestOptions.LoadingType,
-            timeoutInMilliseconds: _hostRequestOptions.RequestTimeoutMilliseconds,
-            cancellationToken: cancellationToken);
+        }
+        catch (WebLoader.Common.WebLoaderException e)
+        {
+            throw GetLoaderServiceException(e);
+        }
+        catch (HttpRequestException e)
+        {
+            throw GetLoaderServiceException(e);
+        }
+        catch (RateLimiterRejectedException rateLimiterEx)
+        {
+            throw GetLoaderServiceException(url, rateLimiterEx);
+        }
+        catch (TimeoutException timeoutEx)
+        {
+            throw GetLoaderServiceException(timeoutEx);
+        }
+#if DEBUG
+        catch (Exception e)
+        {
+            throw;
+        }
+#endif   
     }
 }

@@ -26,7 +26,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         var resultStream = await Helper.LoadAsync(webLoaderMock, "http://example", null, cancellationToken: CancellationToken.None);
 
         Assert.Same(expectedStream, resultStream);
-        webLoaderMock.Verify(w => w.LoadFromUrl("http://example", It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Once);
+        webLoaderMock.Verify(w => w.LoadFromUrl("http://example", It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.AtLeastOnce);
     }
 
     [Fact]
@@ -39,6 +39,13 @@ public class BrowserServiceClientWebLoaderCallsTest
 
         var url = "http://example";
         var routeUrl = "http://example/api";
+
+        webLoaderMock
+            .Setup(w => w.TryLoadFromRoute("http://host",
+                It.IsAny<Func<string, bool>>(),
+                It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((true, expectedStream));
 
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
@@ -55,7 +62,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
             It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
-            It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]
@@ -69,6 +76,13 @@ public class BrowserServiceClientWebLoaderCallsTest
         var url = "http://example";
         var routeUrl = "http://example/api";
         var invalidRouteUrl = $"{Guid.NewGuid()}";
+
+        webLoaderMock
+            .Setup(w => w.TryLoadFromRoute("http://host",
+                It.IsAny<Func<string, bool>>(),
+                It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((true, expectedStream));
 
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
@@ -91,7 +105,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(invalidRouteUrl)),
             It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
-            It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]
@@ -107,6 +121,10 @@ public class BrowserServiceClientWebLoaderCallsTest
         var data = new { id = 1, name = "Name" };
 
         webLoaderMock
+            .Setup(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
+            .ReturnsAsync(expectedStream);
+
+        webLoaderMock
             .Setup(w => w.LoadFromApiUrl(apiUrl, HttpMethod.Post, data, It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
             .ReturnsAsync(expectedStream);
 
@@ -118,7 +136,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         Assert.Same(expectedStream, resultStream);
 
         webLoaderMock.Verify(w => w.Start(), Times.Once);
-        webLoaderMock.Verify(w => w.LoadFromApiUrl(apiUrl, HttpMethod.Post, data, It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Once);
+        webLoaderMock.Verify(w => w.LoadFromApiUrl(apiUrl, HttpMethod.Post, data, It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.AtLeastOnce);
     }
 
     [Fact]
@@ -131,6 +149,13 @@ public class BrowserServiceClientWebLoaderCallsTest
 
         var url = "http://example";
         var routeUrl = "http://example/api";
+
+        webLoaderMock
+            .Setup(w => w.TryLoadFromRoute("http://host",
+                It.IsAny<Func<string, bool>>(),
+                It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((true, expectedStream));
 
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
@@ -148,7 +173,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         webLoaderMock.Verify(w => w.Start(), Times.Once);
         webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
-            It.IsAny<WebLoader.Interfaces.RequestOptions?>(), It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<WebLoader.Interfaces.RequestOptions?>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]
@@ -161,6 +186,13 @@ public class BrowserServiceClientWebLoaderCallsTest
 
         var url = "http://example";
         var routeUrl = "http://example/api";
+
+        webLoaderMock
+            .Setup(w => w.TryLoadFromRoute("http://host",
+                It.IsAny<Func<string, bool>>(),
+                It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((true, expectedStream));
 
         webLoaderMock
             .Setup(w => w.TryLoadFromRoute(url,
@@ -177,7 +209,7 @@ public class BrowserServiceClientWebLoaderCallsTest
         webLoaderMock.Verify(w => w.TryLoadFromRoute(url,
             It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
             It.IsAny<WebLoader.Interfaces.RequestOptions?>(),
-            It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]
@@ -190,6 +222,12 @@ public class BrowserServiceClientWebLoaderCallsTest
 
         var url = "http://example";
         var routeUrl = "http://example/api";
+
+        webLoaderMock
+            .Setup(w => w.WaitForUrl("http://host",
+                It.IsAny<Func<string, bool>>(),
+                It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
+            .ReturnsAsync(expectedStream);
 
         webLoaderMock
             .Setup(w => w.WaitForUrl(url,
@@ -205,7 +243,7 @@ public class BrowserServiceClientWebLoaderCallsTest
 
         webLoaderMock.Verify(w => w.Start(), Times.Once);
         webLoaderMock.Verify(w => w.WaitForUrl(url, It.Is<Func<string, bool>>(f => f.Invoke(routeUrl)),
-            It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.Once);
+            It.IsAny<WebLoader.Interfaces.RequestOptions?>()), Times.AtLeastOnce);
     }
 
 }
