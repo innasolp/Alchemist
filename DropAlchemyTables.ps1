@@ -16,13 +16,15 @@ param(
     [string]$PgPort = "5434",
     [string]$PgDatabase = "alchemy",
     [string]$PgUser = "pguser",
-    [string]$PasswordFile
+    [string]$PasswordFile,
+    [string]$Password = "p@ssw0rd"
 )
 
 $ErrorActionPreference = "Stop"
+$temporaryFiles = [System.Collections.Generic.HashSet[string]]::new()
 
 if (-not $Force) {
-    $answer = Read-Host "Удалить таблицы, sequence и функции из базы '$PgDatabase', schema 'public' на '$PgHost:$PgPort'? [y/N]"
+    $answer = Read-Host "Удалить таблицы, sequence и функции из базы '${PgDatabase}', schema 'public' на '${PgHost}:${PgPort}'? [y/N]"
     if ($answer -notin @("y", "Y", "yes", "Yes")) {
         Write-Host "Отменено."
         exit 0
@@ -31,6 +33,14 @@ if (-not $Force) {
 
 if ([string]::IsNullOrWhiteSpace($PasswordFile)) {
     $PasswordFile = [Environment]::GetEnvironmentVariable("PGPASSFILE")
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Password)) {
+    $PgpassLine = "${PgHost}:${PgPort}:${PgDatabase}:${PgUser}:${Password}"
+    $PasswordFile = [System.IO.Path]::GetTempFileName()
+    $temporaryFiles.Add($PasswordFile) | Out-Null
+    [System.IO.File]::WriteAllText($PasswordFile, $PgpassLine)
+    Write-Host "  Сгенерирован временный .pgpass файл." -ForegroundColor Yellow
 }
 
 if ([string]::IsNullOrWhiteSpace($PasswordFile)) {
@@ -68,7 +78,6 @@ if (-not $psqlCliPath) {
 # Базовые аргументы подключения
 $baseArgs = @("-X", "-h", $PgHost, "-p", $PgPort, "-U", $PgUser, "-d", $PgDatabase, "--no-password", "-v", "ON_ERROR_STOP=1")
 $previousPgPassFile = [Environment]::GetEnvironmentVariable("PGPASSFILE")
-$temporaryFiles = [System.Collections.Generic.HashSet[string]]::new()
 $exitCode = 0
 
 try {
