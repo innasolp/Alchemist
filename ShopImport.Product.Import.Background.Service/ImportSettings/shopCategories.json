@@ -3,7 +3,6 @@
     "ShopName": "Ozon",
     "Caption": "Ozon",
     "ShopUrl": "https://www.ozon.ru",
-    "CategorySourceUrl": "https://www.ozon.ru",
     "Services": {
       "ImportService": {
         "ImplementationTypeName": "CategoryService",
@@ -11,11 +10,10 @@
         "ServiceProviderPath": "Import\\Categories\\Json"
       },
       "WebLoader": {
-        "ImplementationTypeName": "Chromium",
-        "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
+        "ImplementationTypeName": "ChromiumPatchrightWebLoader"
       },
       "Loader": {
-        "ImplementationTypeName": "BrowserServiceClient"
+        "ImplementationTypeName": "WebLoaderService"
       },
       "CategoryItemHandler": {
         "ImplementationTypeName": "CategoryQueueItemHandler"
@@ -24,10 +22,7 @@
         "RouteUrlFormat": "https://www.ozon.ru/api/entrypoint-api.bx/page/json/v2?url=%2FsearchSuggestions",
         "LoadingType": "Response",
         "TimeoutMilliseconds": 15000
-      },
-      "CategoryLoadData": {
-        "LoadingType": "Api"
-      },
+      },      
       "TimerOptions": {
         "SecondsInterval": 10800
       },
@@ -36,12 +31,13 @@
       },
       "LoadStages": [
         {
-          "Type": "TreeItemJsonFromHtmlLoader",
-          "Options": {
-            "HtmlSearchFactoryOptions": {
+          "ItemLoaderType": "TreeItemJsonFromHtmlLoader",
+          "LoaderOptions": {
               "SearchMatchType": 1,
-              "SearchElementType": 0
-            },
+              "SearchElementType": 0                      
+          },
+          "ItemOptionType" : "HtmlTreeItemLoadOptions",
+          "ItemOptions": {
             "HtmlSearchOptions": {
               "Tag": "div",
               "SearchString": "id=state-catalogMenu",
@@ -70,12 +66,21 @@
                 "Path": "categories"
               }
             }
+          },
+          "LoadData":
+          {
+            "UrlFormat": "https://www.ozon.ru/?__rr=1",
+            "IsTreeItem": false,
+            "LoadOptions": 
+            {
+              "LoadingType": "Api"
+            }
           }
         },
         {
-          "Type": "JsonTreeItemLoader",
-          "Options": {
-            "UrlFormat": "https://www.ozon.ru/api/composer-api.bx/_action/v2/categoryChildV3?menuId=185&categoryId={0}",
+          "ItemLoaderType": "JsonTreeItemLoader",
+          "ItemOptionType" : "JsonTreeItemLoadOptions",
+          "ItemOptions": {
             "FirstNodePath": [
               "data",
               "columns",
@@ -99,6 +104,15 @@
                 "Path": "categories"
               }
             }
+          },
+          "LoadData":
+          {
+            "UrlFormat": "https://www.ozon.ru/api/composer-api.bx/_action/v2/categoryChildV3?menuId=185&categoryId={0}",
+            "IsTreeItem": false,
+            "LoadOptions": 
+            {
+              "LoadingType": "Api"
+            }
           }
         }
       ]
@@ -107,7 +121,6 @@
   "GoldAppleCategories": {
     "ShopName": "Goldapple",
     "ShopUrl": "https://goldapple.ru",
-    "CategorySourceUrl": "https://goldapple.ru",
     "Caption": "Золотое яблоко",
     "Services": {
       "ImportService": {
@@ -116,21 +129,17 @@
         "ServiceProviderPath": "Import\\Categories"
       },
       "WebLoader": {
-        "ImplementationTypeName": "Chromium",
-        "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
+        "ImplementationTypeName": "ChromiumPatchrightWebLoader"
       },
       "Loader": {
-        "ImplementationTypeName": "BrowserServiceClient"
+        "ImplementationTypeName": "WebLoaderService"
       },
       "CategoryItemHandler": {
         "ImplementationTypeName": "CategoryQueueItemHandler"
       },
       "HostRequestOptions": {
         "RouteUrlFormat": "https://sp.goldapple.ru/front/api/apm/events"
-      },
-      "CategoryLoadData": {
-        "RouteUrlFormat": "https://goldapple.ru/web/api/v3/catalog/navigation"
-      },
+      },      
       "TimerOptions": {
         "SecondsInterval": 10800
       },
@@ -139,8 +148,9 @@
       },
       "LoadStages": [
         {
-          "Type": "JsonTreeItemLoader",
-          "Options": {
+          "ItemLoaderType": "JsonTreeItemLoader",
+          "ItemOptionType" : "JsonTreeItemLoadOptions",
+          "ItemOptions": {
             "FirstNodePath": [
               "data",
               "general"
@@ -166,6 +176,16 @@
                 "PropertyName": "Id",
                 "Path": "id"
               }
+            }
+          },
+          "LoadData":
+          {
+            "UrlFormat": "https://goldapple.ru",
+            "IsTreeItem": true,
+            "LoadOptions": 
+            {
+              "LoadingType": "Response",
+              "RouteUrlFormat": "https://goldapple.ru/web/api/v3/catalog/navigation"
             }
           }
         }

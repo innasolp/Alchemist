@@ -36,12 +36,10 @@
         "Provider": "ServiceStateInMemoryRepository"
       },
       "WebLoader": {
-        "ImplementationTypeName": "ChromiumPatchright",
-        "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright",
-        "ServiceProviderPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
+        "ImplementationTypeName": "ChromiumPatchrightWebLoader"
       },
       "Loader": {
-        "ImplementationTypeName": "BrowserServiceClient"
+        "ImplementationTypeName": "WebLoaderService"
       },
       "ProductItemHandler": {
         "ImplementationTypeName": "BeautyAndHealthProductQueueItemHandler"
@@ -113,11 +111,10 @@
         "Provider": "ServiceStateInMemoryRepository"
       },
       "WebLoader": {
-        "ImplementationTypeName": "Chromium",
-        "AssemblyPath": "Libs\\webLoader\\Playwright\\ChromiumPatchright"
+        "ImplementationTypeName": "ChromiumPatchrightWebLoader"
       },
       "Loader": {
-        "ImplementationTypeName": "BrowserServiceClient"
+        "ImplementationTypeName": "WebLoaderService"
       },
       "ProductItemHandler": {
         "ImplementationTypeName": "BeautyAndHealthProductQueueItemHandler"

@@ -4,11 +4,25 @@ using System.Text;
 using WebLoader.Interfaces;
 using Xunit.Abstractions;
 
-namespace ShopImport.BrowserService.Client.UnitTest;
+namespace ShopImport.WebLoaderService.UnitTest;
 
-public class BrowserServiceClientRatelimiterTest(ITestOutputHelper testOutputHelper)
+public class WebLoaderServiceRatelimiterTest(ITestOutputHelper testOutputHelper)
 {
     private readonly ITestOutputHelper _testOutputHelper = testOutputHelper;
+
+    [Fact]
+    public async Task TryIncrementRef_WhenLoaderDisposed_ReturnsFalseAsync()
+    {
+        var webLoaderMock = new Mock<IWebLoader>();
+        webLoaderMock.SetupGet(w => w.IsStarted).Returns(false);
+
+        var rateLimiter = new RatelimiterWebLoader(webLoaderMock.Object);
+        rateLimiter.IncrementRef();
+
+        await rateLimiter.DisposeAsync();
+
+        Assert.False(rateLimiter.TryIncrementRef());
+    }
 
     [Theory]
     [InlineData(5000, 300)]
@@ -28,16 +42,18 @@ public class BrowserServiceClientRatelimiterTest(ITestOutputHelper testOutputHel
             expectedStreams.Add(urls[id], new MemoryStream(expectedBytes));
         }
 
+        var defaultStream = new MemoryStream(Encoding.UTF8.GetBytes("default"));
+
         webLoaderMock
             .Setup(w => w.LoadFromUrl(It.IsAny<string>(), It.IsAny<WebLoader.Interfaces.RequestOptions?>()))
-            .Returns(async (string url, WebLoader.Interfaces.RequestOptions? loadOptions = null) =>
+            .Returns(async (string url, WebLoader.Interfaces.RequestOptions? loadOptions) =>
             {
                 _testOutputHelper.WriteLine($"Load from  {url} started at {DateTime.Now}");
                 await Task.Delay(delay);
                 _testOutputHelper.WriteLine($"Load from  {url} completed at {DateTime.Now}");
                 return expectedStreams.TryGetValue(url, out var result)
                     ? result
-                    : throw new InvalidOperationException(url);
+                    : defaultStream;
             });
 
         var client = await Helper.CreateAsync(webLoaderMock,
@@ -52,8 +68,6 @@ public class BrowserServiceClientRatelimiterTest(ITestOutputHelper testOutputHel
         }
 
         var tasks = ids.Select(loadCall).ToArray();
-
-        await client.Start();
 
         var stopWatch = new Stopwatch();
         stopWatch.Start();

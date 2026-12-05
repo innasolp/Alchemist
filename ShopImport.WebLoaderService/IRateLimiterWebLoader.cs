@@ -1,6 +1,6 @@
 ﻿using WebLoader.Interfaces;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 public interface IRateLimiterWebLoader : IAsyncDisposable
 {
@@ -12,6 +12,7 @@ public interface IRateLimiterWebLoader : IAsyncDisposable
 
 
     event AsyncEventHandler<EventArgs>? Reseted;
+    event AsyncEventHandler<EventArgs>? Disposed;
 
     Task AddToPool(Guid connectionId, CancellationToken cancellationToken = default);
 
@@ -22,4 +23,7 @@ public interface IRateLimiterWebLoader : IAsyncDisposable
     Task<bool> Start(Guid connectionId, CancellationToken cancellationToken = default);
 
     Task<T> ExecuteAsync<T>(Guid connectionId, Func<IWebLoader, CancellationToken, Task<T>> task, CancellationToken cancellationToken = default);
+
+    void IncrementRef();
+    bool TryIncrementRef();
 }

@@ -5,17 +5,15 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Headers;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
-public class BrowserServiceClientFactory : ILoaderServiceFactory<LoadData<ImportRequestOptions>>
+public class WebLoaderServiceFactory : ILoaderServiceFactory<LoadData<ImportRequestOptions>>
 {
     private readonly HttpClient _httpClient;
 
     private readonly IRateLimiterWebLoaderHostFactory _webLoaderHostFactory;
 
-    private readonly string _hostKey;
-
-    public const string WebLoader = "WebLoader";
+    private readonly string _hostKey;    
 
     public const string RequestHeaders = "RequestHeaders";
 
@@ -27,10 +25,10 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory<LoadData<Import
 
     public const string BrowserLauncher = "BrowserLauncher";
 
-    public BrowserServiceClientFactory(IHttpClientFactory httpClientFactory,
+    public WebLoaderServiceFactory(IHttpClientFactory httpClientFactory,
         IRateLimiterWebLoaderHostFactory webLoaderHostFactory,
         string hostKey,
-        [FromKeyedServices(nameof(BrowserServiceClientFactory))] string apiHost)
+        [FromKeyedServices(nameof(WebLoaderServiceFactory))] string apiHost)
     {
         _webLoaderHostFactory = webLoaderHostFactory;
         _hostKey = hostKey;
@@ -50,10 +48,6 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory<LoadData<Import
         if (!Uri.TryCreate(host, UriKind.Absolute, out _))
             throw new InvalidDataException($"Invalid host value for settings {name}.");
 
-        if (!importSettingsProvider.TryGetServiceSettings(importSettings, WebLoader, out var webLoaderSettings)
-            || webLoaderSettings == null)
-            throw new InvalidDataException($"{WebLoader} in settings {name} not exists.");
-
         importSettingsProvider.TryGetService<RequestHeaders>(importSettings, RequestHeaders, out var requestHeaders);
         importSettingsProvider.TryGetService<ImportRequestOptions>(importSettings, HostRequestOptions, out var hostRequestOptions);
         importSettingsProvider.TryGetService<RateLimiterOptions>(importSettings, RateLimiterOptions, out var rateLimiterOptions);
@@ -61,9 +55,9 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory<LoadData<Import
         importSettingsProvider.TryGetServiceSettings(importSettings, BrowserDataLoader, out var browserDataLoader);
         importSettingsProvider.TryGetServiceSettings(importSettings, BrowserLauncher, out var browserLauncher);
 
-        var webLoader = _webLoaderHostFactory.GetRateLimiterWebLoader(webLoaderSettings, host, rateLimiterOptions);
+        var webLoader = _webLoaderHostFactory.GetRateLimiterWebLoader(importSettingsProvider, importSettings, host, rateLimiterOptions);
 
-        return new BrowserServiceClient(
+        return new WebLoaderService(
             _httpClient,
             name,
             host,
@@ -71,11 +65,12 @@ public class BrowserServiceClientFactory : ILoaderServiceFactory<LoadData<Import
             hostRequestOptions,
             browserDataLoader?.ImplementationTypeName,
             browserLauncher?.ImplementationTypeName,
-            requestHeaders);
+            requestHeaders,
+            incrementReference: false);
     }
 
     Type IFactory.GetServiceType()
     {
-        return typeof(BrowserServiceClient);
+        return typeof(WebLoaderService);
     }
 }

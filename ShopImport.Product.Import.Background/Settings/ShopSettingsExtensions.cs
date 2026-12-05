@@ -15,7 +15,7 @@ public static class ShopImportSettingExtension
         }
 
         if (importSettingsProvider.TryGet<CategoryShopImportSettings>(shopImportSettings, out var categoryShopImportSettings, out var categoryShopImportSettingsException)
-            && !string.IsNullOrEmpty(categoryShopImportSettings?.CategorySourceUrl))
+            && categoryShopImportSettings?.Services.ContainsKey("LoadStages") == true)
         {
             return categoryShopImportSettings;
         }

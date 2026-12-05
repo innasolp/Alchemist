@@ -5,7 +5,7 @@ using System.Text;
 using WebLoader.Interfaces;
 using ImportRequestOptions = ShopImport.RequestOptions.RequestOptions;
 
-namespace ShopImport.BrowserService.Client.UnitTest;
+namespace ShopImport.WebLoaderService.UnitTest;
 
 internal class CookieMockHttpMessageHandler : HttpMessageHandler
 {
@@ -24,7 +24,7 @@ internal class CookieMockHttpMessageHandler : HttpMessageHandler
 
 internal static class Helper
 {
-    public static async Task<BrowserServiceClient> CreateAsync(Mock<IWebLoader> webLoaderMock,
+    public static async Task<WebLoaderService> CreateAsync(Mock<IWebLoader> webLoaderMock,
         ImportRequestOptions? hostRequestOptions = null,
         RateLimiterOptions? rateLimiterOptions = null)
     {
@@ -45,7 +45,7 @@ internal static class Helper
         {
             BaseAddress = new Uri("http://localhost/")
         };
-        return new BrowserServiceClient(httpClient, "test", host, rateLimiter, hostRequestOptions: hostRequestOptions, browserDataLoader: null, browserDataLauncher: null, requestHeaders: null);
+        return new WebLoaderService(httpClient, "test", host, rateLimiter, hostRequestOptions: hostRequestOptions, browserDataLoader: null, browserDataLauncher: null, requestHeaders: null);
     }
 
     public static async Task<Stream> LoadAsync(Mock<IWebLoader> webLoaderMock, string url, LoadData<ImportRequestOptions>? data = null,
@@ -53,11 +53,11 @@ internal static class Helper
         RateLimiterOptions? rateLimiterOptions = null,
         CancellationToken cancellationToken = default)
     {
-        var client = await CreateAsync(webLoaderMock, hostRequestOptions, rateLimiterOptions);
+        var webLoaderService = await CreateAsync(webLoaderMock, hostRequestOptions, rateLimiterOptions);
 
-        await client.Start(CancellationToken.None);
+        await webLoaderService.Start(CancellationToken.None);
 
-        return await client.Load(url, data, cancellationToken);
+        return await webLoaderService.Load(url, data, cancellationToken);
     }
 
     public static async Task<Stream> LoadHostAsync(Mock<IWebLoader> webLoaderMock, string hostUrl,

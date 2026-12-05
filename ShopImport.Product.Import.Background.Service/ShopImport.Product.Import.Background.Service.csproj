@@ -13,9 +13,9 @@
     <PackageReference Include="CustomJsonConfigurationProvider" Version="1.0.1" />
     <PackageReference Include="Hangfire.Redis.StackExchange" Version="1.12.0" />
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.23" />
-    <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.8" />
-    <PackageReference Include="Import.Factory.Logging" Version="1.0.0.8" />
-    <PackageReference Include="Import.Factory.Service" Version="1.0.0.8" />
+    <PackageReference Include="Import.Factory.Interfaces" Version="1.0.0.9" />
+    <PackageReference Include="Import.Factory.Logging" Version="1.0.0.9" />
+    <PackageReference Include="Import.Factory.Service" Version="1.0.0.9" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.5" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Serilog.ContextFileSink" Version="1.0.0.1" />
@@ -29,14 +29,14 @@
     <PackageReference Include="Import.KeyHash.XxHash64" Version="1.0.0" />
     <PackageReference Include="Import.ServiceState.InMemory" Version="1.0.0" />
     <PackageReference Include="Import.Settings.Json" Version="1.0.0.1" />    
-    <PackageReference Include="Import.TreeItem.Json" Version="1.0.0" />    
-    <PackageReference Include="Import.TreeItem.Html" Version="1.0.0" />
+    <PackageReference Include="Import.TreeItem.Json" Version="1.0.0.1" />    
+    <PackageReference Include="Import.TreeItem.Html" Version="1.0.0.1" />
     <PackageReference Include="WebLoader.Playwright.ChromiumPatchright" Version="1.0.0.6"/>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\BackgroundTaskQueueService\BackgroundTaskQueueService.csproj" />
-    <ProjectReference Include="..\ShopImport.BrowserService.Client\ShopImport.BrowserService.Client.csproj" />
+    <ProjectReference Include="..\ShopImport.WebLoaderService\ShopImport.WebLoaderService.csproj" />
     <ProjectReference Include="..\ShopImport.DependencyInjection.Common\ShopImport.DependencyInjection.Common.csproj" />
     <ProjectReference Include="..\ShopImport.Import.Settings.Adapter\ShopImport.Import.Settings.DataAdapter.csproj" />
     <ProjectReference Include="..\ShopImport.Import.Settings.JsonAdapter\ShopImport.Import.Settings.JsonAdapter.csproj" />

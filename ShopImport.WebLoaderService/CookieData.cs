@@ -1,6 +1,6 @@
 ﻿using BrowserDataLoader.Interfaces;
 
-namespace ShopImport.BrowserService.Client;
+namespace ShopImport.WebLoaderService;
 
 internal class CookieData : ICookieData
 {

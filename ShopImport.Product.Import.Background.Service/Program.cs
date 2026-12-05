@@ -1,4 +1,4 @@
-﻿using ShopImport.BrowserService.Client;
+﻿using ShopImport.WebLoaderService;
 using ShopImport.Common;
 using ShopImport.DependencyInjection.Common;
 using ShopImport.Import.Settings.DataAdapter;
@@ -147,7 +147,7 @@ static void AddSettingsAdapters(WebApplicationBuilder builder)
 static void AddLoaderService(WebApplicationBuilder builder)
 {
     var browserApiHost = builder.Configuration.GetSection("BrowserServiceHost").Get<string>();
-    builder.Services.AddBrowserServiceClientFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", browserApiHost);
+    builder.Services.AddWebLoaderServiceFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", browserApiHost);
 }
 
 static void AddShopAPIService(WebApplicationBuilder builder, out string restApiHost)
@@ -188,7 +188,10 @@ static void AddShopImporters(IServiceCollection services, IConfiguration configu
     services.AddAggregateServiceFactory();
 
     services.AddScoped<ITreeItemLoaderFactory<CategoryTreeItem>, JsonTreeItemLoaderFactory>();
-    services.AddScoped<ITreeItemLoaderFactory<CategoryTreeItem>, TreeItemJsonFromHtmlLoaderFactory>();
+    services.AddScoped<IJsonFactory<ITreeItemLoader<CategoryTreeItem>>, TreeItemJsonFromHtmlLoaderFactory>();
+    services.AddScoped<IJsonFactory<ITreeItemLoadOptions>, HtmlTreeItemLoadOptionsFactory>();
+    services.AddScoped<IJsonFactory<ITreeItemLoadOptions>, JsonTreeItemLoadOptionsFactory>();
+    
     services.AddScoped<IImportSettingsProvider, JsonImportSettingsProvider>();
     services.AddKeyedScoped<ISettingsLoader<JsonObject>, JsonSettingsLoader>(ShopImportWorkerKeys.InitImportSettings);
     services.AddScoped<IKeyHasher, XxHash64KeyHasher>();
@@ -289,7 +292,7 @@ public class JsonTreeItemLoaderFactory : JsonTreeItemLoaderFactory<CategoryTreeI
 {
 }
 
-public class TreeItemJsonFromHtmlLoaderFactory : TreeItemJsonFromHtmlLoaderFactory<CategoryTreeItem>
+public class TreeItemJsonFromHtmlLoaderFactory : TreeItemJsonFromHtmlLoaderJsonFactory<CategoryTreeItem>
 {
 }
 

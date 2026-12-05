@@ -1,5 +1,4 @@
-﻿using ShopImport.BrowserService.Client;
-using ShopImport.Import.Settings;
+﻿using ShopImport.Import.Settings;
 using ShopImport.Import.Settings.DataAdapter;
 using ShopImport.Product.Import.Background;
 using ShopImport.Settings.RestAPIClient;
@@ -33,6 +32,7 @@ using ShopSettings.Interfaces;
 using Test.PostgresqlTestContainer;
 using Test.RedisTestContainer;
 using WebLoader.Playwright.ChromiumPatchright;
+using ShopImport.WebLoaderService;
 
 namespace ShopImport.Product.Import.Background.Service.IntegrationTest.Infrastructure;
 
@@ -158,8 +158,8 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         ShopSettingsApiClient = _settingsAPIWebAppFactory.CreateClient();
         services.InterceptImplementation<IShopSettingsDataService, SettingsAPIClient>(new SettingsAPIClient(ShopSettingsApiClient));
 
-        services.InterceptImplementation<ILoaderServiceFactory<LoadData<ImportRequestOptions>>, BrowserServiceClientFactory>
-            ((services) => services.AddBrowserServiceClientFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", _browserServiceFactory.ServerAddress));
+        services.InterceptImplementation<ILoaderServiceFactory<LoadData<ImportRequestOptions>>, WebLoaderServiceFactory>
+            ((services) => services.AddWebLoaderServiceFactory<ChromiumPatchrightWebLoaderFactory>("ShopUrl", _browserServiceFactory.ServerAddress));
 
         services.RemoveImplementations<ISettingsAdapter>(typeof(SettingsDataAdapter));
 
