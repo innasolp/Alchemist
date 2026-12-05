@@ -25,37 +25,51 @@ internal class RateLimiterWebLoaderHostFactory(IEnumerable<IWebLoaderFactory> we
         || webLoaderFactory==null)
              throw new InvalidDataException($"Web Loader Factory with name '{webLoaderSettings?.ImplementationTypeName}' wasn't found");    
 
+        var key = (host, webLoaderFactory);
+
         lock (_creationLock)
         {
-            if (!_hostWebLoaders.TryGetValue((host, webLoaderFactory), out var ratelimiterWebLoader))
+            if (_hostWebLoaders.TryGetValue(key, out var cachedWebLoader))
             {
-                var webloader = webLoaderFactory.CreateWebLoader();
-                ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
-                if (!_hostWebLoaders.TryAdd((host, webLoaderFactory), ratelimiterWebLoader))
-                    _hostWebLoaders.TryGetValue((host, webLoaderFactory), out ratelimiterWebLoader);
-            }
-            else if (rateLimiterOptions != null)
-                ratelimiterWebLoader.UpdateLimiterOptionsIfNeed(rateLimiterOptions);
-
-            if (!ratelimiterWebLoader!.TryIncrementRef())
-            {
-                _hostWebLoaders.TryRemove((host, webLoaderFactory), out _);
-                var webloader = webLoaderFactory.CreateWebLoader();
-                ratelimiterWebLoader = new RatelimiterWebLoader(webloader, rateLimiterOptions);
-                _hostWebLoaders[(host, webLoaderFactory)] = ratelimiterWebLoader;
-                ratelimiterWebLoader.IncrementRef();
-            }
-
-            ratelimiterWebLoader.Disposed += async (_, _) =>
-            {
-                lock (_creationLock)
+                // The reference is taken while the factory lock is held. Otherwise the last owner
+                // could dispose the cached loader after it is returned and before the caller takes a reference.
+                if (cachedWebLoader.TryIncrementRef())
                 {
-                    _hostWebLoaders.TryRemove((host, webLoaderFactory), out _);
-                }
-                await ValueTask.CompletedTask;
-            };
+                    if (rateLimiterOptions != null)
+                        cachedWebLoader.UpdateLimiterOptionsIfNeed(rateLimiterOptions);
 
-            return ratelimiterWebLoader!;
+                    return cachedWebLoader;
+                }
+
+                _hostWebLoaders.TryRemove(key, out _);
+            }
+
+            var ratelimiterWebLoader = CreateRateLimiterWebLoader(key, webLoaderFactory, rateLimiterOptions);
+
+            _hostWebLoaders[key] = ratelimiterWebLoader;
+            ratelimiterWebLoader.IncrementRef();
+
+            return ratelimiterWebLoader;
         }
+    }
+
+    private RatelimiterWebLoader CreateRateLimiterWebLoader((string, IWebLoaderFactory) key,
+        IWebLoaderFactory webLoaderFactory,
+        RateLimiterOptions? rateLimiterOptions)
+    {
+        var ratelimiterWebLoader = new RatelimiterWebLoader(webLoaderFactory.CreateWebLoader(), rateLimiterOptions);
+
+        // Subscribed once per created instance: every GetRateLimiterWebLoader call would add one more handler.
+        ratelimiterWebLoader.Disposed += async (_, _) =>
+        {
+            lock (_creationLock)
+            {
+                // A newer loader may already be cached for the same host, so remove only this instance.
+                _hostWebLoaders.TryRemove(new KeyValuePair<(string, IWebLoaderFactory), IRateLimiterWebLoader>(key, ratelimiterWebLoader));
+            }
+            await ValueTask.CompletedTask;
+        };
+
+        return ratelimiterWebLoader;
     }
 }
