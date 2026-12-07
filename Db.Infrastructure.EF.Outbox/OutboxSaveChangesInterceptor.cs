@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Db.Infrastructure.EF.Outbox;
 
-public record SupportedEventType(string EventName, int EntityState, string EntityType);
-
 internal class OutboxSaveChangesInterceptor(IReadOnlyList<SupportedEventType> supportedTypes, IOutboxEventPublisher eventPublisher)
     : SaveChangesInterceptor
 {

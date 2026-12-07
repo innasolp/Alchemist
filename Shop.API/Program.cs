@@ -9,13 +9,13 @@ using CustomJsonConfigurationProvider;
 using Db.Infrastructure.EF.Outbox;
 using Db.Infrastructure.Messages;
 using Http.ErrorHandling;
-using Log.Interceptors;
 using Message.SignalR.HubMessage.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
-using Serilog.Loggers;
 using Shop.API;
 using Shop.Data.Infrastructure.EF;
+using Db.Infrastructure.EF;
+using Db.Infrastructure.EF.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,20 +24,28 @@ builder.Configuration.AddCustomConfigurationRule<CustomJsonConfigurationSource, 
 
 var signalRUrl = builder.Configuration.GetSection("SignalRUrl").Get<string>();
 builder.Services.AddSignalRMessageHubAcknowledgefulSender(signalRUrl);
+builder.Services.AddSignalRHubMessageSender(signalRUrl);
 
 // Add services to the container.
 
-var supportedEventTypes = builder.Configuration.GetSection("SupportedEvents").Get<List<SupportedEventType>>();
+var outboxSupportedEventTypes = builder.Configuration.GetSection("OutboxSupportedEvents").Get<List<SupportedEventType>>();
+var savedchangesSupportedEventTypes = builder.Configuration.GetSection("SavedChangesSupportedEvents").Get<List<SupportedEventType>>();
 
 builder.Services.AddAlchemyPostgresContextFactory((sp, options) =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("DbContext2"));
-    options.AddOutbox(sp, supportedEventTypes);
+    options.AddOutbox(sp, outboxSupportedEventTypes);
+    options.AddSaveChangesEventRaising(sp, savedchangesSupportedEventTypes);
 });
 builder.Services.AddOutboxProcessor<AlchemyContext>();
 builder.Services.AddUnboundedBackgroundQueue();
+builder.Services.AddEntitySavedEventPublisher();
 
-builder.Host.AddShopInfrastructure((builder)=>builder.AddCallbackBackgroundMessageHandlers());
+builder.Host.AddShopInfrastructure((builder)=>
+{
+    builder.AddCallbackBackgroundMessageHandlers();
+    builder.AddBackgroundMessageHandlers();
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

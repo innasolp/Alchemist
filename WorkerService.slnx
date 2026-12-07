@@ -97,9 +97,10 @@
     <Project Path="ShopImport.Product.GrpcService.Tests/ShopImport.Product.GrpcService.Tests.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/">
+    <Project Path="Db.Infrastructure.EF.Outbox/Db.Infrastructure.EF.Outbox.csproj" />
     <Project Path="Db.Infrastructure.EF/Db.Infrastructure.EF.csproj" />
     <Project Path="Db.Infrastructure/Db.Infrastructure.csproj" />
-    <Project Path="Db.Infrastructure.Messages/Db.Infrastructure.Messages.csproj" />
+    <Project Path="Db.Infrastructure.Messages/Db.Infrastructure.Messages.csproj" />  
   </Folder>
   <Folder Name="/Shop/">
     <Project Path="Shop.Data.Infrastructure/Shop.Data.Infrastructure.csproj" />

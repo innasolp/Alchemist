@@ -66,7 +66,7 @@ public class ShopApiLoggingIntegrationTest(ShopAPIConfigurationLoggingWebAppFact
     }
 
     [Fact]
-    public async Task LogOnCreateShopResponseInternalErrorAsync()
+    public async Task LogOnCreateShopWithExistingIdResponseInternalErrorAsync()
     {
         var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew", Id = 1 };
 
@@ -78,6 +78,33 @@ public class ShopApiLoggingIntegrationTest(ShopAPIConfigurationLoggingWebAppFact
             Assert.False(response.IsSuccessStatusCode);
 
             Assert.Equal(1, LogMessages.Count(m => m.CategoryName.Contains(HttpExceptionHandler) && m.LogLevel == LogLevel.Error));
+        }
+        catch
+        {
+            OutputErrors();
+            OutputWarnings();
+
+            throw;
+        }
+        finally
+        {
+            // await WebAppFactory.ResetDatabaseIfAvailableAsync();
+        }
+    }
+
+    [Fact]
+    public async Task LogOnCreateNewShopSuccessAsync()
+    {
+        var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew2", Url = "https://testshopnew2" };
+
+        try
+        {
+            var httpClient = WebAppFactory.GetHostHttpClient(); 
+            var response = await httpClient.PutAsJsonAsync($"api/Shop", shop);
+
+            Assert.True(response.IsSuccessStatusCode);
+
+            Assert.Empty(LogMessages.Where(m => m.CategoryName.Contains(HttpExceptionHandler) && m.LogLevel == LogLevel.Error));
         }
         catch
         {

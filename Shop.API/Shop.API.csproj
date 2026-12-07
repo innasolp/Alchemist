@@ -28,6 +28,7 @@
     <ProjectReference Include="..\ShopImport.WebApp.Api.Common\ShopImport.WebApp.Api.Common.csproj" />
     <ProjectReference Include="..\Db.Infrastructure.Messages\Db.Infrastructure.Messages.csproj" />
     <ProjectReference Include="..\Shop.Data.Infrastructure.EF\Shop.Data.Infrastructure.EF.csproj" />
+    <ProjectReference Include="..\Db.Infrastructure.EF.Outbox\Db.Infrastructure.EF.Outbox.csproj" />
   </ItemGroup>
 
   <ItemGroup>

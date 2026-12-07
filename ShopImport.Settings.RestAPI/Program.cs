@@ -7,15 +7,14 @@ using BackgroundTaskQueue;
 using CustomConfigurationProvider;
 using CustomJsonConfigurationProvider;
 using Http.ErrorHandling;
-using Log.Interceptors;
 using Message.SignalR.HubMessage.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
-using Serilog.Loggers;
 using ShopImport.WebApp.Api.Common;
 using ShopSettings.Data.infrastructure.EF;
 using Db.Infrastructure.EF.Outbox;
 using Db.Infrastructure.Messages;
+using Db.Infrastructure.EF;
 
 var builder = WebApplication.CreateBuilder(args);
 
