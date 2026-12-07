@@ -31,6 +31,8 @@ public class ShopImportWorker : BackgroundService
 
     private readonly SemaphoreSlim _shopCategorySemaphore = new(1, 1);
 
+    private readonly SemaphoreSlim _shopSemaphore = new(1, 1);
+
     private BlockingCollection<IShopModel> ShopModels { get; } = [];
 
     private readonly ConcurrentDictionary<string, IImportSettings> _settingsDictionary = [];
@@ -84,8 +86,10 @@ public class ShopImportWorker : BackgroundService
             if (!_ackEventMessageReceiver.IsConnected)
                 await _ackEventMessageReceiver.Start(cancellationToken);
 
-            if (_ackEventMessageReceiver.IsConnected)
+            if (_ackEventMessageReceiver.IsConnected)            
+            {   
                 await _ackEventMessageReceiver.On<Settings.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, OnShopSettingsCreatedAsync, cancellationToken);
+            }
         }
         catch (Exception ex)
         {
@@ -178,8 +182,9 @@ public class ShopImportWorker : BackgroundService
                 return;
             }
 
-            var shopImportSettingsItem = _settingsDictionary.FirstOrDefault(s => s.Value is IShopSettings shopSettings
-               && shopSettings?.ShopId == shopCategory.ShopId);
+            var shopImportSettingsItem = _settingsDictionary.FirstOrDefault(s => 
+                s.Value is IShopSettings shopSettings
+               && shopSettings?.ShopId == shopCategory.ShopId && shopSettings.Type == ShopSettingType.Product);
             if (shopImportSettingsItem.Value == null)
             {
                 EnqueuePendingShopCategory(shopCategory);
@@ -282,11 +287,13 @@ public class ShopImportWorker : BackgroundService
     {
         Guid serviceGuid;
 
+        await _shopSemaphore.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+
         try
         {
             var shopImportSettings = importSettings.ToShopImportSettings(_importSettingsProvider);
 
-            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
+           var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
                ?? await _shopDataService.CreateShopModelAsync(shopImportSettings, cancellationToken);
 
             AddShopModel(shopModel);
@@ -300,6 +307,10 @@ public class ShopImportWorker : BackgroundService
             _logger.LogInformation("Service {Name} couldn't be created. See details in error log.", name);
             _logger.LogError(e, "Couldn't create the service {Name}.", name);
             return;
+        }
+        finally
+        {
+            _shopSemaphore.Release();
         }
 
         _logger.LogInformation("Service {Name}  {Guid} is initialized.", name, serviceGuid);
@@ -411,6 +422,7 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
+            _shopSemaphore.Dispose();
             _shopCategorySemaphore.Dispose();
         }
         catch (Exception ex)

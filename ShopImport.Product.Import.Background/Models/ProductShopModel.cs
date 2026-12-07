@@ -9,7 +9,12 @@ interface IProductShopSource : IImportSource
     IList Categories { get; }
 }
 
-interface IProductShopModel : IShopModel, IProductShopSource { }
+interface IProductShopModel : IShopModel, IProductShopSource
+{
+    string ProductUrl { get; set; }
+
+    string CategoryUrl { get; set; }
+}
 
 internal class ProductShopModel : ShopModel, IProductShopModel
 {
