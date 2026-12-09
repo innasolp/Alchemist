@@ -265,6 +265,8 @@ public abstract partial  class AlchemyContext : DbContext
                 .HasColumnType("text")
                 .HasColumnName("path");
 
+            entity.Property(e => e.IsParent).HasColumnName("is_parent");
+
             entity.HasIndex(e => new { e.Path }).HasDatabaseName("ix_categories_path");
             entity.HasIndex(e => new { e.ParentId }).IsDescending(false).HasDatabaseName("ix_categories_parentid");
 
