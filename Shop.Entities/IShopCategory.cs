@@ -15,4 +15,6 @@ public interface IShopCategory
     public string? Url { get; set; }
 
     public string Path { get; set; }
+
+    bool IsParent { get; set; }
 }

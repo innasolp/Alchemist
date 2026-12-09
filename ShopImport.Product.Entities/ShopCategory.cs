@@ -17,4 +17,6 @@ public class ShopCategory : IShopCategory
     public string? Url { get; set; }
 
     public string Path { get; set; } = "";
+
+    public bool IsParent { get; set; } = false;
 }
