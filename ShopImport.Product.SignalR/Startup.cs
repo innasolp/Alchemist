@@ -19,6 +19,7 @@ public class Startup
             {
                 erb.MapGet("/", () => "Hello signalR!");
                 erb.MapHub<EventHub>("/events");
+                erb.MapHub<AckEventHub>("/ackevents");
                 erb.MapHub<ImportHub>("/import");
             }
         );

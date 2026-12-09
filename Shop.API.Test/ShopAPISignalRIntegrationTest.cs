@@ -4,6 +4,7 @@ using ShopImport.Test.Server.Fixtures;
 using ShopImport.Test.SignalRWebAppFactory;
 using Message.Interfaces;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -31,14 +32,35 @@ public class SignalRLogConfigurationWebAppFactory : ShopApiConfigurationWebAppFa
 
     internal TestServer SignalRTestServer => _signalRFactory.Server;
 
+    /// <summary>Key under which the plain (events) sender is registered in the API.</summary>
+    public string? EventsUrl { get; private set; }
+
+    /// <summary>Key under which the acknowledgeful (ack events) sender is registered in the API.</summary>
+    public string? AckEventUrl { get; private set; }
+
     protected override void ConfigureWebHostBuilderContext(WebHostBuilderContext context, IServiceCollection services)
     {
         base.ConfigureWebHostBuilderContext(context, services);
 
-        //todo
+        // The API now registers keyed senders - one keyed HubConnection + keyed sender per
+        // SignalR url (SignalREventUrl / SignalRAckEventUrl). The keys are the configured urls,
+        // so read them from the very same configuration the API uses.
+        EventsUrl = context.Configuration.GetSection("SignalREventUrl").Get<string>();
+        AckEventUrl = context.Configuration.GetSection("SignalRAckEventUrl").Get<string>();
+
+        // TestWebAppKestrelFactory.CreateHost builds two hosts (a TestServer one and a real
+        // Kestrel one) and starts both, so this runs twice. Only inject the test senders into
+        // the first (TestServer) host - the one whose IServiceProvider the test uses. Otherwise
+        // the second host's outbox would process the same message again through a second set of
+        // test senders and produce a duplicate acknowledgement with a different message id.
         if (!_signalRInjected)
         {
-            services.SetSignalRHubTestAckSender(_signalRFactory.Server, ["events"]);
+            // Replace both keyed senders with test senders that own dedicated HubConnections to
+            // the in-memory test hub. Using the non-keyed overloads here would remove the keyed
+            // HubConnection registered by the API, so the keyed IMessageSender /
+            // IAcknowlegefulMessageSender could no longer be activated.
+            services.SetSignalRHubTestSender(EventsUrl!, _signalRFactory.Server, "events");
+            services.SetSignalRHubTestAckSender(AckEventUrl!, _signalRFactory.Server, "ackevents");
             _signalRInjected = true;
         }
     }
@@ -73,17 +95,19 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
     {
         var shop = new ShopImport.Product.Data.Shop() { Name = "TestShopNew", Url = "https://testshopnew" };
 
-        IAcknowlegefulMessageSender? testMessageSender = null;
+        IAcknowlegefulMessageSender? testMessageAckSender = null;
         
         var shopCreatedAutoResetEvent = new AsyncAutoResetEvent();
         string messageId = "";
+        string ackRequestId = "";
         bool shopCreated = false;
-        async Task shopCreatedAckAsync(object sender, AcknowlegeEventArgs e)
+        Task shopCreatedAckAsync(object sender, AcknowlegeEventArgs e)
         {
-            Assert.Equal(messageId, e.RequestId);
+            ackRequestId = e.RequestId;
             shopCreated = true;
             shopCreatedAutoResetEvent.Set();
-        }            
+            return Task.CompletedTask;
+        }
 
         try
         {
@@ -94,14 +118,20 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
                 messageId = msgId;                
             }
             using var cancellationTokenSource = new CancellationTokenSource();
-            await using var testMessageReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "events");
-            await testMessageReceiver.Start();
-            await testMessageReceiver.On<ShopImport.Product.Data.Shop>(ShopImport.Messages.Common.Messages.ShopCreated, shopCreatedAsync);
+            // The acknowledgeful sender is keyed by SignalRAckEventUrl and connects to the
+            // "ackevents" hub, so the receiver must join the acknowledgement group on that same
+            // hub for the acknowledgement round-trip (and the AcknowlegeCallbackAsync event) to fire.
+            await using var testMessageAckReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "ackevents");
+            await testMessageAckReceiver.Start();
+            await testMessageAckReceiver.On<ShopImport.Product.Data.Shop>(ShopImport.Messages.Common.Messages.ShopCreated, shopCreatedAsync);
 
-            testMessageSender = WebAppFactory.Services.GetRequiredService<IAcknowlegefulMessageSender>();
-            testMessageSender.AcknowlegeCallbackAsync += shopCreatedAckAsync;
+            testMessageAckSender = WebAppFactory.Services.GetRequiredKeyedService<IAcknowlegefulMessageSender>(WebAppFactory.AckEventUrl);
+            testMessageAckSender.AcknowlegeCallbackAsync += shopCreatedAckAsync;
 
-            cancellationTokenSource.CancelAfter(5000);
+            // The ack message is delivered asynchronously through the outbox background
+            // service, which polls for new messages every 5 seconds by default. The wait
+            // timeout must exceed that polling interval to avoid a false failure.
+            cancellationTokenSource.CancelAfter(10000);
             var response = await shopAPIHttpClient.PutAsJsonAsync($"api/Shop", shop);
             Assert.True(response.IsSuccessStatusCode);
 
@@ -109,6 +139,7 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
                 await shopCreatedAutoResetEvent.WaitAsync(cancellationTokenSource.Token);
 
             Assert.True(!string.IsNullOrEmpty(messageId));
+            Assert.Equal(messageId, ackRequestId);
         }
         catch
         {
@@ -119,10 +150,10 @@ public class ShopAPISignalRIntegrationTest : LoggedContextTestFixture<SignalRLog
         }
         finally
         {
-            if (testMessageSender != null)
+            if (testMessageAckSender != null)
             {
-                testMessageSender.AcknowlegeCallbackAsync -= shopCreatedAckAsync;
-                await testMessageSender.DisposeAsync();
+                testMessageAckSender.AcknowlegeCallbackAsync -= shopCreatedAckAsync;
+                await testMessageAckSender.DisposeAsync();
             }
             await WebAppFactory.ResetDatabaseIfAvailableAsync();
         }

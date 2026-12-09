@@ -8,7 +8,11 @@ using System.Text.Json;
 
 namespace Db.Infrastructure.EF.Outbox;
 
-internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundService<TDbContext>> logger, IServiceScopeFactory serviceScopeFactory, TimeSpan? pollingInterval = null) : BackgroundService
+internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundService<TDbContext>> logger, 
+                IServiceScopeFactory serviceScopeFactory, 
+                object? eventHandlerKey = null,
+                TimeSpan? pollingInterval = null) 
+   : BackgroundService
     where TDbContext : DbContext
 {
     private readonly ILogger<OutboxBackgroundService<TDbContext>> _logger = logger;
@@ -103,20 +107,22 @@ internal class OutboxBackgroundService<TDbContext>(ILogger<OutboxBackgroundServi
         var eventType = typeof(IdentifiedEvent<>).MakeGenericType(entityType);
         var handlerType = typeof(IEventHandler<,>).MakeGenericType(entityType, eventType);
 
-        var handlers = scope.ServiceProvider.GetServices(handlerType).ToList();
+        var handlers = eventHandlerKey is not null
+            ? [.. scope.ServiceProvider.GetKeyedServices(handlerType, eventHandlerKey)]
+            :  scope.ServiceProvider.GetServices(handlerType).ToList();
 
-        var messageHandlers = await dbConnection.GetEventMessageHandlersAsync(messageEntry.Id);
+        var messageHandlerEntries = await dbConnection.GetEventMessageHandlerEntriesAsync(messageEntry.Id);
 
         if (handlers.Count > 0)
             foreach (var handler in handlers)
             {
-                var messageHandler = messageHandlers.FirstOrDefault(mh => mh.HandlerType == handler.GetType().FullName);
+                var messageHandlerEntry = messageHandlerEntries.FirstOrDefault(mh => mh.HandlerType == handler.GetType().FullName);
 
-                if (messageHandler == null || (messageHandler.State == OutboxMessageState.Failed.ToString() && messageHandler.RetryCount < MaxHandleRetryCount))
+                if (messageHandlerEntry == null || (messageHandlerEntry.State == OutboxMessageState.Failed.ToString() && messageHandlerEntry.RetryCount < MaxHandleRetryCount))
                 {
-                    var messageHandlerId = messageHandler?.Id ?? Guid.NewGuid();
+                    var messageHandlerId = messageHandlerEntry?.Id ?? Guid.NewGuid();
 
-                    if (messageHandler == null)
+                    if (messageHandlerEntry == null)
                         await dbContext.CreateMessageHandlerEntryIfNotExistsAsync(
                         new MessageHandlerEntry
                         {

@@ -15,10 +15,10 @@ public static class SignalRDependencyInjectionExtensions
         string[] hubs,
         Func<IServiceCollection,string, HttpMessageHandler, IServiceCollection> addMessageSender)
     {
-        var hubConnectionDescriptors = services.Where(sd => sd.ServiceType == typeof(HubConnection)).ToList();
+        var hubConnectionDescriptors = services.Where(sd => sd.ServiceType == typeof(HubConnection) && !sd.IsKeyedService).ToList();
         hubConnectionDescriptors.ForEach(d => services.Remove(d));
 
-        services.RemoveImplementations<IMessageSender>("SignalR");        
+        services.RemoveImplementations<IMessageSender>("SignalR");
 
         var handler = signalRServer.CreateHandler();
 
@@ -36,10 +36,10 @@ public static class SignalRDependencyInjectionExtensions
         string[] hubs,
         Func<IServiceCollection,string, HttpMessageHandler, IServiceCollection> addMessageAckSender)
     {
-        var hubConnectionDescriptors = services.Where(sd => sd.ServiceType == typeof(HubConnection)).ToList();
+        var hubConnectionDescriptors = services.Where(sd => sd.ServiceType == typeof(HubConnection) && !sd.IsKeyedService).ToList();
         hubConnectionDescriptors.ForEach(d => services.Remove(d));
 
-        services.RemoveImplementations<IAcknowlegefulMessageSender>("SignalR");        
+        services.RemoveImplementations<IAcknowlegefulMessageSender>("SignalR");
 
         var handler = signalRServer.CreateHandler();
 
@@ -107,6 +107,11 @@ public static class SignalRDependencyInjectionExtensions
     public static IServiceCollection SetSignalRHubTestSender(this IServiceCollection services, object key, TestServer signalRServer, string hub)
     {
         return services.SetSignalRTestSender(key, signalRServer, hub, (services, url, handler, key) => services.AddKeyedSignalRHubMessageSender(url, handler, key));
+    }
+
+    public static IServiceCollection SetSignalRHubTestAckSender(this IServiceCollection services, object key, TestServer signalRServer, string hub)
+    {
+        return services.SetSignalRTestAckSender(key, signalRServer, hub, (services, url, handler, key) => services.AddKeyedSignalRMessageHubAcknowledgefulSender(url, handler, key));
     }
 
     private static IServiceCollection SetSignalRTestReceiver(this IServiceCollection services, object key, TestServer signalRServer, string hub,

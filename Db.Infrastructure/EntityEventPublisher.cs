@@ -2,7 +2,7 @@
 
 namespace Db.Infrastructure;
 
-public class EntityEventPublisher(IServiceProvider serviceProvider) : IEntityEventPublisher
+public class EntityEventPublisher(IServiceProvider serviceProvider, object? eventHandlerKey = null) : IEntityEventPublisher
 {
     private readonly IServiceProvider _serviceProvider = serviceProvider;
 
@@ -10,7 +10,9 @@ public class EntityEventPublisher(IServiceProvider serviceProvider) : IEntityEve
     {
         ArgumentNullException.ThrowIfNull(@event);
 
-        var handlers = _serviceProvider.GetServices<IEventHandler<T,TEvent>>();
+        var handlers = eventHandlerKey != null 
+          ? _serviceProvider.GetKeyedServices<IEventHandler<T,TEvent>>(eventHandlerKey)
+          : _serviceProvider.GetServices<IEventHandler<T,TEvent>>();
 
         foreach (var handler in handlers)
         {

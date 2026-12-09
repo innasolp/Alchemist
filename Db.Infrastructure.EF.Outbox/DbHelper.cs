@@ -63,7 +63,7 @@ internal static class DbHelper
         );
     }
 
-    public static async Task<IEnumerable<MessageHandlerEntry>> GetEventMessageHandlersAsync(this DbConnection connection, Guid messageId)
+    public static async Task<IEnumerable<MessageHandlerEntry>> GetEventMessageHandlerEntriesAsync(this DbConnection connection, Guid messageId)
     {
         const string sql = @"SELECT id, 
                             message_id as MessageId,  

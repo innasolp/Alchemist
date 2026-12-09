@@ -22,9 +22,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.SetAppSettingsCustomJsonConfigurationProvider();
 builder.Configuration.AddCustomConfigurationRule<CustomJsonConfigurationSource, EnvironmentConfigurationRule>();
 
-var signalRUrl = builder.Configuration.GetSection("SignalRUrl").Get<string>();
-builder.Services.AddSignalRMessageHubAcknowledgefulSender(signalRUrl);
-builder.Services.AddSignalRHubMessageSender(signalRUrl);
+var signalRAckEventUrl = builder.Configuration.GetSection("SignalRAckEventUrl").Get<string>();
+builder.Services.AddKeyedSignalRMessageHubAcknowledgefulSender(signalRAckEventUrl, signalRAckEventUrl);
+
+var signalREventUrl = builder.Configuration.GetSection("SignalREventUrl").Get<string>();
+builder.Services.AddKeyedSignalRHubMessageSender(signalREventUrl, signalREventUrl);
 
 // Add services to the container.
 
@@ -37,14 +39,14 @@ builder.Services.AddAlchemyPostgresContextFactory((sp, options) =>
     options.AddOutbox(sp, outboxSupportedEventTypes);
     options.AddSaveChangesEventRaising(sp, savedchangesSupportedEventTypes);
 });
-builder.Services.AddOutboxProcessor<AlchemyContext>();
+builder.Services.AddOutboxProcessor<AlchemyContext>(signalRAckEventUrl);
 builder.Services.AddUnboundedBackgroundQueue();
-builder.Services.AddEntitySavedEventPublisher();
+builder.Services.AddEntitySavedEventPublisher(signalREventUrl);
 
 builder.Host.AddShopInfrastructure((builder)=>
 {
-    builder.AddCallbackBackgroundMessageHandlers();
-    builder.AddBackgroundMessageHandlers();
+    builder.AddKeyedCallbackBackgroundMessageHandlers(signalRAckEventUrl, signalRAckEventUrl);
+    builder.AddKeyedBackgroundMessageHandlers(signalREventUrl, signalREventUrl);
 });
 
 builder.Services.AddControllers();
