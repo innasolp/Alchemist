@@ -3,6 +3,7 @@ using ShopImport.Test.DBApiWebAppFactory.Configuration;
 using ShopImport.Test.Log;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Test.DbContainer.Abstractions;
 using ShopImport.Test.SignalRWebAppFactory;
@@ -53,7 +54,12 @@ public class SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawne
     {
         base.ConfigureWebHostBuilderContext(context, services);
 
-        services.SetSignalRHubTestAckSender(_signalRServer, ["events"]);
+        // API регистрирует acknowledgeful-отправитель как keyed-сервис (ключ — SignalRAckEventUrl),
+        // поэтому тестовый отправитель должен быть зарегистрирован под тем же ключом,
+        // иначе keyed-обработчики (AddKeyedCallbackBackgroundMessageHandlers) разрешат
+        // production-отправитель и попытаются подключиться к реальному хабу.
+        var ackEventUrl = context.Configuration.GetSection("SignalRAckEventUrl").Get<string>();
+        services.SetSignalRHubTestAckSender(ackEventUrl!, _signalRServer, "ackevents");
 
         FixtureLoggingContext.ConfigureServices(services);
     }

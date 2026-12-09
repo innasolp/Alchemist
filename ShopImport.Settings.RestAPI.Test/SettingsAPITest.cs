@@ -58,7 +58,7 @@ public class SettingsAPITest(SettingsApiConfigurationPostgresWebAppFactory webAp
             messageId = msgId;
             _loggerMock.Object.LogInformation(string.Format(ShopSettingsCreatedMessageFormat, settings.Id));
         }
-        await using var receiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "events");
+        await using var receiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "ackevents");
         await receiver.Start();
         await receiver.On<Product.Data.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, OnShopSettingsCreatedAsync);
 
@@ -72,7 +72,7 @@ public class SettingsAPITest(SettingsApiConfigurationPostgresWebAppFactory webAp
             shopSettingsCreated = true;
             autoResetEvent.Set();
         }
-        await using var testMessageSender = WebAppFactory.Services.GetRequiredService<IAcknowlegefulMessageSender>();
+        await using var testMessageSender = WebAppFactory.Services.GetRequiredKeyedService<IAcknowlegefulMessageSender>(WebAppFactory.AckEventUrl);
         testMessageSender.AcknowlegeCallbackAsync += shopSettingsCreatedAckAsync;
 
         try

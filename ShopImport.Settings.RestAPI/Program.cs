@@ -15,11 +15,18 @@ using ShopSettings.Data.infrastructure.EF;
 using Db.Infrastructure.EF.Outbox;
 using Db.Infrastructure.Messages;
 using Db.Infrastructure.EF;
+using Db.Infrastructure.EF.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.SetAppSettingsCustomJsonConfigurationProvider();
 builder.Configuration.AddCustomConfigurationRule<CustomJsonConfigurationSource, EnvironmentConfigurationRule>();
+
+var signalRAckEventUrl = builder.Configuration.GetSection("SignalRAckEventUrl").Get<string>();
+builder.Services.AddKeyedSignalRMessageHubAcknowledgefulSender(signalRAckEventUrl, signalRAckEventUrl);
+
+var signalREventUrl = builder.Configuration.GetSection("SignalREventUrl").Get<string>();
+builder.Services.AddKeyedSignalRHubMessageSender(signalREventUrl, signalREventUrl);
 
 // Add services to the container.
 
@@ -30,14 +37,15 @@ builder.Services.AddAlchemyPostgresContextFactory((sp,options) =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DbContext2"));
     options.AddOutbox(sp, supportedEventTypes);
 });
-builder.Services.AddOutboxProcessor<AlchemyContext>();
+builder.Services.AddOutboxProcessor<AlchemyContext>(signalRAckEventUrl);
 builder.Services.AddUnboundedBackgroundQueue();
+builder.Services.AddEntitySavedEventPublisher(signalREventUrl);
 
-
-builder.Host.AddShopSettingsInfrastructure((builder) => builder.AddCallbackBackgroundMessageHandlers());
-
-var signalRUrl = builder.Configuration.GetSection("SignalRUrl").Get<string>();
-builder.Services.AddSignalRMessageHubAcknowledgefulSender(signalRUrl);
+builder.Host.AddShopSettingsInfrastructure((builder) =>
+{
+    builder.AddKeyedCallbackBackgroundMessageHandlers(signalRAckEventUrl, signalRAckEventUrl);
+    builder.AddKeyedBackgroundMessageHandlers(signalREventUrl, signalREventUrl);
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

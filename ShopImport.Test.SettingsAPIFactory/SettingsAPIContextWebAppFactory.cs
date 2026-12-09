@@ -3,6 +3,7 @@ using ShopImport.Product.Data.Postgresql;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ShopImport.Test.SignalRWebAppFactory;
 using ShopImport.Test.Log;
@@ -34,7 +35,10 @@ public class SettingsAPIContextWebAppFactory(string connectionString, TestServer
 
     protected override void ConfigureWebHostBuilderContext(WebHostBuilderContext context, IServiceCollection services)
     {
-        services.SetSignalRHubTestSender(_signalRServer, ["events"]);
+        // API регистрирует обычный отправитель как keyed-сервис (ключ — SignalREventUrl),
+        // поэтому тестовый отправитель регистрируется под тем же ключом.
+        var eventUrl = context.Configuration.GetSection("SignalREventUrl").Get<string>();
+        services.SetSignalRHubTestSender(eventUrl!, _signalRServer, "events");
 
         FixtureLoggingContext.ConfigureServices(services);
     }

@@ -5,6 +5,7 @@ using ShopImport.Test.Server.Fixtures;
 using ShopImport.Test.SignalRWebAppFactory;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Test.PostgresqlTestContainer;
 
@@ -26,6 +27,9 @@ public class SettingsApiConfigurationPostgresWebAppFactory
     public Shop[] Shops { get; } = new Shop[2];
 
     public TestServer SignalRTestServer => _signalRApplicationFactory.Server;
+
+    /// <summary>Ключ, под которым API регистрирует acknowledgeful-отправитель (SignalRAckEventUrl).</summary>
+    public string? AckEventUrl { get; private set; }
 
     public SettingsApiConfigurationPostgresWebAppFactory() : base(8202, 8203)
     {
@@ -61,7 +65,10 @@ public class SettingsApiConfigurationPostgresWebAppFactory
     {
         if (!_signalRInjected)
         {
-            services.SetSignalRHubTestAckSender(_signalRApplicationFactory.Server, ["events"]);
+            // API регистрирует acknowledgeful-отправитель как keyed-сервис (ключ — SignalRAckEventUrl),
+            // поэтому тестовый отправитель регистрируется под тем же ключом и в хабе "ackevents".
+            AckEventUrl = context.Configuration.GetSection("SignalRAckEventUrl").Get<string>();
+            services.SetSignalRHubTestAckSender(AckEventUrl!, _signalRApplicationFactory.Server, "ackevents");
             _signalRInjected = true;
         }
 
