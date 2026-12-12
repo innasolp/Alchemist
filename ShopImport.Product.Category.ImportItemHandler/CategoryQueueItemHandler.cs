@@ -13,7 +13,7 @@ internal class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue
 {
     protected override async Task<ImportShopCategoryCommand> ConvertToImportEntity(IImportCategory<Import.Catalog.Category.Interfaces.Category> item)
     {
-        return new ImportShopCategoryCommand(ConvertToImportCategoryItem(item.Category, item.SourceName, item.SourceUrl));
+        return new ImportShopCategoryCommand(ConvertToImportCategoryItem(item.Category, item.SourceName, item.SourceUrl, item.IsParent));
     }
 
     protected override string GetUrl(IImportCategory<Import.Catalog.Category.Interfaces.Category> item)
@@ -21,7 +21,7 @@ internal class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue
         return item.Category.Url;
     }
 
-    private static CategoryData.CategoryData ConvertToImportCategoryItem(Import.Catalog.Category.Interfaces.Category categoryItem, string shopName, string shopUrl)
+    private static CategoryData.CategoryData ConvertToImportCategoryItem(Import.Catalog.Category.Interfaces.Category categoryItem, string shopName, string shopUrl, bool isParent)
     {
         return new CategoryData.CategoryData
         {
@@ -33,7 +33,11 @@ internal class CategoryQueueItemHandler(IBackgroundTaskQueue backgroundTaskQueue
                     Url = categoryItem.ParentItemUrl
                 }
                 : null,
-            ShopCategory = new ShopCategory { Category = categoryItem.Name, ItemId = categoryItem.ItemId, Url = categoryItem.Url },
+            ShopCategory = new ShopCategory { 
+                Category = categoryItem.Name, 
+                ItemId = categoryItem.ItemId, 
+                Url = categoryItem.Url,
+                IsParent = isParent  },
             ShopName = shopName,
             ShopUrl = shopUrl
         };

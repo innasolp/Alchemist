@@ -64,9 +64,13 @@ public class SettingsApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawne
         FixtureLoggingContext.ConfigureServices(services);
     }
 
-    Task IAsyncLifetime.DisposeAsync()
+    async Task IAsyncLifetime.DisposeAsync()
     {
-        return _dbInterceptor.DisposeAsync();
+        await _dbInterceptor.DisposeAsync();
+
+        // Останавливаем сам хост (TestServer + реальный Kestrel), иначе его фоновые
+        // сервисы (outbox-процессор) продолжают работать после теста.
+        await DisposeAsync();
     }
 
     public Task ResetDatabaseIfAvailableAsync()

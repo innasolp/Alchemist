@@ -53,6 +53,21 @@ public abstract class TestHostServerWebAppFactory<TEntryPoint> : TestWebAppFacto
         return testHost;
     }
 
+    public override async ValueTask DisposeAsync()
+    {
+        // CreateHostUseAddressConfiguration создаёт дополнительный реальный Kestrel-хост,
+        // который не известен WebApplicationFactory. Его нужно остановить явно, иначе он
+        // продолжает работать (фоновые сервисы, outbox) после теста и мешает последующим.
+        if (_host is not null)
+        {
+            await _host.StopAsync();
+            _host.Dispose();
+            _host = null;
+        }
+
+        await base.DisposeAsync();
+    }
+
     protected virtual void ConfigureHostAdresses(IWebHostBuilder builder)
     {
         builder.UseKestrel();

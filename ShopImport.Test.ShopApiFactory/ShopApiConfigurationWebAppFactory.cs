@@ -6,6 +6,7 @@ using ShopImport.Test.SignalRWebAppFactory;
 using Autofac;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Test.DbContainer.Abstractions;
@@ -70,6 +71,19 @@ public class ShopApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, T
 
         services.SetSignalRHubTestSender(_signalRServer, ["events"]);
 
+        // API регистрирует отправители как keyed-сервисы (ключ — настроенный url),
+        // поэтому недостаточно заменить только не-keyed отправитель: keyed-обработчики
+        // (AddKeyedCallbackBackgroundMessageHandlers/AddKeyedBackgroundMessageHandlers)
+        // разрешают отправитель по ключу и при отсутствии keyed-регистрации используют
+        // production-отправитель, который пытается подключиться к реальному хабу.
+        var eventUrl = context.Configuration.GetSection("SignalREventUrl").Get<string>();
+        if (!string.IsNullOrEmpty(eventUrl))
+            services.SetSignalRHubTestSender(eventUrl, _signalRServer, "events");
+
+        var ackEventUrl = context.Configuration.GetSection("SignalRAckEventUrl").Get<string>();
+        if (!string.IsNullOrEmpty(ackEventUrl))
+            services.SetSignalRHubTestAckSender(ackEventUrl, _signalRServer, "ackevents");
+
         FixtureLoggingContext.ConfigureServices(services);
     }
 
@@ -88,9 +102,13 @@ public class ShopApiConfigurationWebAppFactory<TTestDbContainer, TDbRespawner, T
         return _dbInterceptor.InitializeAsync();
     }
 
-    Task IAsyncLifetime.DisposeAsync()
+    async Task IAsyncLifetime.DisposeAsync()
     {
-        return _dbInterceptor.DisposeAsync();
+        await _dbInterceptor.DisposeAsync();
+
+        // Останавливаем сам хост (TestServer + реальный Kestrel), иначе его фоновые
+        // сервисы (outbox-процессор) продолжают работать после теста.
+        await DisposeAsync();
     }
 
     public Task ResetDatabaseIfAvailableAsync()

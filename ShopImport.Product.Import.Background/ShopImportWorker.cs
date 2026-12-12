@@ -35,7 +35,9 @@ public class ShopImportWorker : BackgroundService
 
     private BlockingCollection<IShopModel> ShopModels { get; } = [];
 
-    private readonly ConcurrentDictionary<string, IImportSettings> _settingsDictionary = [];
+    private readonly ConcurrentDictionary<string, IImportSettings> _importSettingsDictionary = [];
+
+    private readonly ConcurrentDictionary<string, (int ShopId, ShopSettingType ShopSettingType)> _shopImportSettingsDictionary = [];
 
     private readonly List<ShopCategory> _pendingShopCategories = [];
 
@@ -152,7 +154,7 @@ public class ShopImportWorker : BackgroundService
 
     private async Task OnShopCategoryAdded(ShopCategory shopCategory)
     {
-        if (string.IsNullOrEmpty(shopCategory.Url)) return;
+        if (string.IsNullOrEmpty(shopCategory.Url) || shopCategory.IsParent) return;
 
         var entered = false;
         try
@@ -181,11 +183,11 @@ public class ShopImportWorker : BackgroundService
                 EnqueuePendingShopCategory(shopCategory);
                 return;
             }
-
-            var shopImportSettingsItem = _settingsDictionary.FirstOrDefault(s => 
-                s.Value is IShopSettings shopSettings
-               && shopSettings?.ShopId == shopCategory.ShopId && shopSettings.Type == ShopSettingType.Product);
-            if (shopImportSettingsItem.Value == null)
+            
+            //todo when????
+            var shopImportSettingsItem = _shopImportSettingsDictionary.FirstOrDefault(s => s.Value.ShopId == shop.Id
+                    && s.Value.ShopSettingType == ShopSettingType.Product);
+            if(shopImportSettingsItem.Value == default)
             {
                 EnqueuePendingShopCategory(shopCategory);
                 return;
@@ -193,9 +195,12 @@ public class ShopImportWorker : BackgroundService
 
             var productShopCategory = shopCategory.ToProductShopCategoryModel();
             var sourceItem = shop.AddSourceItem(productShopCategory);
-
+            var serviceName = $"{shopImportSettingsItem.Key}_{shopCategory.Url}";
+            
             await _queueShopCategoryToServicesCommandHandler.Handle(
-                new QueueSourceItemToServiceCommand(shopImportSettingsItem.Key, sourceItem, shopImportSettingsItem.Value));
+                new QueueSourceItemToServiceCommand(serviceName, sourceItem, _importSettingsDictionary[shopImportSettingsItem.Key]));
+
+            _logger.LogInformation("Service {serviceName} for shop category {Url} started.", serviceName, shopCategory.Url);    
         }
         catch (Exception ex)
         {
@@ -254,27 +259,46 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
-    private IShopModel AddShopModel(IShopModel shopModel)
+    private async Task AddShopModelAsync(IShopModel shopModel, CancellationToken cancellationToken = default)
     {
+        IShopModel target;
+        List<ShopCategory> pendingCategories;
+
         lock (_shopModelsLock)
         {
             var existing = ShopModels.FirstOrDefault(s => s.Name == shopModel.Name && s.Type == shopModel.Type);
-            var target = existing ?? shopModel;
+            target = existing ?? shopModel;
 
             if (existing == null)
-                ShopModels.Add(shopModel);
+                ShopModels.Add(shopModel, cancellationToken);
 
-            var pendingCategories = _pendingShopCategories.Where(x => x.ShopId == target.Id).ToList();
-            pendingCategories.ForEach(x =>
-            {
-                if (!target.RootCategories.OfType<IProductCatalogCategory>().Any(c => c.ItemId == x.ItemId))
-                    target.RootCategories.Add(x.ToProductShopCategoryModel());
-
-                _pendingShopCategories.Remove(x);
-            });
+            pendingCategories = [.. _pendingShopCategories.Where(x => x.ShopId == target.Id)];
+            pendingCategories.ForEach(x => _pendingShopCategories.Remove(x));
         }
 
-        return shopModel;
+        // Ожидавшие категории из событий добавляются в Categories (а не в RootCategories),
+        // и только если они являются потомками категорий из RootCategories.
+        if (target is IProductShopModel productShopModel)
+        {
+            foreach (var pendingCategory in pendingCategories)
+                await AddShopCategoryToProductModelAsync(productShopModel, pendingCategory, cancellationToken);
+        }
+    }
+
+    private async Task AddShopCategoryToProductModelAsync(IProductShopModel productShopModel,
+        ShopCategory shopCategory, CancellationToken cancellationToken = default)
+    {
+        // 4) Категория попадает в Categories только если она является потомком одной из категорий
+        //    RootCategories. Если RootCategories пустой — добавляем без проверки.
+        if (productShopModel.RootCategories.Count > 0
+            && !await CheckForRootCategoryInAncestor(shopCategory.Id,
+                productShopModel.RootCategories.OfType<IProductCatalogCategory>(), cancellationToken))
+        {
+            return;
+        }
+
+        if (productShopModel.Categories.OfType<IProductCatalogCategory>().All(c => c.ItemId != shopCategory.ItemId))
+            productShopModel.AddSourceItem(shopCategory.ToProductShopCategoryModel());
     }
 
     private void EnqueuePendingShopCategory(ShopCategory shopCategory)
@@ -293,10 +317,12 @@ public class ShopImportWorker : BackgroundService
         {
             var shopImportSettings = importSettings.ToShopImportSettings(_importSettingsProvider);
 
-           var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
+            var shopModel = await _shopDataService.GetShopModelAsync(shopImportSettings, cancellationToken)
                ?? await _shopDataService.CreateShopModelAsync(shopImportSettings, cancellationToken);
 
-            AddShopModel(shopModel);
+            await AddShopModelAsync(shopModel, cancellationToken);
+
+            _shopImportSettingsDictionary.TryAdd(name, (shopModel.Id, shopImportSettings.Type));
 
             serviceGuid = await _addImportServiceCommandHandler.Handle(
                 new AddImportServiceCommand(name, importSettings, shopModel),
@@ -333,11 +359,11 @@ public class ShopImportWorker : BackgroundService
 
         try
         {
-            var allShopImportSettings = await GetAllShopImportSettingsAsync(stoppingToken);
+            var allShopImportSettings = await GetAllImportSettingsAsync(stoppingToken);
             foreach (var item in allShopImportSettings)
-                _settingsDictionary.TryAdd(item.Key, item.Value);
+                _importSettingsDictionary.TryAdd(item.Key, item.Value);
 
-            await Parallel.ForEachAsync(_settingsDictionary, stoppingToken, async (kvp, token) =>
+            await Parallel.ForEachAsync(_importSettingsDictionary, stoppingToken, async (kvp, token) =>
             {
                 await StartNewService(kvp.Key, kvp.Value, token);
             });
@@ -366,7 +392,7 @@ public class ShopImportWorker : BackgroundService
         }
     }
 
-    private async Task<Dictionary<string, IImportSettings>> GetAllShopImportSettingsAsync(CancellationToken cancellationToken = default)
+    private async Task<Dictionary<string, IImportSettings>> GetAllImportSettingsAsync(CancellationToken cancellationToken = default)
     {
         var allShopImportSettings = new Dictionary<string, IImportSettings>(StringComparer.OrdinalIgnoreCase);
         foreach (var adapter in _initSettingsAdapters)

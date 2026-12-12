@@ -40,16 +40,37 @@ public class ImportBackgroundServiceMessageTest(ITestOutputHelper outputHelper,
     private async Task ClearWebAppFactoryAsync(ImportBackgroundServiceWebAppFactory webAppFactory)
     {
         webAppFactory.FixtureLoggingContext.LoggedMessage -= Log;
-        webAppFactory.ShopApiFixtureLoggingContext.LoggedMessage += Log;
-        webAppFactory.SettingsApiFixtureLoggingContext.LoggedMessage += Log;
+        webAppFactory.ShopApiFixtureLoggingContext.LoggedMessage -= Log;
+        webAppFactory.SettingsApiFixtureLoggingContext.LoggedMessage -= Log;
 
-        await (webAppFactory as IAsyncLifetime).DisposeAsync();
+        try
+        {
+            await (webAppFactory as IAsyncLifetime).DisposeAsync();
+        }
+        catch (Exception ex) when (IsHostShutdownCancellation(ex))
+        {
+            // Известная проблема Hangfire: BackgroundJobServerHostedService.StopAsync бросает
+            // OperationCanceledException при остановке хоста, и Host.StopAsync оборачивает её
+            // в AggregateException. Остановка хоста после успешных проверок не является ошибкой теста.
+        }
+    }
+
+    private static bool IsHostShutdownCancellation(Exception ex)
+    {
+        if (ex is OperationCanceledException)
+            return true;
+
+        return ex is AggregateException aggregate
+            && aggregate.Flatten().InnerExceptions.All(inner => inner is OperationCanceledException);
     }
 
     [Fact]
     public async Task SendMessageServiceCreatedSuccess()
     {
-        await using var WebAppFactory = await CreateWebAppFactoryAsync(2, "childjobstorage_created", [8052, 8053, 8202, 8203,8304,8305]);
+        // Dispose выполняется вручную в ClearWebAppFactoryAsync: WebApplicationFactory
+        // не защищён от повторного DisposeAsync, а остановка Hangfire-хоста бросает
+        // OperationCanceledException, которую нужно подавить один раз.
+        var WebAppFactory = await CreateWebAppFactoryAsync(2, "childjobstorage_created", [8052, 8053, 8202, 8203,8304,8305]);
 
         var messageReceiver = SignalRHelper.CreateTestSignalRMessageHubReceiver(WebAppFactory.Services, WebAppFactory.SignalRTestServer, "events");
         var serviceCreatedAutoResetEvent = new AsyncAutoResetEvent();
@@ -100,7 +121,7 @@ public class ImportBackgroundServiceMessageTest(ITestOutputHelper outputHelper,
     [Fact]
     public async Task SendMessageServiceStartedSuccess()
     {
-        await using var webAppFactory = await CreateWebAppFactoryAsync(4, "childjobstorage_start",[8056, 8057, 8206, 8207, 8308, 8309]);
+        var webAppFactory = await CreateWebAppFactoryAsync(4, "childjobstorage_start",[8056, 8057, 8206, 8207, 8308, 8309]);
 
         var messageReceiver = SignalRHelper.CreateTestSignalRMessageHubReceiver(webAppFactory.Services, webAppFactory.SignalRTestServer, "events");
         var serviceStartedAutoResetEvent = new AsyncAutoResetEvent();
@@ -143,7 +164,7 @@ public class ImportBackgroundServiceMessageTest(ITestOutputHelper outputHelper,
     [Fact]
     public async Task ReceiveMessageServiceStopSuccess()
     {
-        await using var webAppFactory = await CreateWebAppFactoryAsync(3, "childjobstorage_stop",[8054, 8055, 8204, 8205, 8306, 8307]);
+        var webAppFactory = await CreateWebAppFactoryAsync(3, "childjobstorage_stop",[8054, 8055, 8204, 8205, 8306, 8307]);
 
         var serviceGuids = new BlockingCollection<Guid>();
         var firstServiceCreatedAutoResetEvent = new AsyncAutoResetEvent(false);

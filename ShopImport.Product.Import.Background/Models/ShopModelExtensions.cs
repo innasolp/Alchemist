@@ -51,52 +51,53 @@ internal static class ShopModelExtensions
 
     private static async Task InitializeProductShopModelAsync(
         this IProductShopModel productShopModel,
-        IShopDataService shopDataService,    
+        IShopDataService shopDataService,
         IProductShopImportSettings shopImportSettings,
-                CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default)
     {
         productShopModel.ProductUrl = shopImportSettings.ProductUrlFormat;
         productShopModel.CategoryUrl = shopImportSettings.CategoryUrlFormat;
 
-        if (productShopModel.Id != 0)
+        // 1) RootCategories заполняется только категориями из настроек.
+        shopImportSettings.RootCategories?.ToList().ForEach(c => productShopModel.RootCategories.Add(
+            new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
+
+        // 4) Если в БД нет магазина (Id == 0), значит нет и категорий — ждём их появления
+        //    из события OnShopCategoryAdded, которое наполнит Categories.
+        if (productShopModel.Id == 0)
+            return;
+
+        if (productShopModel.RootCategories.Count > 0)
         {
-            if (shopImportSettings.RootCategories?.Any() == true)
+            // 2) Categories заполняется потомками категорий из списка RootCategories.
+            foreach (var rootCategory in productShopModel.RootCategories.OfType<ProductShopCategoryModel>())
             {
-                var shopCategories = new List<IShopCategory>();
+                var shopCategory = await shopDataService.GetShopCategoryByShopIdAndItemId(
+                    productShopModel.Id, rootCategory.ItemId, cancellationToken);
 
-                foreach (var c in shopImportSettings.RootCategories)
+                if (shopCategory == null)
+                    continue;
+
+                var descendants = await shopDataService.GetAllCategoryChildren(shopCategory.Id, cancellationToken);
+
+                foreach (var descendant in descendants)
                 {
-                    var shopCategory = await shopDataService.GetShopCategoryByShopIdAndItemId(productShopModel.Id, c.CategoryId, cancellationToken);
-                    if (shopCategory != null)
-                    {
-                        var children = await shopDataService.GetAllCategoryChildren(shopCategory.Id, cancellationToken);
-                        if (children.Count != 0)
-                        {
-                            // Leaf detection: keep children whose Id is not referenced as ParentId by any other child.
-                            var parentIds = new HashSet<int?>(children.Select(c2 => c2.ParentId));
-                            shopCategories.AddRange(children.Where(child => !parentIds.Contains(child.Id)));
-                        }
-                        else
-                            shopCategories.Add(shopCategory);
-                    }
+                    if (productShopModel.Categories.OfType<ProductShopCategoryModel>().All(c => c.ItemId != descendant.ItemId))
+                        productShopModel.Categories.Add(descendant.ToProductShopCategoryModel());
                 }
-
-                if (shopCategories.Count > 0)
-                    shopCategories.ForEach(c => productShopModel.Categories.Add(c.ToProductShopCategoryModel()));
-                else
-                    shopImportSettings.RootCategories.ToList().ForEach(c => productShopModel.RootCategories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
-            }
-            else
-            {
-                var allShopCategories = await shopDataService.GetShopCategories(productShopModel.Id, cancellationToken);
-                // Leaf detection: keep categories whose Id is not referenced as ParentId by any other category.
-                var allParentIds = new HashSet<int?>(allShopCategories.Select(c2 => c2.ParentId));
-                var lastShopCategories = allShopCategories.Where(c => !allParentIds.Contains(c.Id)).ToList();
-                lastShopCategories.ForEach(c => productShopModel.Categories.Add(c.ToProductShopCategoryModel()));
             }
         }
         else
-            shopImportSettings.RootCategories?.ToList().ForEach(c => productShopModel.Categories.Add(new ProductShopCategoryModel { Category = c.Url, ItemId = c.CategoryId, Path = c.Url }));
+        {
+            // 3) RootCategories пустой — берём все категории магазина, у которых IsParent = false.
+            var allShopCategories = await shopDataService.GetShopCategories(productShopModel.Id, cancellationToken);
+
+            foreach (var shopCategory in allShopCategories.Where(c => !c.IsParent))
+            {
+                if (productShopModel.Categories.OfType<ProductShopCategoryModel>().All(c => c.ItemId != shopCategory.ItemId))
+                    productShopModel.Categories.Add(shopCategory.ToProductShopCategoryModel());
+            }
+        }
     }
 
     private static async Task<IProductShopModel> CreateProductShopModelAsync(this IShopDataService shopDataService,

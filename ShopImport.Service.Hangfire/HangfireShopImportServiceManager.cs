@@ -356,11 +356,11 @@ internal class HangfireShopImportServiceManager(IImportServiceJobFactory importS
         {
             if (_coreServiceJobs.FirstOrDefault(s => s.Value.SourceId == aggregateSourceId && s.Value.IsAggregate
                      && s.Value is ISourceItemListenerJob<IImportServiceJob>).Value
-                                is ISourceItemListenerJob<IService> shopCategoryListenerJob)
+                                is ISourceItemListenerJob<IImportServiceJob> shopCategoryListenerJob)
             {
                 var serviceJob = CreateImportServiceJob(service, aggregateSourceId, importSettingsProvider, importSettings);// name, shopImportSettings, shopModel);
 
-                var newServiceJob = shopCategoryListenerJob.AddSource(service);
+                var newServiceJob = shopCategoryListenerJob.AddSource(serviceJob);
 
                 _allServiceJobs.TryAdd(newServiceJob.Id, newServiceJob);
 

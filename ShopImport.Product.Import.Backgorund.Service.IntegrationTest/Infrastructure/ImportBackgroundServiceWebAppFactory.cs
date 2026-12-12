@@ -182,7 +182,7 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         services.SetSignalRHubTestSender(BeautyAndHealth.ImportItemHandler.ServiceKeys.ImportProductMessageSenderKey, _signalRApplicationFactory.Server, "import");
         services.SetSignalRHubTestSender(Category.ImportItemHandler.ServiceKeys.ImportCategoryMessageSenderKey, _signalRApplicationFactory.Server, "import");
         services.SetSignalRHubTestReceiver(ShopImportWorkerKeys.EventMessageReceiverKey, _signalRApplicationFactory.Server, "events");
-        services.SetSignalRHubTestAckReceiver(ShopImportWorkerKeys.AckEventMessageReceiverKey, _signalRApplicationFactory.Server, "events");
+        services.SetSignalRHubTestAckReceiver(ShopImportWorkerKeys.AckEventMessageReceiverKey, _signalRApplicationFactory.Server, "ackevents");
         services.SetSignalRHubTestSender(ShopImportWorkerKeys.EventMessageSenderKey, _signalRApplicationFactory.Server, "events");
     }
 
@@ -202,6 +202,16 @@ public class ImportBackgroundServiceWebAppFactory : TestWebAppFactory<ImportBack
         await (_shopAPIWebAppFactory as IAsyncLifetime).DisposeAsync();
 
         await _childJobDbInterceptor.DisposeAsync();
+
+        // Эти хосты (SignalR-хаб, браузер-сервис) и основной хост импорт-сервиса
+        // также должны останавливаться, иначе они переживают тест и мешают
+        // последующим тестам в той же коллекции (порты, общий Redis/БД, статическое
+        // состояние SignalR-хаба).
+        await _signalRApplicationFactory.DisposeAsync();
+
+        await _browserServiceFactory.DisposeAsync();
+
+        await base.DisposeAsync();
     }
 
     protected override void ConfigureApp(WebHostBuilderContext context, IConfigurationBuilder config)

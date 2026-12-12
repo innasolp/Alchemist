@@ -46,13 +46,34 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
         webAppFactory.ShopApiFixtureLoggingContext.LoggedMessage -= Log;
         webAppFactory.SettingsApiFixtureLoggingContext.LoggedMessage -= Log;
 
-        await (webAppFactory as IAsyncLifetime).DisposeAsync();
+        try
+        {
+            await (webAppFactory as IAsyncLifetime).DisposeAsync();
+        }
+        catch (Exception ex) when (IsHostShutdownCancellation(ex))
+        {
+            // Известная проблема Hangfire: BackgroundJobServerHostedService.StopAsync бросает
+            // OperationCanceledException при остановке хоста, и Host.StopAsync оборачивает её
+            // в AggregateException. Остановка хоста после успешных проверок не является ошибкой теста.
+        }
+    }
+
+    private static bool IsHostShutdownCancellation(Exception ex)
+    {
+        if (ex is OperationCanceledException)
+            return true;
+
+        return ex is AggregateException aggregate
+            && aggregate.Flatten().InnerExceptions.All(inner => inner is OperationCanceledException);
     }
 
     [Fact]
     public async Task HelloResponseWhenStartingSuccessAsync()
     {
-        await using var webAppFactory = await CreateWebAppFactoryAsync(1, "start", [8058, 8059, 8208, 8209, 8310, 8311]);
+        // Dispose выполняется вручную в ClearWebAppFactoryAsync: WebApplicationFactory
+        // не защищён от повторного DisposeAsync, а остановка Hangfire-хоста бросает
+        // OperationCanceledException, которую нужно подавить один раз.
+        var webAppFactory = await CreateWebAppFactoryAsync(1, "start", [8058, 8059, 8208, 8209, 8310, 8311]);
 
         try
         {
@@ -71,7 +92,7 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
     [Fact]
     public async Task WaitForImportMessageAsync()
     {
-        await using var webAppFactory = await CreateWebAppFactoryAsync(2, "importmessagewait", [8060, 8061, 8210, 8211, 8312, 8313]);
+        var webAppFactory = await CreateWebAppFactoryAsync(2, "importmessagewait", [8060, 8061, 8210, 8211, 8312, 8313]);
 
         var importReceiver = webAppFactory.CreateImportItemReceiver();
         AsyncAutoResetEvent asyncAutoResetEvent = new();
@@ -123,9 +144,9 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
             await Task.FromResult(true);
         }
 
-        await using var webAppFactory = await CreateWebAppFactoryAsync(3, "importnewshopsettings", [8062, 8063, 8212, 8213, 8314, 8315]);
+        var webAppFactory = await CreateWebAppFactoryAsync(3, "importnewshopsettings", [8062, 8063, 8212, 8213, 8314, 8315]);
 
-        await using var messageReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(webAppFactory.Services, webAppFactory.SignalRTestServer, "events");
+        await using var messageReceiver = SignalRHelper.CreateTestSignalRMessageHubAckReceiver(webAppFactory.Services, webAppFactory.SignalRTestServer, "ackevents");
         await messageReceiver.Start();
         await messageReceiver.On<Data.ShopSettings>(Messages.Common.Messages.ShopSettingsCreated, onShopSettingsCreatedAsync);
 
@@ -145,7 +166,15 @@ public class ImportBackgroundServiceTest(ITestOutputHelper outputHelper,
         {
             await task.WaitAsync(TimeSpan.FromMilliseconds(120000), token);
 
-            Assert.Contains(LogMessages, m => m.Message.Contains($"Handling of settings {shopSettings.Name} for shop id={shopSettings.ShopId} started"));
+            // Тестовый ресивер и worker получают сообщение из хаба параллельно, поэтому
+            // сразу после срабатывания события лог worker'а может быть ещё не записан.
+            // Дожидаемся именно его, чтобы проверка не зависела от гонки.
+            var expectedLog = $"Handling of settings {shopSettings.Name} for shop id={shopSettings.ShopId} started";
+            var logDeadline = DateTime.UtcNow.AddMilliseconds(60000);
+            while (DateTime.UtcNow < logDeadline && !LogMessages.Any(m => m.Message.Contains(expectedLog)))
+                await Task.Delay(100, token);
+
+            Assert.Contains(LogMessages, m => m.Message.Contains(expectedLog));
 
             OutputHelper.WriteLine("Event set");
         }
